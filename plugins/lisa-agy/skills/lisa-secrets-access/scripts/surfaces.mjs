@@ -20,11 +20,7 @@ import { dirname, join, resolve } from "node:path";
 import { bootstrapKeyFor } from "./providers.mjs";
 import { routingFloor } from "./routing-floor.mjs";
 import { inspectConfigPath, readConfigLayer } from "./config-files.mjs";
-import {
-  AccessFailure,
-  mergeConfigLayers,
-  validateConfigLayer,
-} from "./config-layers.mjs";
+import { AccessFailure } from "./config-layers.mjs";
 
 /**
  * Capabilities, per surface.
@@ -231,7 +227,6 @@ function projectAnchors(env) {
  * @returns {string | null} Absolute path to the config, or `null` if none.
  */
 const committedConfig = ".lisa.config.json";
-const localConfig = ".lisa.config.local.json";
 
 function locateConfig(cwd, names) {
   let dir = resolve(cwd);
@@ -270,19 +265,10 @@ function locateConfig(cwd, names) {
  * @returns {{provider: string, bootstrap: {sources: string[], key: string|null}, require: string[]|null, requiredFloor: readonly string[], rotating: string[], namespace: string, narrow: object, surface: string, routing: {tracker?: string, source?: string}, capabilities: object, configPath: string|null, projectRoot: string, effective: object, provenance: {status: string, provider: string, files: string[]}}} Resolved configuration with defaults applied. `configPath` is the file the values came from, or `null` when none was found and the defaults apply.
  */
 export function readConfig(cwd = process.cwd(), env = process.env) {
-  return projectSecretsConfig(cwd, env, false);
+  return projectSecretsConfig(cwd, env);
 }
 
-/** Read and validate the effective configuration for a tracked task.
- * @param {string} [cwd] Directory to look in.
- * @param {NodeJS.ProcessEnv} [env] Environment of the calling surface.
- * @returns {ReturnType<typeof readConfig>} Resolved configuration and provenance.
- */
-export function readTaskConfig(cwd = process.cwd(), env = process.env) {
-  return projectSecretsConfig(cwd, env, true);
-}
-
-function projectSecretsConfig(cwd, env, task) {
+function projectSecretsConfig(cwd, env) {
   // Walk from `cwd` first, then from whatever the harness says the project is.
   //
   // A walk from `cwd` alone does not close this. The SessionStart hook that
@@ -296,10 +282,9 @@ function projectSecretsConfig(cwd, env, task) {
   //
   // cwd wins when it finds something, because an explicit working directory is
   // intent and the project variable is only ever a hint about the session.
-  const names = task ? [committedConfig, localConfig] : [committedConfig];
+  const names = [committedConfig];
   const locate = root => locateConfig(root, names);
-  const selected = candidate =>
-    task ? candidate.boundary : candidate.path !== null;
+  const selected = candidate => candidate.path !== null;
   const own = locate(cwd);
   const found = selected(own)
     ? own
@@ -347,13 +332,10 @@ function projectSecretsConfig(cwd, env, task) {
   const projectRoot = realpathSync(dirname(path));
   const layerStates = names
     .map(name => join(projectRoot, name))
-    .map(file => readConfigLayer(file, task));
+    .map(file => readConfigLayer(file, false));
   const presentLayers = layerStates.filter(layer => layer.status === "valid");
   const files = presentLayers.map(layer => layer.path);
-  const layers = presentLayers.map(layer => layer.value);
-  const root = task
-    ? validateConfigLayer(mergeConfigLayers(...layers))
-    : layers[0];
+  const root = presentLayers[0].value;
   const metadata = {
     projectRoot,
     effective: root,

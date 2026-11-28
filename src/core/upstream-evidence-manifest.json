@@ -1355,9 +1355,9 @@
     "plugins/src/base/rules/reference/stale-state-claims.md":
       "ea788d884c297ef8c8b573625172cdb123bb80690907cea0efa789b8dd60e466",
     "plugins/src/base/rules/reference/tool-access-gate.md":
-      "4c51fd139cbe463ed11563ea428b8ba022bc1f800c383a0629faa244de9b3326",
+      "55f09b30a5aeb00abe30c5f6c18ee12103aee5c42a8aa9bab61a75ba263c8bd6",
     "plugins/src/base/rules/reference/tracked-work.md":
-      "8a14357c97544d4780be78026f01b5ea258d0107cbbcf684791efaf344cbd147",
+      "a5557bc0f2a9a74db5da4e9f325bf562530a107184be256ae6a74bf534c72766",
     "plugins/src/base/rules/reference/upstream-to-lisa.md":
       "6b82577bf182fa1ed05e8dc3e1f68d9f76eb1eb7497de75031595db488c396de",
     "plugins/src/base/rules/reference/usage-accounting.md":
@@ -1475,7 +1475,7 @@
     "plugins/src/base/skills/lisa-analyze-claude-remote/SKILL.md":
       "13b55753b6f133493af74fcb93692ecbc9571ebcfb2dd3c0e36ba22f38a8d62a",
     "plugins/src/base/skills/lisa-atlassian-access/SKILL.md":
-      "8f8fe5592d543e3a3f6962d98fd16194a456059d26c49123a6a35dcf89c7e542",
+      "dc1e90f97b068710cfe27da50a3a73afd7cf3f6a574cbab73a8e281059f58e48",
     "plugins/src/base/skills/lisa-atlassian-access/scripts/markdown-to-adf.mjs":
       "8ea94fa2b3fbe860cee365a6dd935a0f7ef9e749a2ab59c8b8dfc1838cdb0d37",
     "plugins/src/base/skills/lisa-attest/SKILL.md":
@@ -1549,9 +1549,9 @@
     "plugins/src/base/skills/lisa-github-add-journey/SKILL.md":
       "4ceda3474a9b32abae835c2676e8cb2b7e888c6ba04b95843dbe7254293bbf32",
     "plugins/src/base/skills/lisa-github-build-intake/SKILL.md":
-      "822a08e0e32cc44dedef55c51afaf0c17875bc773f11a878c57babcbf7ac850e",
+      "317aeeae688f078f024fd8cb91e55b7bb0c22da95e381d8abe8f186a3a1262ca",
     "plugins/src/base/skills/lisa-github-claim/SKILL.md":
-      "61219f568494a0775125ed1984bdf6adc707074fcdf8751a0b310ae2e1a903b3",
+      "71301c6d45d7eb5523e74aa7f070bb2becf57ca68fb8bde9e02ee937b78815f7",
     "plugins/src/base/skills/lisa-github-create/SKILL.md":
       "e8e5ae204ad39c3de35120d039facdcdedfcf32329e978ac2a00ca2868c68018",
     "plugins/src/base/skills/lisa-github-evidence/SKILL.md":
@@ -1563,7 +1563,7 @@
     "plugins/src/base/skills/lisa-github-project-v2/SKILL.md":
       "484c0cdfeb22e8862015ba0a47b04c068c900c8dad123c4abd693991d5824137",
     "plugins/src/base/skills/lisa-github-read-issue/SKILL.md":
-      "0ed16a11c1e11f138226207706268a05f5f2e2b1a275bea43ee03d66e13d6f94",
+      "dc17f16d314ca3be264e42110995475f350d5cbdffac1aad65b2cd78ad8fcd79",
     "plugins/src/base/skills/lisa-github-read-issue/read-contract.mjs":
       "563dd3fff1121e2ad818722f6d5176e77e3ae12ca160f42609ec3512385ed463",
     "plugins/src/base/skills/lisa-github-sync/SKILL.md":
@@ -1583,7 +1583,7 @@
     "plugins/src/base/skills/lisa-health/SKILL.md":
       "dfdb08a863e78bff42671793dcec29cfae0654db18ebf66a4aa77aeb56ddb775",
     "plugins/src/base/skills/lisa-implement/SKILL.md":
-      "789201d600d99df7f401395e7cf38aa2cf5a7ef8d869dabffccd9bec85378b6a",
+      "46478fea142477c4b034cd2dbc514c85c68b6eed46038b22811c037a56b0ba0d",
     "plugins/src/base/skills/lisa-improve-code-complexity/SKILL.md":
       "24ab5b193b409db6ee6bee981a1c0a48d08991782d7846116ad01658c8bc1ae8",
     "plugins/src/base/skills/lisa-improve-harness/SKILL.md":
@@ -1605,9 +1605,9 @@
     "plugins/src/base/skills/lisa-jira-add-journey/SKILL.md":
       "a00606cc7927f034e847f34d7e44e72fa7f3a14ddf6a469deb7eae1e06531fd7",
     "plugins/src/base/skills/lisa-jira-build-intake/SKILL.md":
-      "93d163b8acca5b0d61ff4735509e1a86d47c13d3c4f72c9430df3ea5fe2aad9a",
+      "7483f737067542d32754df551c8f9dcbe062f71eb534eb36dbe4c235d9f469d9",
     "plugins/src/base/skills/lisa-jira-claim/SKILL.md":
-      "a69890c29b5f8f5d93c54bb92bd47de5e4eb80a09e9c24bdc3158b1e2fd3c715",
+      "9c4935441a4e6b55df0949178f96e927184c4909bffff8929b39a304bc5ac00a",
     "plugins/src/base/skills/lisa-jira-create/SKILL.md":
       "2a409fe3755112f98587db66325fadf5e0d4f34b512755cdbb53b5bec107dab3",
     "plugins/src/base/skills/lisa-jira-evidence/SKILL.md":
@@ -1621,7 +1621,7 @@
     "plugins/src/base/skills/lisa-jira-journey/scripts/parse-plan.py":
       "a96fda5de44cd6d65fcc7ecf36aa365766707b77ad68b198062124d31a9238b9",
     "plugins/src/base/skills/lisa-jira-read-ticket/SKILL.md":
-      "87d338f7705e86e30d5dd598c9a4ba49483c249aea1c43502dbdb9fe06098f06",
+      "ee90ce211876d318e3236335602132dce517cf0600365e90f2ffc0eef95aabd8",
     "plugins/src/base/skills/lisa-jira-read-ticket/scripts/download-attachment.sh":
       "f50f532ee0142b61b4d16c4c61f49ee06fdf78c5edd870fbcfbc13b41f8ab519",
     "plugins/src/base/skills/lisa-jira-sync/SKILL.md":
@@ -1645,9 +1645,9 @@
     "plugins/src/base/skills/lisa-linear-add-journey/SKILL.md":
       "e63ae35df1a928dac7b42535ce11e77e8c617e60838ba319f22081400e87886e",
     "plugins/src/base/skills/lisa-linear-build-intake/SKILL.md":
-      "1aa829fa583764b5bcae1467664db9c66bbd386f7eb299f61adc28030992cad7",
+      "c6c27122a378e7b966241f44a28b4bb5f04417af47a543984def9411d0468d2f",
     "plugins/src/base/skills/lisa-linear-claim/SKILL.md":
-      "487b3d26cc9715fb4cf1e89b7f315a0ad09499c2942f5ecf46f17a36ace41363",
+      "de4b8a26a8162dd6fd74062e046fc482e84f212fd5d127ca6181eda174ae44ea",
     "plugins/src/base/skills/lisa-linear-create/SKILL.md":
       "68fb66f396ac99f63b94d55664e425de7191ba62c11ffe46cfae1c699959cc3b",
     "plugins/src/base/skills/lisa-linear-evidence/SKILL.md":
@@ -1657,7 +1657,7 @@
     "plugins/src/base/skills/lisa-linear-prd-intake/SKILL.md":
       "add3303cd5dbf250df622c7d5fed36bd7f27a2016505eeef4c610a40c2bceec1",
     "plugins/src/base/skills/lisa-linear-read-issue/SKILL.md":
-      "33e191d186bc0393f9728db990205f8d96cdce4305bd402294a02dcc53cf759a",
+      "446d9be552933aa17abae217715ce047a6920f0f1575b45b0231fb4ffb6f8f8c",
     "plugins/src/base/skills/lisa-linear-sync/SKILL.md":
       "96108cea578ca29d4a05d9d115e1b433b2f5e166a8da74878f760041d1e600cc",
     "plugins/src/base/skills/lisa-linear-to-tracker/SKILL.md":
@@ -1679,9 +1679,7 @@
     "plugins/src/base/skills/lisa-nightly-lower-code-complexity/SKILL.md":
       "3fc2c519f3536d37daf0df147b9812d59ccac29a5fcc63225c93da20f3497eb7",
     "plugins/src/base/skills/lisa-notion-access/SKILL.md":
-      "713b6ffb224cf9d466a9fcbbcab852b87e2ba419b47c0a39dc90b0b6814e89eb",
-    "plugins/src/base/skills/lisa-notion-access/scripts/readiness-probe.mjs":
-      "d43e8982ab442cbd37c30c149515e95677cc3a2844c7c71153140014a10376ea",
+      "caf9d844d5f7a2a024e93a1f7da74de468e7cb36eefa565670e9cfbb9d96b44d",
     "plugins/src/base/skills/lisa-notion-prd-intake/SKILL.md":
       "cf94c3b78cdc6e6ddd70a5f870d4272b158b8bd39edf9a024e93df093f8f81b9",
     "plugins/src/base/skills/lisa-notion-to-tracker/SKILL.md":
@@ -1775,7 +1773,7 @@
     "plugins/src/base/skills/lisa-secrets-access/scripts/owner.mjs":
       "576b146e3f60306967b15e382105fe8a27644965b9fbb2870f701b042952461a",
     "plugins/src/base/skills/lisa-secrets-access/scripts/preflight-secrets.mjs":
-      "015bc1edee0cf494e25df3a7e23a34d87d36ea861e555c68cf66c12fef55cfc0",
+      "1382603c44566e231a2e3016d0ba1f9fbeb8d9fc1aa61c706240b6625ab60e47",
     "plugins/src/base/skills/lisa-secrets-access/scripts/prompt-secret.mjs":
       "22b28bcdf49b9b0fcd1b15639e031655efacc028b74d48d57e2275f3e1557508",
     "plugins/src/base/skills/lisa-secrets-access/scripts/providers.mjs":
@@ -1793,49 +1791,9 @@
     "plugins/src/base/skills/lisa-secrets-access/scripts/routing-floor.mjs":
       "f6de84485d08552db0085e64d3d1788e58e07cd4128d2e52da5930aa3d9f6fa8",
     "plugins/src/base/skills/lisa-secrets-access/scripts/surfaces.mjs":
-      "d9259269fd2d0a8387bef8a13c9d167bd1f9d20dd58e6b51ce02119dfe1d4c87",
+      "c3076c0a5f74050481b845ff5946e7a303ab5684764a9fba5e05560f8ef4d465",
     "plugins/src/base/skills/lisa-secrets-access/scripts/sync-secret-to-ci.mjs":
       "8c5b8e5aa775420d0778436666c9b03b67fae443809d9b5fd57ebf0f04d9a4e2",
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-access.mjs":
-      "ee88c5f1d39e11c2d7233df255bdbb2246be808baa7825173111edaa8517a490",
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-action.mjs":
-      "b77d48740dcac2ec26e52010f88aa1061a10aaaac9fa8b143f66c1ded0e52c35",
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-atlassian-native.mjs":
-      "b9231c667bb62d3d30edf1a45d632696fc3c1d81ae8b32652e5e37a9635cb2f4",
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-context-data.mjs":
-      "14a1a873e92e45cc4e1f50ca6bf93484ad78315249e39c62772c6e4d2d305eed",
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-context-write.mjs":
-      "ed0beb0fdf8443e6cf3ac551fde582fc40b0ffd44b9050ec781f35dec1e837c9",
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-github.mjs":
-      "0bf7565d018b08650a66a94ad147a5fc201ce1c1ca9fc2289ddf72a445217a3e",
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-intake-read.mjs":
-      "8ee26ae5c3ae4591618a1938795d1a6d90da6e52f5fbdd138e63654c3232e5dd",
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-intake.mjs":
-      "fff789e59bd91ede71eefaffe38cc166c821e5a9291efb401fc81710cf8f6118",
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-manager-session.mjs":
-      "82904236fdf5944b72efd2dc5482f2cc90fdc1015e59a0e0f827c19ae81ec609",
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-native-context.mjs":
-      "0d91e2d565cab388e25b5d0dfa64443ee6f29b28bdf429e6c86ac1e57734a61c",
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-native-contract.mjs":
-      "6de06596bfe9125288719b56f140732ffd26d5214e952a6d8c232e3636d91b01",
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-native-flow.mjs":
-      "e8880f8cfd8ee239a30bb4311d4db99ac587221ac68f056ee24216a9f70ad62d",
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-native-lifecycle.mjs":
-      "82b2cd93dcd35fd05e9d67516b83da7d0524556b3c627b0cf0f9a2361e137f06",
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-native-state.mjs":
-      "1125f4ed73ccec4c85ef5a117d1e6b79ac0dd22a4bf784affe6ec5f9ad977e4f",
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-readiness.mjs":
-      "dc29611bc57a0cabefe1e7631659bc6d85b487eed19b7483bfb7fc443b175273",
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-requirements.mjs":
-      "e184ed7fb4eacb448553cca5a1c440707449066ef9edddb81f6eeba8b79e879d",
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-stale.mjs":
-      "0254a65f42bf0d596c1d5a998b7340530265a0d54b0fde2b0690f1ee71b8eb5c",
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-tracker-create.mjs":
-      "7d8c3a37cf2806a872835af340c4f8171fcfc760002ebf97a5d6155dbbaa32b8",
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-tracker-intake.mjs":
-      "35be572aa5596a44e31aff71440ab274afd5147d3e38c785747bf3f458821c74",
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-unbound.mjs":
-      "edd1d9811b99d7aad2c47a49e27acbb629bf790b8faa465815b3ca0375223f2d",
     "plugins/src/base/skills/lisa-secrets-access/scripts/tools-from-notes.mjs":
       "6ab78776157345992224c5f74f1e6b82867d003961499faf2e51f1473c78dbb8",
     "plugins/src/base/skills/lisa-secrets-access/scripts/validate-config.mjs":
@@ -2041,13 +1999,13 @@
     "plugins/src/base/skills/lisa-ticket-triage/SKILL.md":
       "8bbee6b63650115190991947a5ceed8f5a7654f8bf32b616a701c36e1b1cee93",
     "plugins/src/base/skills/lisa-track/SKILL.md":
-      "10f649792325e5d67c38d4e094d7bc0a0954b13f91becc7c737610d41bd43a5d",
+      "8e5c728ce8b34045e9199fe40f5849be87d060ada552d268dfe5c4e084f5af84",
     "plugins/src/base/skills/lisa-tracker-add-journey/SKILL.md":
       "5e250f235e91a6f72a7ebee93560d6c6fd7c5c47aabefe341fba05c6b88c4b25",
     "plugins/src/base/skills/lisa-tracker-build-intake/SKILL.md":
       "f32405ed40cf63577f30027c2391a9ab84c92e8d45a6d73c10f6ef40507296c8",
     "plugins/src/base/skills/lisa-tracker-claim/SKILL.md":
-      "d5a2b16eb95ad83809a86942ae50df664c4184167096d08ca5cfd9bd9450263a",
+      "deacddef796cc8689b0eb6f4f0114891aeb5795a5e4147992cb74b268bd30abf",
     "plugins/src/base/skills/lisa-tracker-create/SKILL.md":
       "e37b751782fe53c0cb6e8b682ca12e61b96635edf9fbe4d19990a22d897b88e3",
     "plugins/src/base/skills/lisa-tracker-evidence/SKILL.md":
@@ -5299,7 +5257,6 @@
     "plugins/lisa-agy/skills/lisa-nightly-improve-tests/SKILL.md": true,
     "plugins/lisa-agy/skills/lisa-nightly-lower-code-complexity/SKILL.md": true,
     "plugins/lisa-agy/skills/lisa-notion-access/SKILL.md": true,
-    "plugins/lisa-agy/skills/lisa-notion-access/scripts/readiness-probe.mjs": true,
     "plugins/lisa-agy/skills/lisa-notion-prd-intake/SKILL.md": true,
     "plugins/lisa-agy/skills/lisa-notion-to-tracker/SKILL.md": true,
     "plugins/lisa-agy/skills/lisa-notion-write-prd/SKILL.md": true,
@@ -5356,26 +5313,6 @@
     "plugins/lisa-agy/skills/lisa-secrets-access/scripts/routing-floor.mjs": true,
     "plugins/lisa-agy/skills/lisa-secrets-access/scripts/surfaces.mjs": true,
     "plugins/lisa-agy/skills/lisa-secrets-access/scripts/sync-secret-to-ci.mjs": true,
-    "plugins/lisa-agy/skills/lisa-secrets-access/scripts/task-access.mjs": true,
-    "plugins/lisa-agy/skills/lisa-secrets-access/scripts/task-action.mjs": true,
-    "plugins/lisa-agy/skills/lisa-secrets-access/scripts/task-atlassian-native.mjs": true,
-    "plugins/lisa-agy/skills/lisa-secrets-access/scripts/task-context-data.mjs": true,
-    "plugins/lisa-agy/skills/lisa-secrets-access/scripts/task-context-write.mjs": true,
-    "plugins/lisa-agy/skills/lisa-secrets-access/scripts/task-github.mjs": true,
-    "plugins/lisa-agy/skills/lisa-secrets-access/scripts/task-intake-read.mjs": true,
-    "plugins/lisa-agy/skills/lisa-secrets-access/scripts/task-intake.mjs": true,
-    "plugins/lisa-agy/skills/lisa-secrets-access/scripts/task-manager-session.mjs": true,
-    "plugins/lisa-agy/skills/lisa-secrets-access/scripts/task-native-context.mjs": true,
-    "plugins/lisa-agy/skills/lisa-secrets-access/scripts/task-native-contract.mjs": true,
-    "plugins/lisa-agy/skills/lisa-secrets-access/scripts/task-native-flow.mjs": true,
-    "plugins/lisa-agy/skills/lisa-secrets-access/scripts/task-native-lifecycle.mjs": true,
-    "plugins/lisa-agy/skills/lisa-secrets-access/scripts/task-native-state.mjs": true,
-    "plugins/lisa-agy/skills/lisa-secrets-access/scripts/task-readiness.mjs": true,
-    "plugins/lisa-agy/skills/lisa-secrets-access/scripts/task-requirements.mjs": true,
-    "plugins/lisa-agy/skills/lisa-secrets-access/scripts/task-stale.mjs": true,
-    "plugins/lisa-agy/skills/lisa-secrets-access/scripts/task-tracker-create.mjs": true,
-    "plugins/lisa-agy/skills/lisa-secrets-access/scripts/task-tracker-intake.mjs": true,
-    "plugins/lisa-agy/skills/lisa-secrets-access/scripts/task-unbound.mjs": true,
     "plugins/lisa-agy/skills/lisa-secrets-access/scripts/tools-from-notes.mjs": true,
     "plugins/lisa-agy/skills/lisa-secrets-access/scripts/validate-config.mjs": true,
     "plugins/lisa-agy/skills/lisa-security-audit-handling/SKILL.md": true,
@@ -5898,7 +5835,6 @@
     "plugins/lisa-copilot/skills/lisa-nightly-improve-tests/SKILL.md": true,
     "plugins/lisa-copilot/skills/lisa-nightly-lower-code-complexity/SKILL.md": true,
     "plugins/lisa-copilot/skills/lisa-notion-access/SKILL.md": true,
-    "plugins/lisa-copilot/skills/lisa-notion-access/scripts/readiness-probe.mjs": true,
     "plugins/lisa-copilot/skills/lisa-notion-prd-intake/SKILL.md": true,
     "plugins/lisa-copilot/skills/lisa-notion-to-tracker/SKILL.md": true,
     "plugins/lisa-copilot/skills/lisa-notion-write-prd/SKILL.md": true,
@@ -5955,26 +5891,6 @@
     "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/routing-floor.mjs": true,
     "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/surfaces.mjs": true,
     "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/sync-secret-to-ci.mjs": true,
-    "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/task-access.mjs": true,
-    "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/task-action.mjs": true,
-    "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/task-atlassian-native.mjs": true,
-    "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/task-context-data.mjs": true,
-    "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/task-context-write.mjs": true,
-    "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/task-github.mjs": true,
-    "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/task-intake-read.mjs": true,
-    "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/task-intake.mjs": true,
-    "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/task-manager-session.mjs": true,
-    "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/task-native-context.mjs": true,
-    "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/task-native-contract.mjs": true,
-    "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/task-native-flow.mjs": true,
-    "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/task-native-lifecycle.mjs": true,
-    "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/task-native-state.mjs": true,
-    "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/task-readiness.mjs": true,
-    "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/task-requirements.mjs": true,
-    "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/task-stale.mjs": true,
-    "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/task-tracker-create.mjs": true,
-    "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/task-tracker-intake.mjs": true,
-    "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/task-unbound.mjs": true,
     "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/tools-from-notes.mjs": true,
     "plugins/lisa-copilot/skills/lisa-secrets-access/scripts/validate-config.mjs": true,
     "plugins/lisa-copilot/skills/lisa-security-audit-handling/SKILL.md": true,
@@ -6481,7 +6397,6 @@
     "plugins/lisa-cursor/skills/lisa-nightly-improve-tests/SKILL.md": true,
     "plugins/lisa-cursor/skills/lisa-nightly-lower-code-complexity/SKILL.md": true,
     "plugins/lisa-cursor/skills/lisa-notion-access/SKILL.md": true,
-    "plugins/lisa-cursor/skills/lisa-notion-access/scripts/readiness-probe.mjs": true,
     "plugins/lisa-cursor/skills/lisa-notion-prd-intake/SKILL.md": true,
     "plugins/lisa-cursor/skills/lisa-notion-to-tracker/SKILL.md": true,
     "plugins/lisa-cursor/skills/lisa-notion-write-prd/SKILL.md": true,
@@ -6538,26 +6453,6 @@
     "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/routing-floor.mjs": true,
     "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/surfaces.mjs": true,
     "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/sync-secret-to-ci.mjs": true,
-    "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/task-access.mjs": true,
-    "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/task-action.mjs": true,
-    "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/task-atlassian-native.mjs": true,
-    "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/task-context-data.mjs": true,
-    "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/task-context-write.mjs": true,
-    "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/task-github.mjs": true,
-    "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/task-intake-read.mjs": true,
-    "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/task-intake.mjs": true,
-    "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/task-manager-session.mjs": true,
-    "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/task-native-context.mjs": true,
-    "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/task-native-contract.mjs": true,
-    "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/task-native-flow.mjs": true,
-    "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/task-native-lifecycle.mjs": true,
-    "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/task-native-state.mjs": true,
-    "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/task-readiness.mjs": true,
-    "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/task-requirements.mjs": true,
-    "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/task-stale.mjs": true,
-    "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/task-tracker-create.mjs": true,
-    "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/task-tracker-intake.mjs": true,
-    "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/task-unbound.mjs": true,
     "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/tools-from-notes.mjs": true,
     "plugins/lisa-cursor/skills/lisa-secrets-access/scripts/validate-config.mjs": true,
     "plugins/lisa-cursor/skills/lisa-security-audit-handling/SKILL.md": true,
@@ -6993,7 +6888,6 @@
     "plugins/lisa-devin/skills/lisa-nightly-improve-tests/SKILL.md": true,
     "plugins/lisa-devin/skills/lisa-nightly-lower-code-complexity/SKILL.md": true,
     "plugins/lisa-devin/skills/lisa-notion-access/SKILL.md": true,
-    "plugins/lisa-devin/skills/lisa-notion-access/scripts/readiness-probe.mjs": true,
     "plugins/lisa-devin/skills/lisa-notion-prd-intake/SKILL.md": true,
     "plugins/lisa-devin/skills/lisa-notion-to-tracker/SKILL.md": true,
     "plugins/lisa-devin/skills/lisa-notion-write-prd/SKILL.md": true,
@@ -7050,26 +6944,6 @@
     "plugins/lisa-devin/skills/lisa-secrets-access/scripts/routing-floor.mjs": true,
     "plugins/lisa-devin/skills/lisa-secrets-access/scripts/surfaces.mjs": true,
     "plugins/lisa-devin/skills/lisa-secrets-access/scripts/sync-secret-to-ci.mjs": true,
-    "plugins/lisa-devin/skills/lisa-secrets-access/scripts/task-access.mjs": true,
-    "plugins/lisa-devin/skills/lisa-secrets-access/scripts/task-action.mjs": true,
-    "plugins/lisa-devin/skills/lisa-secrets-access/scripts/task-atlassian-native.mjs": true,
-    "plugins/lisa-devin/skills/lisa-secrets-access/scripts/task-context-data.mjs": true,
-    "plugins/lisa-devin/skills/lisa-secrets-access/scripts/task-context-write.mjs": true,
-    "plugins/lisa-devin/skills/lisa-secrets-access/scripts/task-github.mjs": true,
-    "plugins/lisa-devin/skills/lisa-secrets-access/scripts/task-intake-read.mjs": true,
-    "plugins/lisa-devin/skills/lisa-secrets-access/scripts/task-intake.mjs": true,
-    "plugins/lisa-devin/skills/lisa-secrets-access/scripts/task-manager-session.mjs": true,
-    "plugins/lisa-devin/skills/lisa-secrets-access/scripts/task-native-context.mjs": true,
-    "plugins/lisa-devin/skills/lisa-secrets-access/scripts/task-native-contract.mjs": true,
-    "plugins/lisa-devin/skills/lisa-secrets-access/scripts/task-native-flow.mjs": true,
-    "plugins/lisa-devin/skills/lisa-secrets-access/scripts/task-native-lifecycle.mjs": true,
-    "plugins/lisa-devin/skills/lisa-secrets-access/scripts/task-native-state.mjs": true,
-    "plugins/lisa-devin/skills/lisa-secrets-access/scripts/task-readiness.mjs": true,
-    "plugins/lisa-devin/skills/lisa-secrets-access/scripts/task-requirements.mjs": true,
-    "plugins/lisa-devin/skills/lisa-secrets-access/scripts/task-stale.mjs": true,
-    "plugins/lisa-devin/skills/lisa-secrets-access/scripts/task-tracker-create.mjs": true,
-    "plugins/lisa-devin/skills/lisa-secrets-access/scripts/task-tracker-intake.mjs": true,
-    "plugins/lisa-devin/skills/lisa-secrets-access/scripts/task-unbound.mjs": true,
     "plugins/lisa-devin/skills/lisa-secrets-access/scripts/tools-from-notes.mjs": true,
     "plugins/lisa-devin/skills/lisa-secrets-access/scripts/validate-config.mjs": true,
     "plugins/lisa-devin/skills/lisa-security-audit-handling/SKILL.md": true,
@@ -9214,7 +9088,6 @@
     "plugins/lisa/.codex-plugin/skills/lisa-nightly-lower-code-complexity/agents/openai.yaml": true,
     "plugins/lisa/.codex-plugin/skills/lisa-notion-access/SKILL.md": true,
     "plugins/lisa/.codex-plugin/skills/lisa-notion-access/agents/openai.yaml": true,
-    "plugins/lisa/.codex-plugin/skills/lisa-notion-access/scripts/readiness-probe.mjs": true,
     "plugins/lisa/.codex-plugin/skills/lisa-notion-prd-intake/SKILL.md": true,
     "plugins/lisa/.codex-plugin/skills/lisa-notion-prd-intake/agents/openai.yaml": true,
     "plugins/lisa/.codex-plugin/skills/lisa-notion-to-tracker/SKILL.md": true,
@@ -9300,26 +9173,6 @@
     "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/routing-floor.mjs": true,
     "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/surfaces.mjs": true,
     "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/sync-secret-to-ci.mjs": true,
-    "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/task-access.mjs": true,
-    "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/task-action.mjs": true,
-    "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/task-atlassian-native.mjs": true,
-    "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/task-context-data.mjs": true,
-    "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/task-context-write.mjs": true,
-    "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/task-github.mjs": true,
-    "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/task-intake-read.mjs": true,
-    "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/task-intake.mjs": true,
-    "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/task-manager-session.mjs": true,
-    "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/task-native-context.mjs": true,
-    "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/task-native-contract.mjs": true,
-    "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/task-native-flow.mjs": true,
-    "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/task-native-lifecycle.mjs": true,
-    "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/task-native-state.mjs": true,
-    "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/task-readiness.mjs": true,
-    "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/task-requirements.mjs": true,
-    "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/task-stale.mjs": true,
-    "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/task-tracker-create.mjs": true,
-    "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/task-tracker-intake.mjs": true,
-    "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/task-unbound.mjs": true,
     "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/tools-from-notes.mjs": true,
     "plugins/lisa/.codex-plugin/skills/lisa-secrets-access/scripts/validate-config.mjs": true,
     "plugins/lisa/.codex-plugin/skills/lisa-security-audit-handling/SKILL.md": true,
@@ -9981,7 +9834,6 @@
     "plugins/lisa/skills/lisa-nightly-lower-code-complexity/agents/openai.yaml": true,
     "plugins/lisa/skills/lisa-notion-access/SKILL.md": true,
     "plugins/lisa/skills/lisa-notion-access/agents/openai.yaml": true,
-    "plugins/lisa/skills/lisa-notion-access/scripts/readiness-probe.mjs": true,
     "plugins/lisa/skills/lisa-notion-prd-intake/SKILL.md": true,
     "plugins/lisa/skills/lisa-notion-prd-intake/agents/openai.yaml": true,
     "plugins/lisa/skills/lisa-notion-to-tracker/SKILL.md": true,
@@ -10067,26 +9919,6 @@
     "plugins/lisa/skills/lisa-secrets-access/scripts/routing-floor.mjs": true,
     "plugins/lisa/skills/lisa-secrets-access/scripts/surfaces.mjs": true,
     "plugins/lisa/skills/lisa-secrets-access/scripts/sync-secret-to-ci.mjs": true,
-    "plugins/lisa/skills/lisa-secrets-access/scripts/task-access.mjs": true,
-    "plugins/lisa/skills/lisa-secrets-access/scripts/task-action.mjs": true,
-    "plugins/lisa/skills/lisa-secrets-access/scripts/task-atlassian-native.mjs": true,
-    "plugins/lisa/skills/lisa-secrets-access/scripts/task-context-data.mjs": true,
-    "plugins/lisa/skills/lisa-secrets-access/scripts/task-context-write.mjs": true,
-    "plugins/lisa/skills/lisa-secrets-access/scripts/task-github.mjs": true,
-    "plugins/lisa/skills/lisa-secrets-access/scripts/task-intake-read.mjs": true,
-    "plugins/lisa/skills/lisa-secrets-access/scripts/task-intake.mjs": true,
-    "plugins/lisa/skills/lisa-secrets-access/scripts/task-manager-session.mjs": true,
-    "plugins/lisa/skills/lisa-secrets-access/scripts/task-native-context.mjs": true,
-    "plugins/lisa/skills/lisa-secrets-access/scripts/task-native-contract.mjs": true,
-    "plugins/lisa/skills/lisa-secrets-access/scripts/task-native-flow.mjs": true,
-    "plugins/lisa/skills/lisa-secrets-access/scripts/task-native-lifecycle.mjs": true,
-    "plugins/lisa/skills/lisa-secrets-access/scripts/task-native-state.mjs": true,
-    "plugins/lisa/skills/lisa-secrets-access/scripts/task-readiness.mjs": true,
-    "plugins/lisa/skills/lisa-secrets-access/scripts/task-requirements.mjs": true,
-    "plugins/lisa/skills/lisa-secrets-access/scripts/task-stale.mjs": true,
-    "plugins/lisa/skills/lisa-secrets-access/scripts/task-tracker-create.mjs": true,
-    "plugins/lisa/skills/lisa-secrets-access/scripts/task-tracker-intake.mjs": true,
-    "plugins/lisa/skills/lisa-secrets-access/scripts/task-unbound.mjs": true,
     "plugins/lisa/skills/lisa-secrets-access/scripts/tools-from-notes.mjs": true,
     "plugins/lisa/skills/lisa-secrets-access/scripts/validate-config.mjs": true,
     "plugins/lisa/skills/lisa-security-audit-handling/SKILL.md": true,
@@ -10651,7 +10483,6 @@
     "plugins/src/base/skills/lisa-nightly-improve-tests/SKILL.md": true,
     "plugins/src/base/skills/lisa-nightly-lower-code-complexity/SKILL.md": true,
     "plugins/src/base/skills/lisa-notion-access/SKILL.md": true,
-    "plugins/src/base/skills/lisa-notion-access/scripts/readiness-probe.mjs": true,
     "plugins/src/base/skills/lisa-notion-prd-intake/SKILL.md": true,
     "plugins/src/base/skills/lisa-notion-to-tracker/SKILL.md": true,
     "plugins/src/base/skills/lisa-notion-write-prd/SKILL.md": true,
@@ -10709,26 +10540,6 @@
     "plugins/src/base/skills/lisa-secrets-access/scripts/routing-floor.mjs": true,
     "plugins/src/base/skills/lisa-secrets-access/scripts/surfaces.mjs": true,
     "plugins/src/base/skills/lisa-secrets-access/scripts/sync-secret-to-ci.mjs": true,
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-access.mjs": true,
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-action.mjs": true,
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-atlassian-native.mjs": true,
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-context-data.mjs": true,
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-context-write.mjs": true,
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-github.mjs": true,
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-intake-read.mjs": true,
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-intake.mjs": true,
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-manager-session.mjs": true,
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-native-context.mjs": true,
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-native-contract.mjs": true,
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-native-flow.mjs": true,
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-native-lifecycle.mjs": true,
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-native-state.mjs": true,
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-readiness.mjs": true,
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-requirements.mjs": true,
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-stale.mjs": true,
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-tracker-create.mjs": true,
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-tracker-intake.mjs": true,
-    "plugins/src/base/skills/lisa-secrets-access/scripts/task-unbound.mjs": true,
     "plugins/src/base/skills/lisa-secrets-access/scripts/tools-from-notes.mjs": true,
     "plugins/src/base/skills/lisa-secrets-access/scripts/validate-config.mjs": true,
     "plugins/src/base/skills/lisa-security-audit-handling/SKILL.md": true,
@@ -12657,25 +12468,6 @@
     "tests/helpers/stderr-sync.ts": true,
     "tests/helpers/supervised-unix-fixture.ts": true,
     "tests/helpers/suppress-directive-growth-cases.ts": true,
-    "tests/helpers/task-codex-context.ts": true,
-    "tests/helpers/task-github-fixture.ts": true,
-    "tests/helpers/task-intake-data.ts": true,
-    "tests/helpers/task-intake-gh.ts": true,
-    "tests/helpers/task-intake-owner.ts": true,
-    "tests/helpers/task-native-bash.ts": true,
-    "tests/helpers/task-native-contention-process.ts": true,
-    "tests/helpers/task-native-contention.ts": true,
-    "tests/helpers/task-native-context.ts": true,
-    "tests/helpers/task-native-events.ts": true,
-    "tests/helpers/task-notion-api.ts": true,
-    "tests/helpers/task-preheader-failures.ts": true,
-    "tests/helpers/task-preheader-github.ts": true,
-    "tests/helpers/task-preheader-installation.ts": true,
-    "tests/helpers/task-readiness-continuation.ts": true,
-    "tests/helpers/task-readiness-fixture.ts": true,
-    "tests/helpers/task-readiness-matched.ts": true,
-    "tests/helpers/task-readiness-tools.ts": true,
-    "tests/helpers/task-tracker-create-fixture.ts": true,
     "tests/helpers/template-toolchain.ts": true,
     "tests/helpers/test-run-child-process-analysis.ts": true,
     "tests/helpers/test-run-child-process-binding-plan.ts": true,
@@ -14933,33 +14725,6 @@
     "tests/unit/secrets/setup-field-notes-tools.test.ts": true,
     "tests/unit/secrets/setup-field-path.test.ts": true,
     "tests/unit/secrets/setup-secrets-nonfatal.test.ts": true,
-    "tests/unit/secrets/task-atlassian-native.test.ts": true,
-    "tests/unit/secrets/task-atlassian-routing.test.ts": true,
-    "tests/unit/secrets/task-codex-context.test.ts": true,
-    "tests/unit/secrets/task-context-dispatch.test.ts": true,
-    "tests/unit/secrets/task-fresh-intake.test.ts": true,
-    "tests/unit/secrets/task-github-sources.test.ts": true,
-    "tests/unit/secrets/task-native-contention.test.ts": true,
-    "tests/unit/secrets/task-native-context.test.ts": true,
-    "tests/unit/secrets/task-native-events.test.ts": true,
-    "tests/unit/secrets/task-native-owner-flow.test.ts": true,
-    "tests/unit/secrets/task-notion-primary.test.ts": true,
-    "tests/unit/secrets/task-preheader-github.test.ts": true,
-    "tests/unit/secrets/task-preheader-tracker.test.ts": true,
-    "tests/unit/secrets/task-readiness-capability-sources.test.ts": true,
-    "tests/unit/secrets/task-readiness-diagnostics.test.ts": true,
-    "tests/unit/secrets/task-readiness-discovery.test.ts": true,
-    "tests/unit/secrets/task-readiness-postlaunch.test.ts": true,
-    "tests/unit/secrets/task-readiness-qualification.test.ts": true,
-    "tests/unit/secrets/task-readiness-scope.test.ts": true,
-    "tests/unit/secrets/task-readiness-stale-binding.test.ts": true,
-    "tests/unit/secrets/task-readiness-unbound-prepare.test.ts": true,
-    "tests/unit/secrets/task-readiness-unbound.test.ts": true,
-    "tests/unit/secrets/task-readiness.test.ts": true,
-    "tests/unit/secrets/task-requirements.test.ts": true,
-    "tests/unit/secrets/task-review-regressions.test.ts": true,
-    "tests/unit/secrets/task-tracker-create-vendors.test.ts": true,
-    "tests/unit/secrets/task-tracker-create.test.ts": true,
     "tests/unit/secrets/tenant-profile-names.test.ts": true,
     "tests/unit/secrets/tool-executable-preflight.test.ts": true,
     "tests/unit/secrets/tool-floor.test.ts": true,

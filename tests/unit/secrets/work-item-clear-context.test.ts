@@ -1,20 +1,28 @@
 /**
- * Clearing a finished ticket's binding also clears its context, and a
- * prepare that cannot replace a context says whose it is
+ * Clearing a finished ticket's binding also clears its context
  * (CodySwannGT/lisa#5199).
  *
- * Before this, `clear` left `.lisa/work-item-context.md` behind, and the next
- * ticket's prepare refused with generic resolver text naming neither the file
- * nor the ticket, so a session stopped until a person deleted the file.
+ * Before this, `clear` left `.lisa/work-item-context.md` behind for the next
+ * ticket to trip over. A context whose legacy requirements header names a
+ * different ticket is kept, because nothing says that work is finished.
  * @module tests/unit/secrets/work-item-clear-context
  */
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { taskFixture } from "../../helpers/task-readiness-fixture.js";
 import { boundedSpawnSync } from "../../helpers/io-latency-budget.js";
+import { cleanGitEnv } from "../../helpers/test-utils.js";
 
 const cleanup: string[] = [];
 const CONTEXT = ".lisa/work-item-context.md";
@@ -28,77 +36,74 @@ afterEach(() => {
 });
 
 /**
- * A project whose context names ticket A, with drivers for the work-item CLI
- * and the prepare owner.
- * @returns The fixture and its drivers
+ * A context file as earlier releases wrote it: a header naming the ticket.
+ * @param ref Ticket the header names.
+ * @returns The context text.
+ */
+function legacyContext(ref: string): string {
+  return `<!-- lisa-required-access:v1\n${JSON.stringify({ work_item_ref: ref })}\n-->\n# ${ref}\nIts full body.\n`;
+}
+
+/**
+ * A git project with a context naming ticket A, and a driver for the
+ * work-item CLI.
+ * @returns The project root, its context path and the driver.
  */
 function project() {
-  const f = taskFixture(true);
-  const owner = path.join(
-    f.plugin,
-    "skills/lisa-secrets-access/scripts/preflight-secrets.mjs"
-  );
-  const run = (label: string, args: string[]) =>
-    boundedSpawnSync({
-      label,
-      command: process.execPath,
-      args,
-      cwd: f.root,
-      env: f.env,
-    });
+  const root = realpathSync(mkdtempSync(path.join(tmpdir(), "clear-ctx-")));
+  const env = cleanGitEnv({ ...process.env });
+  const context = path.join(root, CONTEXT);
   const workItem = (...args: string[]) =>
-    run(`work-item ${args[0]}`, [WORK_ITEM, ...args]);
-  const prepare = (ref: string, withBody = true) => {
-    const file = path.join(f.root, "..", `prepare-${path.basename(f.root)}`);
-    cleanup.push(file);
-    writeFileSync(
-      file,
-      JSON.stringify({
-        requirements_complete: true,
-        required_access: [],
-        ...(withBody ? { context_body: `# ${ref}\nIts full body.\n` } : {}),
-      })
-    );
-    return run("prepare", [
-      owner,
-      "--prepare",
-      "--ref",
-      ref,
-      "--input-file",
-      file,
-    ]);
-  };
-  const context = () => path.join(f.root, CONTEXT);
-  cleanup.push(f.root);
-  return { f, workItem, prepare, context };
+    boundedSpawnSync({
+      label: `work-item ${args[0]}`,
+      command: process.execPath,
+      args: [WORK_ITEM, ...args],
+      cwd: root,
+      env,
+    });
+  const init = boundedSpawnSync({
+    label: "git init",
+    command: "git",
+    args: ["init", "-q"],
+    cwd: root,
+    env,
+  });
+  cleanup.push(root);
+  if (init.status !== 0) throw new Error("git init failed");
+  writeFileSync(
+    path.join(root, ".lisa.config.json"),
+    JSON.stringify({
+      tracker: "github",
+      github: { org: "fixture", repo: "project" },
+    })
+  );
+  mkdirSync(path.join(root, ".lisa"));
+  writeFileSync(context, legacyContext(TICKET_A));
+  return { context, workItem };
 }
 
 describe("clear", () => {
-  it("removes the cleared ticket's context, so the next ticket prepares", () => {
-    const { workItem, prepare, context } = project();
-    expect(workItem("link", TICKET_A).status).toBe(0);
+  it("removes the cleared ticket's context", () => {
+    const { workItem, context } = project();
+    const linked = workItem("link", TICKET_A);
+    expect(linked.status, linked.stderr).toBe(0);
     const cleared = workItem("clear");
     expect(cleared.status).toBe(0);
     expect(cleared.stdout).toContain(`removed ${CONTEXT} (${TICKET_A})`);
-    expect(existsSync(context())).toBe(false);
+    expect(existsSync(context)).toBe(false);
     expect(workItem("current").status).not.toBe(0);
-    const next = prepare(TICKET_B);
-    expect(next.status, next.stderr).toBe(0);
-    expect(readFileSync(context(), "utf8")).toContain(
-      `"work_item_ref":"${TICKET_B}"`
-    );
   });
 
   it("keeps a context that names another ticket, and says why", () => {
-    const { f, workItem, context } = project();
-    f.refresh(undefined, { ref: TICKET_B, tracker: "github" });
+    const { workItem, context } = project();
+    writeFileSync(context, legacyContext(TICKET_B));
     expect(workItem("link", TICKET_A).status).toBe(0);
     const cleared = workItem("clear");
     expect(cleared.status).toBe(0);
     expect(cleared.stdout).toContain(
       `kept ${CONTEXT}, which holds the context of ${TICKET_B}, not of ${TICKET_A}`
     );
-    expect(readFileSync(context(), "utf8")).toContain(
+    expect(readFileSync(context, "utf8")).toContain(
       `"work_item_ref":"${TICKET_B}"`
     );
   });
@@ -106,54 +111,8 @@ describe("clear", () => {
   it("removes a context with no requirements header", () => {
     const { workItem, context } = project();
     expect(workItem("link", TICKET_A).status).toBe(0);
-    writeFileSync(context(), "Notes with no header.\n");
+    writeFileSync(context, "Notes with no header.\n");
     expect(workItem("clear").stdout).toContain(`removed ${CONTEXT}`);
-    expect(existsSync(context())).toBe(false);
-  });
-});
-
-describe("a prepare that cannot replace the context", () => {
-  it("names the leftover file and its ticket when nothing is bound", () => {
-    const { prepare, context } = project();
-    const before = readFileSync(context(), "utf8");
-    const refused = prepare(TICKET_B);
-    expect(refused.status).toBe(2);
-    expect(refused.stderr).toMatch(/^requirements-stale: /u);
-    expect(refused.stderr).toContain(
-      `${CONTEXT} holds the context of ${TICKET_A}, not ${TICKET_B}`
-    );
-    expect(refused.stderr).toContain(`link ${TICKET_B}`);
-    expect(readFileSync(context(), "utf8")).toBe(before);
-  });
-
-  it("names the leftover file and its ticket when no new body is given", () => {
-    const { prepare, context } = project();
-    const before = readFileSync(context(), "utf8");
-    const refused = prepare(TICKET_B, false);
-    expect(refused.status).toBe(2);
-    expect(refused.stderr).toContain(
-      `${CONTEXT} holds the context of ${TICKET_A}, not ${TICKET_B}`
-    );
-    expect(readFileSync(context(), "utf8")).toBe(before);
-  });
-
-  it("asks for a fresh body when this ticket is bound over another's context", () => {
-    const { workItem, prepare } = project();
-    expect(workItem("link", TICKET_B).status).toBe(0);
-    const refused = prepare(TICKET_B, false);
-    expect(refused.status).toBe(2);
-    expect(refused.stderr).toContain(
-      `holds the context of ${TICKET_A}, not ${TICKET_B}. Run this prepare again with this ticket's full text as "context_body"`
-    );
-  });
-
-  it("names the bound ticket when another one is bound", () => {
-    const { workItem, prepare } = project();
-    expect(workItem("link", TICKET_A).status).toBe(0);
-    const refused = prepare(TICKET_B);
-    expect(refused.status).toBe(2);
-    expect(refused.stderr).toContain(
-      `this checkout is bound to ${TICKET_A}, and prepare runs only for the bound ticket`
-    );
+    expect(existsSync(context)).toBe(false);
   });
 });
