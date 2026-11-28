@@ -13,11 +13,13 @@ import { digest, failureMetadata } from "./observations.mjs";
  * a new runner image that ships a different version is visible (#5204).
  */
 export const PRESTATE_PACKAGES = Object.freeze([
-  "libx11-6",
-  "libx11-xcb1",
-  "libmariadb-dev",
-  "libmariadb-dev-compat",
-  ...SUPPORTED_RAILS_BROWSER.map(pin => pin.split("=")[0]),
+  ...new Set([
+    "libx11-6",
+    "libx11-xcb1",
+    "libmariadb-dev",
+    "libmariadb-dev-compat",
+    ...SUPPORTED_RAILS_BROWSER.map(pin => pin.split("=")[0]),
+  ]),
 ]);
 
 /**

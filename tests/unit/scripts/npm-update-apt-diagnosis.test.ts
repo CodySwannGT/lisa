@@ -162,5 +162,6 @@ describe("package pre-state", () => {
         stdout: Buffer.from("libpangoX1X0-0\t1.52.1\n"),
       })
     ).toEqual({ name: PANGO, status: "unavailable" });
+    expect(new Set(PRESTATE_PACKAGES).size).toBe(PRESTATE_PACKAGES.length);
   });
 });
