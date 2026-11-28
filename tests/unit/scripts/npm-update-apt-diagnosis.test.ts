@@ -13,6 +13,7 @@ import {
 const HELD = "E: Unable to correct problems, you have held broken packages.\n";
 const PANGO = "libpango-1.0-0";
 const LIST = "The following packages have unmet dependencies:";
+const NOT_INSTALLABLE = "not-installable";
 
 describe("aptDiagnosis", () => {
   it("names the refusal and each unmet dependency of a held-broken install", () => {
@@ -48,12 +49,62 @@ describe("aptDiagnosis", () => {
           relation: "Breaks",
           target: "firefox",
           constraint: "<< 1:140",
-          state: "not-installable",
+          state: NOT_INSTALLABLE,
         },
       ],
       unmetTruncated: false,
       versionsNotFound: [],
     });
+  });
+
+  it("reads a target that has a candidate but is not installed", () => {
+    const stdout = [
+      LIST,
+      " libgbm1 : Depends: mesa-libgallium (= 25.2.8-0ubuntu0.24.04.4) but it is not installed",
+      "",
+    ].join("\n");
+    expect(aptDiagnosis(stdout, HELD).unmet).toEqual([
+      {
+        package: "libgbm1",
+        relation: "Depends",
+        target: "mesa-libgallium",
+        constraint: "= 25.2.8-0ubuntu0.24.04.4",
+        state: "not-installed",
+      },
+    ]);
+  });
+
+  it("keeps every alternative of an unmet or-group under its relation", () => {
+    const stdout = [
+      LIST,
+      " libnss3 : Depends: libnspr4 (>= 2:4.35) but it is not going to be installed or",
+      "                    libnspr4-compat but it is not installable",
+      "           Breaks: firefox (<< 1:140) but it is not installable",
+      "           https://mirror/token but it is not installable",
+      "",
+    ].join("\n");
+    expect(aptDiagnosis(stdout, HELD).unmet).toEqual([
+      {
+        package: "libnss3",
+        relation: "Depends",
+        target: "libnspr4",
+        constraint: ">= 2:4.35",
+        state: "not-going-to-be-installed",
+      },
+      {
+        package: "libnss3",
+        relation: "Depends",
+        target: "libnspr4-compat",
+        state: NOT_INSTALLABLE,
+      },
+      {
+        package: "libnss3",
+        relation: "Breaks",
+        target: "firefox",
+        constraint: "<< 1:140",
+        state: NOT_INSTALLABLE,
+      },
+    ]);
   });
 
   it("names a pin the snapshot no longer carries, and only valid ones", () => {

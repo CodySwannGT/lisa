@@ -39,7 +39,8 @@ const CLASSES = [
 
 /**
  * The installed-candidate half of an unmet line: "but X is to be installed",
- * "but it is not going to be installed", "but it is not installable".
+ * "but it is not going to be installed", "but it is not installable", or
+ * "but it is not installed" (a candidate exists, nothing is installed).
  * @param {string} rest Text after the relation target.
  * @returns {{candidate?: string, state: string}|null} The parsed outcome.
  */
@@ -54,17 +55,42 @@ function outcome(rest) {
   if (rest === "but it is not going to be installed")
     return { state: "not-going-to-be-installed" };
   if (rest === "but it is not installable") return { state: "not-installable" };
+  if (rest === "but it is not installed") return { state: "not-installed" };
   if (rest === "") return { state: "unstated" };
   return null;
 }
 
 /**
  * One relation clause: "Depends: libfoo (>= 1.2) but 1.1 is to be installed".
+ *
+ * apt labels only the first line of an `or` group and ends it with " or"; the
+ * later alternatives follow unlabelled. Such a continuation is read with the
+ * relation `carried` from the line before it, which was itself validated.
  * @param {string} pkg Package the clause belongs to.
  * @param {string} clause Clause text without leading indentation.
+ * @param {string|null} [carried] Relation of an open `or` group, if any.
+ * @returns {{entry: object|null, carry: string|null}} The validated entry (or
+ *   null when any token fails) and the relation the next line inherits.
+ */
+function relation(pkg, clause, carried = null) {
+  const alternative = clause.endsWith(" or");
+  const text = alternative ? clause.slice(0, -" or".length) : clause;
+  const labelled = /^[A-Za-z]+: /u.test(text);
+  if (!labelled && !carried) return { entry: null, carry: null };
+  const entry = relationEntry(pkg, labelled ? text : `${carried}: ${text}`);
+  return {
+    entry,
+    carry: alternative && entry ? entry.relation : null,
+  };
+}
+
+/**
+ * Validate one labelled relation clause.
+ * @param {string} pkg Package the clause belongs to.
+ * @param {string} clause "Label: target [(op version)] [outcome]".
  * @returns {object|null} The validated entry, or null when any token fails.
  */
-function relation(pkg, clause) {
+function relationEntry(pkg, clause) {
   const match =
     /^([A-Za-z]+): (\S+)(?: \((<<|<=|=|>=|>>|<|>) (\S+)\))?(?: (.*))?$/u.exec(
       clause
@@ -104,16 +130,20 @@ export function aptDiagnosis(stdout, stderr) {
   const entries = listed.reduce(
     (state, line) => {
       const head = /^ (\S+) : (.+)$/u.exec(line);
-      if (head) {
-        const pkg = NAME.test(head[1]) ? head[1] : null;
-        const entry = pkg && relation(pkg, head[2]);
-        return { pkg, found: entry ? [...state.found, entry] : state.found };
-      }
-      const tail = /^ {2,}(\S.*)$/u.exec(line);
-      const entry = tail && state.pkg && relation(state.pkg, tail[1]);
-      return entry ? { ...state, found: [...state.found, entry] } : state;
+      const pkg = head ? (NAME.test(head[1]) ? head[1] : null) : state.pkg;
+      const tail = head ? null : /^ {2,}(\S.*)$/u.exec(line);
+      const clause = head ? head[2] : tail?.[1];
+      const read =
+        pkg && clause
+          ? relation(pkg, clause, head ? null : state.carry)
+          : { entry: null, carry: null };
+      return {
+        pkg,
+        carry: read.carry,
+        found: read.entry ? [...state.found, read.entry] : state.found,
+      };
     },
-    { pkg: null, found: [] }
+    { pkg: null, carry: null, found: [] }
   ).found;
   // A pin the snapshot no longer carries: "E: Version 'V' for 'P' was not found".
   const missing = [
