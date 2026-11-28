@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [8.10.10](https://github.com/CodySwannGT/lisa/compare/v8.10.9...v8.10.10) (2026-11-28)
+
+
+### Bug Fixes
+
+* **readiness:** delete the GitHub intake reader's request contract ([163a107](https://github.com/CodySwannGT/lisa/commit/163a10782adfb995270b29d6b737fd46671b16ab)), closes [#5215](https://github.com/CodySwannGT/lisa/issues/5215) [CodySwannGT/lisa#5215](https://github.com/CodySwannGT/lisa/issues/5215) [CodySwannGT/lisa#5215](https://github.com/CodySwannGT/lisa/issues/5215)
+
 ### [8.10.9](https://github.com/CodySwannGT/lisa/compare/v8.10.8...v8.10.9) (2026-11-28)
 
 
