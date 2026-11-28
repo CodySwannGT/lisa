@@ -128,16 +128,6 @@ never overrides a new caller-declared hold or another eligibility check.
 
 Otherwise:
 
-**Required-access preclaim gate.** Before this claim mutation, follow `tool-access-gate` → Task readiness. Enumerate the live body, all comments, proof and delivery requirements into the leading requirements-only header in the ignored context; run the existing secrets preflight `--task --ref <canonical-ref>`. `ESTABLISHED` proves only its exercised scope. `DENIED` stops affected work. `NATIVE_OWNER_REQUIRED` (CLI exit3, not PASS) hands the remaining route to its documented native access owner: that owner must perform the actual immediate identity/resource probe before claim or the affected continuation, retaining write/readback duties. Do not repeat an unobservable shell probe forever or accept a stored passed field. Report the exact shell/native enforcement gap. Only the bounded local intake metadata write may precede this gate. Held/leaf/scope/idempotency and failed tracker-read/write stops remain independent.
-
-For a native tool without structured terminal stdin, use the exact canonical
-ignored-context `Write` data adapter in `tool-access-gate`: supply the validated
-leading requirements-only header and complete unedited body as tool data. The
-existing atomic0600 owner prepares that file and DENIES the redundant raw Write
-with "Context prepared; run readiness". Read back the context, then run readiness;
-do not retry the raw Write or put private context/comments into Bash/heredoc argv.
-The permission to load Write does not authorize other files or bypass the guard.
-
 1. Invoke `lisa-tracker-claim <canonical-ref>`. Require its post-read verified `claim_outcome: claimed|reused`; no binding may be written after a failed/unverified claim.
 2. Persist only the canonical reference in worktree-local machine state:
 

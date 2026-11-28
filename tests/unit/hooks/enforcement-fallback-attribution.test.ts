@@ -20,7 +20,7 @@
  * all.
  * @module tests/unit/hooks/enforcement-fallback-attribution
  */
-import { cpSync, mkdirSync, rmSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -47,7 +47,6 @@ import {
   write,
   writeBehindGuard,
 } from "../../helpers/enforcement-fallback-fixtures.js";
-import { taskFixture } from "../../helpers/task-readiness-fixture.js";
 
 afterEach(cleanupScratchRoots);
 
@@ -139,18 +138,17 @@ describe("the payload table, through the real stdin contract", () => {
   let overrides: Readonly<Record<string, string>>;
 
   beforeEach(() => {
-    const fixture = taskFixture();
-    root = fixture.root;
+    root = scratchRoot();
     hooks = path.join(root, PLUGIN_TREE);
-    overrides = {
-      LISA_PROJECT_DIR: root,
-      LISA_SECRETS_SURFACE: fixture.env.LISA_SECRETS_SURFACE,
-      PATH: `${fixture.env.PATH}${path.delimiter}${process.env.PATH ?? ""}`,
-    };
-    // Prove an explicit empty requirements list for these synthetic calls.
-    // The attribution table then isolates the guard that made the decision.
-    fixture.refresh([]);
-    cpSync(fixture.plugin, path.dirname(hooks), { recursive: true });
+    overrides = { LISA_PROJECT_DIR: root };
+    // A configured tracker, so the issue-create guard has a lane to enforce.
+    writeFileSync(
+      path.join(root, ".lisa.config.json"),
+      JSON.stringify({
+        tracker: "github",
+        github: { org: "fixture", repo: "project" },
+      })
+    );
     installRealGuards(hooks);
     datePluginTree(root, CURRENT);
     installCurrentTemplates(root);

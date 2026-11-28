@@ -2,6 +2,34 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [8.10.10](https://github.com/CodySwannGT/lisa/compare/v8.10.9...v8.10.10) (2026-11-28)
+
+
+### Bug Fixes
+
+* **readiness:** delete the GitHub intake reader's request contract ([163a107](https://github.com/CodySwannGT/lisa/commit/163a10782adfb995270b29d6b737fd46671b16ab)), closes [#5215](https://github.com/CodySwannGT/lisa/issues/5215) [CodySwannGT/lisa#5215](https://github.com/CodySwannGT/lisa/issues/5215) [CodySwannGT/lisa#5215](https://github.com/CodySwannGT/lisa/issues/5215)
+
+### [8.10.9](https://github.com/CodySwannGT/lisa/compare/v8.10.8...v8.10.9) (2026-11-28)
+
+
+### Bug Fixes
+
+* **readiness:** delete the unused readiness decision code and its steps ([6cbda3d](https://github.com/CodySwannGT/lisa/commit/6cbda3d1f2ddd06029681a4a9a49552aeb972005)), closes [#5213](https://github.com/CodySwannGT/lisa/issues/5213) [CodySwannGT/lisa#5215](https://github.com/CodySwannGT/lisa/issues/5215) [CodySwannGT/lisa#5215](https://github.com/CodySwannGT/lisa/issues/5215)
+
+### [8.10.8](https://github.com/CodySwannGT/lisa/compare/v8.10.7...v8.10.8) (2026-11-28)
+
+
+### Bug Fixes
+
+* **readiness:** remove the per-tool-call readiness gate ([f22622f](https://github.com/CodySwannGT/lisa/commit/f22622f83c13296d1cf473516ed4a924c53226f7)), closes [#4546](https://github.com/CodySwannGT/lisa/issues/4546) [#5193](https://github.com/CodySwannGT/lisa/issues/5193) [#5203](https://github.com/CodySwannGT/lisa/issues/5203) [#5209](https://github.com/CodySwannGT/lisa/issues/5209) [#5210](https://github.com/CodySwannGT/lisa/issues/5210) [#5211](https://github.com/CodySwannGT/lisa/issues/5211) [CodySwannGT/lisa#5213](https://github.com/CodySwannGT/lisa/issues/5213) [CodySwannGT/lisa#5213](https://github.com/CodySwannGT/lisa/issues/5213)
+
+### [8.10.7](https://github.com/CodySwannGT/lisa/compare/v8.10.6...v8.10.7) (2026-11-28)
+
+
+### Bug Fixes
+
+* **readiness:** let the session manager run with no ticket bound ([d5f3245](https://github.com/CodySwannGT/lisa/commit/d5f32450c9cc6ec9cea2443c04fdb7323a566995)), closes [CodySwannGT/lisa#5211](https://github.com/CodySwannGT/lisa/issues/5211) [CodySwannGT/lisa#5211](https://github.com/CodySwannGT/lisa/issues/5211)
+
 ### [8.10.6](https://github.com/CodySwannGT/lisa/compare/v8.10.5...v8.10.6) (2026-11-28)
 
 
