@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [8.10.8](https://github.com/CodySwannGT/lisa/compare/v8.10.7...v8.10.8) (2026-11-28)
+
+
+### Bug Fixes
+
+* **readiness:** remove the per-tool-call readiness gate ([f22622f](https://github.com/CodySwannGT/lisa/commit/f22622f83c13296d1cf473516ed4a924c53226f7)), closes [#4546](https://github.com/CodySwannGT/lisa/issues/4546) [#5193](https://github.com/CodySwannGT/lisa/issues/5193) [#5203](https://github.com/CodySwannGT/lisa/issues/5203) [#5209](https://github.com/CodySwannGT/lisa/issues/5209) [#5210](https://github.com/CodySwannGT/lisa/issues/5210) [#5211](https://github.com/CodySwannGT/lisa/issues/5211) [CodySwannGT/lisa#5213](https://github.com/CodySwannGT/lisa/issues/5213) [CodySwannGT/lisa#5213](https://github.com/CodySwannGT/lisa/issues/5213)
+
 ### [8.10.7](https://github.com/CodySwannGT/lisa/compare/v8.10.6...v8.10.7) (2026-11-28)
 
 
