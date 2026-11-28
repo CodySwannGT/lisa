@@ -32,20 +32,13 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { realpathSync, readFileSync } from "node:fs";
+import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { fetchAll } from "./providers.mjs";
-import { readConfig, readTaskConfig } from "./surfaces.mjs";
+import { readConfig } from "./surfaces.mjs";
 import { readMaterialized } from "./resolve-secret.mjs";
-import { failure } from "./task-readiness.mjs";
-import { runTaskAction } from "./task-action.mjs";
 import { AccessFailure } from "./config-layers.mjs";
-import { prepareRequirements } from "./task-requirements.mjs";
-import { outsideEveryRepository } from "./task-unbound.mjs";
-import { runIntakeRead } from "./task-intake-read.mjs";
-import { runTrackerIntakeRead } from "./task-tracker-intake.mjs";
-export { taskReadiness, credentialAvailability } from "./task-readiness.mjs";
 import {
   routingFloorReasons,
   SUBSTITUTE_SUBSTRATES,
@@ -356,57 +349,21 @@ function safely(thunk) {
   }
 }
 
+/** What to do about each configuration failure the reader can raise. */
+const CONFIG_ACTIONS = {
+  "config-invalid": "Correct the project configuration, then start again.",
+  "config-unreadable":
+    "Restore read access to the project configuration, then start again.",
+  "config-unknown":
+    "Select a supported project configuration, then start again.",
+  "tool-missing": "Install the named documented tool, then start again.",
+  "provider-unreachable":
+    "Restore the provider connection, then start again. No credential absence was established.",
+  "adapter-unsupported":
+    "The configured provider has no supported adapter. Choose a supported provider.",
+};
+
 function main() {
-  if (process.argv.includes("--tracker-intake-read")) {
-    runTrackerIntakeRead();
-    return;
-  }
-  if (process.argv.includes("--intake-read")) {
-    runIntakeRead();
-    return;
-  }
-  if (process.argv.includes("--tracker-create")) {
-    // Loaded on demand: it reaches into sibling skills and the plugin's
-    // scripts, and a missing file there must never break this module's hooks.
-    import("./task-tracker-create.mjs").then(
-      module => module.runTrackerCreate(),
-      () => {
-        const result = failure("tool-missing");
-        console.error(`${result.code}: ${result.action}`);
-        process.exitCode = 2;
-      }
-    );
-    return;
-  }
-  if (process.argv.includes("--prepare")) {
-    const cfg = readTaskConfig();
-    const index = process.argv.indexOf("--ref");
-    const fileIndex = process.argv.indexOf("--input-file");
-    // An agent's shell tool has no stdin. It writes the JSON to a file outside
-    // every repository (admitted while unbound) and names it here instead.
-    const file = fileIndex >= 0 ? process.argv[fileIndex + 1] : undefined;
-    if (fileIndex >= 0 && !outsideEveryRepository(file, cfg.projectRoot))
-      throw new AccessFailure("requirements-stale");
-    const input = JSON.parse(readFileSync(fileIndex >= 0 ? file : 0, "utf8"));
-    console.log(
-      JSON.stringify(
-        prepareRequirements(
-          cfg,
-          index >= 0 ? process.argv[index + 1] : undefined,
-          input
-        )
-      )
-    );
-    return;
-  }
-  if (
-    ["--task", "--hook", "--observe-native", "--reset-native"].some(flag =>
-      process.argv.includes(flag)
-    )
-  ) {
-    runTaskAction();
-    return;
-  }
   const cfg = readConfig();
   const result = preflight(cfg);
   const text = report(result, cfg);
@@ -441,16 +398,12 @@ if (invokedAsScript(import.meta.url)) {
   try {
     main();
   } catch (error) {
-    const result = failure(
-      error instanceof AccessFailure ? error.code : "config-invalid"
-    );
-    // A prepare refusal whose cause is known says it, instead of the generic
-    // resolver text that names neither the file nor the ticket (#5199).
-    const detail =
-      error instanceof AccessFailure && typeof error.detail === "string"
-        ? error.detail
-        : result.action;
-    console.error(`${result.code}: ${detail}`);
-    process.exitCode = process.argv.includes("--prepare") ? 2 : 1;
+    const code =
+      error instanceof AccessFailure &&
+      Object.hasOwn(CONFIG_ACTIONS, error.code)
+        ? error.code
+        : "config-invalid";
+    console.error(`${code}: ${CONFIG_ACTIONS[code]}`);
+    process.exitCode = 1;
   }
 }
