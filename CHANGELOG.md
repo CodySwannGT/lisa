@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [8.10.11](https://github.com/CodySwannGT/lisa/compare/v8.10.10...v8.10.11) (2026-11-29)
+
+
+### Bug Fixes
+
+* **npm-updater:** move the Rails pins to what the ubuntu-24.04 image ships ([dc06fbd](https://github.com/CodySwannGT/lisa/commit/dc06fbdec7682e6fdcff6ffd5c6185a25f455d30)), closes [CodySwannGT/lisa#5204](https://github.com/CodySwannGT/lisa/issues/5204) [CodySwannGT/lisa#5204](https://github.com/CodySwannGT/lisa/issues/5204)
+* **npm-updater:** name apt's refusal and unmet packages in the Rails summary ([4b08b8e](https://github.com/CodySwannGT/lisa/commit/4b08b8e9ca4ec7802bf9d9f80dcecfcd396edaff)), closes [CodySwannGT/lisa#5204](https://github.com/CodySwannGT/lisa/issues/5204) [CodySwannGT/lisa#5204](https://github.com/CodySwannGT/lisa/issues/5204)
+* **npm-updater:** read each pinned package once before normalization ([38f7ea3](https://github.com/CodySwannGT/lisa/commit/38f7ea34636dd8ea33507b5e4e8f7df80c4b2def)), closes [CodySwannGT/lisa#5204](https://github.com/CodySwannGT/lisa/issues/5204) [CodySwannGT/lisa#5204](https://github.com/CodySwannGT/lisa/issues/5204)
+* **npm-updater:** read not-installed targets and or-group alternatives ([8a8e07f](https://github.com/CodySwannGT/lisa/commit/8a8e07f3796655288488fc38f8cd8a5f444c756d)), closes [CodySwannGT/lisa#5204](https://github.com/CodySwannGT/lisa/issues/5204) [CodySwannGT/lisa#5204](https://github.com/CodySwannGT/lisa/issues/5204)
+
 ### [8.10.10](https://github.com/CodySwannGT/lisa/compare/v8.10.9...v8.10.10) (2026-11-28)
 
 
