@@ -389,7 +389,7 @@
     "all/copy-overwrite/scripts/lisa-hooks/sonar-secrets.sh":
       "18e1d963d4416ccd247158e6a4bfcf43234f47faeb3a4654b5a6c78001ab8ef5",
     "all/copy-overwrite/scripts/lisa-hooks/worktree-binding-guard.mjs":
-      "cc107a95e4000b7d741d95d576a456eb412b8e324795e906f0d49f17959cd5ba",
+      "879b03cfdbab95144cf642f888d3d60eea93c01cb2fc100cd65f3e8c6bb272b0",
     "all/copy-overwrite/scripts/lisa-hooks/worktree-binding-guard.sh":
       "57981a18f7e4f96c52d3778bf7548cf3d5c986da110375ae4e341f10b091f0c9",
     "all/copy-overwrite/scripts/lisa-lint-staged-preflight.mjs":
@@ -1197,7 +1197,7 @@
     "plugins/src/base/hooks/withdrawn-rulings.sh":
       "cedc3887ab6858bd23d5f10c81707f942bc1d1c731b4df8591836e39ecccd2ce",
     "plugins/src/base/hooks/worktree-binding-guard.mjs":
-      "ac2e179d75ac8f45b7207e6a621a33125a005c1d1dcd0622531e4afe22ba8072",
+      "77a7e36675d836d94309ee8b52196fb65f02fab5ec1923a7522f0459897450d6",
     "plugins/src/base/hooks/worktree-binding-guard.sh":
       "a8b9d230d153cd26a8bd53b29b32ceaa96b18ea753b4346ad3bc9fc2b379625f",
     "plugins/src/base/rules/eager/00-rule-index.md":
