@@ -138,7 +138,7 @@
         ]
       },
       {
-        "matcher": "",
+        "matcher": "Skill",
         "hooks": [
           {
             "type": "command",
