@@ -20,10 +20,6 @@
         "matcher": "Bash"
       },
       {
-        "command": "${CURSOR_PLUGIN_ROOT}/hooks/threshold-ratchet.sh",
-        "matcher": "Edit|Write|NotebookEdit|Bash"
-      },
-      {
         "command": "${CURSOR_PLUGIN_ROOT}/hooks/withdrawn-rulings.sh --hook",
         "matcher": "Bash|Edit|Write|Read|Task|Grep|Glob"
       },

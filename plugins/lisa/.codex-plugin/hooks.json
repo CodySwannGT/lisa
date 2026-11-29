@@ -40,15 +40,6 @@
         ]
       },
       {
-        "matcher": "Edit|Write|NotebookEdit|Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${PLUGIN_ROOT}/hooks/threshold-ratchet.sh"
-          }
-        ]
-      },
-      {
         "matcher": "Bash|Edit|Write|Read|Task|Grep|Glob",
         "hooks": [
           {

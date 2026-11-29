@@ -21,7 +21,7 @@
     "all/copy-overwrite/scripts/check-third-party-review-evidence.mjs":
       "c144a8e5e58d573df8ba2195a42fe2cd30b0b85f619be4476aad18958473ecd3",
     "all/copy-overwrite/scripts/check-threshold-ratchet.mjs":
-      "62add29cbcca6ac6b2346120393d41e219267f74d7ea6c66dc1482c5dbdb118a",
+      "b400cf6a2d12025d5f3f9ea6bb55e2d34b1a206bb5c38073e8e723a78cfe7f52",
     "all/copy-overwrite/scripts/check-workflow-load-failures.mjs":
       "54b0844dd7b9f461ccd533603439164ce7dccdd83422344d1b085ed5f5fdfad3",
     "all/copy-overwrite/scripts/fetch-test-access-map.d.mts":
@@ -369,7 +369,7 @@
     "all/copy-overwrite/scripts/lisa-floor-collisions.mjs":
       "345832c63c85df32acbed9b183b06239fc10ccb1491bd11607b5840ac1d18573",
     "all/copy-overwrite/scripts/lisa-gates.mjs":
-      "d0fc329cfce25b5f72a6a005d26d5455ca520662c47031c8bcf1af10fadb320d",
+      "ccaf231ea474ebd991959e9a0573d136416ca7679fd1b372a6624a59ce851a09",
     "all/copy-overwrite/scripts/lisa-history-secrets.mjs":
       "815fd6403aed6194d30939b59dc5ce894f7122a9da598acee4cd529a1b520de3",
     "all/copy-overwrite/scripts/lisa-hooks/block-blind-automerge.sh":
@@ -429,7 +429,7 @@
     "all/copy-overwrite/scripts/npm-updater-gate.Dockerfile":
       "850a4ee809d49e3d9da6bdd674cb43e4f5a6dcfa0aa73116b1a43caeed42748c",
     "all/copy-overwrite/scripts/npm-updater-helper-graph.json":
-      "51be6756d46831f1ebcc2ed9a991a4fc981192098c34507d30831d5be396b699",
+      "5ee1a782a8893bd08b9112f211860629b1df77048e9026b604982185569fd033",
     "all/copy-overwrite/scripts/review-evidence-event.mjs":
       "61720cafcbab2d0193cb5fb377264008a765f338e12415b7adf30322342f634c",
     "all/copy-overwrite/scripts/schemas/lisa-command-envelope.v1.schema.json":
@@ -439,7 +439,7 @@
     "all/copy-overwrite/scripts/threshold-ratchet-compare.mjs":
       "76cdcc3a28a04686e6ddc3cd1f54e3bb9c4fb28a8033692dc86e1ffb7adb0ced",
     "all/copy-overwrite/scripts/threshold-ratchet-families.mjs":
-      "b9e64446a177616c365d04f21f3c3a1488975843be828fd72d9c9f5d331a22e3",
+      "047dfe787956047d48e2cb52124e646246b7c987933a9f1cd61d0e44146ba528",
     "all/create-only/.agents/rules/README.md":
       "903b43e8eba91d626225a4608bcfeec3573e720201292b2ba83d4ca944315548",
     "all/create-only/.github/workflows/continuous-gates.yml":
@@ -1191,11 +1191,9 @@
     "plugins/src/base/hooks/threshold-ratchet-compare.mjs":
       "335426213e2a0daa37389da12932fbf87b4cab6e2ee2c2318ef624548e370dac",
     "plugins/src/base/hooks/threshold-ratchet-families.mjs":
-      "e0aae600cc3187e832b5a959f60869c87a95b32ab8ee2ccbf9f959e41deacd3b",
+      "5662649ab2bb1c09d8707d25c690479dde3dd215cc11060d18a42d781751fe1c",
     "plugins/src/base/hooks/threshold-ratchet.mjs":
-      "81d5d77c498a06abb5f430fd1461ef5989e79adc19998592ad0de0e446cf1e82",
-    "plugins/src/base/hooks/threshold-ratchet.sh":
-      "b86f4d0b554e44fd119ad8a8920cd0ba6c9dbe779f7ee219d381cf0629453990",
+      "f89572acc7eba1d27d92c441abb7778f79e10e672ae5d108ced54947b6ceb697",
     "plugins/src/base/hooks/ticket-sync-reminder.sh":
       "3007305c331be31840e69ffa9faa712da050fec8bd97faa472918a03d3879e43",
     "plugins/src/base/hooks/track-plan-sessions.sh":
@@ -2627,11 +2625,11 @@
     "rails/copy-overwrite/config/initializers/version.rb":
       "9304268500aada31d8bd158dca4274888d10db4e30f8dadd9bf23a01d67f2480",
     "rails/copy-overwrite/lefthook.yml":
-      "239999bd4abd06a9aec7e3309275b37a722ca2a53879f18643360cf5e909b74e",
+      "5f7c7ed94002aafbba923d528a0e1e7d0090241b1673d2db5c6058679d2fa022",
     "rails/copy-overwrite/scripts/check-nightly-e2e-health.mjs":
       "4679c1e7cc92f960bad81854b9ce68a14aa0e404f2264cca0c2d6186008a17eb",
     "rails/copy-overwrite/scripts/check-threshold-ratchet.mjs":
-      "62add29cbcca6ac6b2346120393d41e219267f74d7ea6c66dc1482c5dbdb118a",
+      "b400cf6a2d12025d5f3f9ea6bb55e2d34b1a206bb5c38073e8e723a78cfe7f52",
     "rails/copy-overwrite/scripts/lisa-rails-ast-grep.mjs":
       "fdc5a658590ec91ab6f38ff417bd70056097099160d5a6c4255bad7bf487a5a1",
     "rails/copy-overwrite/scripts/lisa-rails-gates.mjs":
@@ -2653,7 +2651,7 @@
     "rails/copy-overwrite/scripts/threshold-ratchet-compare.mjs":
       "76cdcc3a28a04686e6ddc3cd1f54e3bb9c4fb28a8033692dc86e1ffb7adb0ced",
     "rails/copy-overwrite/scripts/threshold-ratchet-families.mjs":
-      "b9e64446a177616c365d04f21f3c3a1488975843be828fd72d9c9f5d331a22e3",
+      "047dfe787956047d48e2cb52124e646246b7c987933a9f1cd61d0e44146ba528",
     "rails/copy-overwrite/sgconfig.yml":
       "ff5b62de42eb969a851fdc53ee6932a32ffe010b567ed2c62460ed454ad2a24f",
     "rails/create-only/.github/workflows/ci.yml":
@@ -2695,7 +2693,7 @@
     "rails/merge/.claude/settings.json":
       "c4d52cf656f80ba166fdf327119251b239b9d74c010a8d74a060ebc3e031188a",
     "scripts/build-plugins.sh":
-      "cc4c3713928a7132c62f04e069f4509aaed92018e279a11673b712ed6e00f10d",
+      "6d9575e73d19060356cc5a07fe956610b55dae87cbc38aeaba16e7c8300e44ee",
     "scripts/build-unless-marked.mjs":
       "8514c8aa1908efca45b40076590e7c493fd39e9bfe3ae96a123253c20b1d5e0f",
     "scripts/check-control-command-parity.mjs":
@@ -2869,7 +2867,7 @@
     "scripts/lib/history-scanner-suites.mjs":
       "1a900566362e10553b9fb350576022c3ec5e1fcdbe30f841c9ec67cf11435efe",
     "scripts/lib/hook-registration-audit.mjs":
-      "2f148ce2179bfca2805c85675fdb4733bf12ca5c1aa651f660c7478c7ee289cb",
+      "2f652c062a693505f0143f08ef226d110b4ff352ee4799fd42d4a472a3c2242a",
     "scripts/lib/host-name-expanded-command-cases.mjs":
       "de84b26b002560de209c81290373522c636a53a4e657a138441e76fe6752a57d",
     "scripts/lib/host-name-field-occurrence-cases.mjs":
@@ -2919,7 +2917,7 @@
     "scripts/lib/packaged-apply-isolation.mjs":
       "578bbc864bb29ae34008547d523d1aebb6646da6310373d4e7cf28702e9b2096",
     "scripts/lib/per-agent-hook-filter.mjs":
-      "ad6ba39de57c4ae777fcd987d35d35eebb419e197a92a6b8c96ba49da80c397c",
+      "0afe65de208bc6f593ce494bde50cdd73f3786ebbde8f4825e010709c22bfa89",
     "scripts/lib/phrase-tests/ast.mjs":
       "816310d0ed40e570a488856f6e34114acf8db7deedd498ccec82515a804c32bb",
     "scripts/lib/phrase-tests/classify.mjs":
@@ -3147,7 +3145,7 @@
     "typescript/copy-contents/.husky/post-merge":
       "8644e42681b49305a23949cfae04e8c0f056aac67c570a2def7b8f861f04b798",
     "typescript/copy-contents/.husky/pre-commit":
-      "92b503c9869f6f829b35ab708435d9f006de94c6cd8d91ab07ab191b98849da6",
+      "bd30524517163e92ded0b28db946145c0173c0e1e536a9c22932e6952d4507f7",
     "typescript/copy-contents/.husky/pre-push":
       "69ed1c8d5ccbba16d23f0f0afb790db0383a77f4f4a403b2943e640d220cac45",
     "typescript/copy-contents/.husky/prepare-commit-msg":
@@ -3201,7 +3199,7 @@
     "typescript/copy-overwrite/scripts/check-skipped-required-checks.mjs":
       "84a7dcd3501eb75c2bd90c2ebe31e6ad4ae4f2bd62b6862ecda91ab8609ad245",
     "typescript/copy-overwrite/scripts/check-threshold-ratchet.mjs":
-      "62add29cbcca6ac6b2346120393d41e219267f74d7ea6c66dc1482c5dbdb118a",
+      "b400cf6a2d12025d5f3f9ea6bb55e2d34b1a206bb5c38073e8e723a78cfe7f52",
     "typescript/copy-overwrite/scripts/check-verification-coverage.mjs":
       "777e46c8e8147935f0b944dc21536f6238b26b5b7dca06c5fdb2d2898a9790dc",
     "typescript/copy-overwrite/scripts/lib/bounded-spawn.mjs":
@@ -3231,7 +3229,7 @@
     "typescript/copy-overwrite/scripts/threshold-ratchet-compare.mjs":
       "76cdcc3a28a04686e6ddc3cd1f54e3bb9c4fb28a8033692dc86e1ffb7adb0ced",
     "typescript/copy-overwrite/scripts/threshold-ratchet-families.mjs":
-      "b9e64446a177616c365d04f21f3c3a1488975843be828fd72d9c9f5d331a22e3",
+      "047dfe787956047d48e2cb52124e646246b7c987933a9f1cd61d0e44146ba528",
     "typescript/copy-overwrite/sgconfig.yml":
       "ff5b62de42eb969a851fdc53ee6932a32ffe010b567ed2c62460ed454ad2a24f",
     "typescript/copy-overwrite/tsconfig.eslint.json":
@@ -5584,7 +5582,6 @@
     "plugins/lisa-copilot/hooks/threshold-ratchet-compare.mjs": true,
     "plugins/lisa-copilot/hooks/threshold-ratchet-families.mjs": true,
     "plugins/lisa-copilot/hooks/threshold-ratchet.mjs": true,
-    "plugins/lisa-copilot/hooks/threshold-ratchet.sh": true,
     "plugins/lisa-copilot/hooks/withdrawn-rulings.mjs": true,
     "plugins/lisa-copilot/hooks/withdrawn-rulings.sh": true,
     "plugins/lisa-copilot/hooks/worktree-binding-guard.mjs": true,
@@ -6143,7 +6140,6 @@
     "plugins/lisa-cursor/hooks/threshold-ratchet-compare.mjs": true,
     "plugins/lisa-cursor/hooks/threshold-ratchet-families.mjs": true,
     "plugins/lisa-cursor/hooks/threshold-ratchet.mjs": true,
-    "plugins/lisa-cursor/hooks/threshold-ratchet.sh": true,
     "plugins/lisa-cursor/hooks/withdrawn-rulings.mjs": true,
     "plugins/lisa-cursor/hooks/withdrawn-rulings.sh": true,
     "plugins/lisa-cursor/hooks/worktree-binding-guard.mjs": true,
@@ -6633,7 +6629,6 @@
     "plugins/lisa-devin/hooks/threshold-ratchet-compare.mjs": true,
     "plugins/lisa-devin/hooks/threshold-ratchet-families.mjs": true,
     "plugins/lisa-devin/hooks/threshold-ratchet.mjs": true,
-    "plugins/lisa-devin/hooks/threshold-ratchet.sh": true,
     "plugins/lisa-devin/hooks/withdrawn-rulings.mjs": true,
     "plugins/lisa-devin/hooks/withdrawn-rulings.sh": true,
     "plugins/lisa-devin/hooks/worktree-binding-guard.mjs": true,
@@ -9478,7 +9473,6 @@
     "plugins/lisa/hooks/threshold-ratchet-compare.mjs": true,
     "plugins/lisa/hooks/threshold-ratchet-families.mjs": true,
     "plugins/lisa/hooks/threshold-ratchet.mjs": true,
-    "plugins/lisa/hooks/threshold-ratchet.sh": true,
     "plugins/lisa/hooks/ticket-sync-reminder.sh": true,
     "plugins/lisa/hooks/track-plan-sessions.sh": true,
     "plugins/lisa/hooks/withdrawn-rulings.mjs": true,
@@ -10219,7 +10213,6 @@
     "plugins/src/base/hooks/threshold-ratchet-compare.mjs": true,
     "plugins/src/base/hooks/threshold-ratchet-families.mjs": true,
     "plugins/src/base/hooks/threshold-ratchet.mjs": true,
-    "plugins/src/base/hooks/threshold-ratchet.sh": true,
     "plugins/src/base/hooks/ticket-sync-reminder.sh": true,
     "plugins/src/base/hooks/track-plan-sessions.sh": true,
     "plugins/src/base/hooks/withdrawn-rulings.mjs": true,
@@ -13984,6 +13977,7 @@
     "tests/unit/hooks/support/process-group.ts": true,
     "tests/unit/hooks/support/sonar-secrets-fixtures.ts": true,
     "tests/unit/hooks/support/worktree-binding.ts": true,
+    "tests/unit/hooks/threshold-ratchet-no-agent-layer.test.ts": true,
     "tests/unit/hooks/track-plan-sessions.test.ts": true,
     "tests/unit/hooks/typecheck-hook-placement.test.ts": true,
     "tests/unit/hooks/verification-failure-mode-fixtures.test.ts": true,

@@ -450,34 +450,20 @@ interface Run {
  * Run the ratchet in a fixture repository.
  * @param dir - Repository directory
  * @param args - Mode arguments
- * @param input - Text for stdin (hook mode)
  * @returns Exit status and both streams
  */
-function ratchet(dir: string, args: readonly string[], input?: string): Run {
+function ratchet(dir: string, args: readonly string[]): Run {
   const result = boundedSpawnSync({
     label: `the threshold ratchet ${args.join(" ")}`,
     command: process.execPath,
     args: [path.join(dir, ENTRY), ...args],
     cwd: dir,
-    ...(input === undefined ? {} : { input }),
   });
   return {
     status: result.status,
     stdout: String(result.stdout ?? ""),
     stderr: String(result.stderr ?? ""),
   };
-}
-
-/**
- * The tool-use event an agent runtime sends after editing a file.
- * @param dir - Repository directory
- * @returns The event as JSON text
- */
-function editEvent(dir: string): string {
-  return JSON.stringify({
-    tool_name: "Edit",
-    tool_input: { file_path: path.join(dir, LISA_CONFIG) },
-  });
 }
 
 describe("an exception-only change through the ratchet (#5099)", () => {
@@ -498,7 +484,6 @@ describe("an exception-only change through the ratchet (#5099)", () => {
     expect(result.stdout).toContain(aDayStillAhead());
     expect(result.stdout).toContain(INERT_UNTIL_MERGED);
     expect(result.stdout.startsWith("threshold-ratchet: ")).toBe(true);
-    expect(result.stdout).not.toContain("hookSpecificOutput");
   });
 
   it("is accepted against a base, with the same notice", () => {
@@ -512,23 +497,6 @@ describe("an exception-only change through the ratchet (#5099)", () => {
     expect(result.status).toBe(0);
     expect(result.stdout).toContain(RECORDED);
     expect(result.stdout).toContain(INERT_UNTIL_MERGED);
-  });
-
-  it("does not refuse the edit, and hands the agent the notice", () => {
-    const dir = baselineRepo();
-    write(dir, LISA_CONFIG, configText([liveEntry()]));
-
-    const result = ratchet(dir, ["--hook"], editEvent(dir));
-
-    expect(result.status).toBe(0);
-    const reply = JSON.parse(result.stdout) as {
-      hookSpecificOutput: { hookEventName: string; additionalContext: string };
-    };
-    expect(reply.hookSpecificOutput.hookEventName).toBe("PostToolUse");
-    expect(reply.hookSpecificOutput.additionalContext).toContain(RECORDED);
-    expect(reply.hookSpecificOutput.additionalContext).toContain(
-      INERT_UNTIL_MERGED
-    );
   });
 
   it("still refuses a change that grants itself the exception", () => {
@@ -569,20 +537,16 @@ describe("an exception-only change through the ratchet (#5099)", () => {
     );
   });
 
-  it("refuses a malformed entry at commit and at edit", () => {
+  it("refuses a malformed entry at commit", () => {
     const dir = baselineRepo();
     write(dir, LISA_CONFIG, configText([liveEntry({ until: undefined })]));
-    const edited = ratchet(dir, ["--hook"], editEvent(dir));
     git(dir, "add", "-A");
     const staged = ratchet(dir, ["--staged"]);
 
     expect(staged.status).toBe(1);
-    expect(edited.status).toBe(2);
-    for (const result of [staged, edited]) {
-      expect(result.stderr).toContain(NEEDS_UNTIL);
-      expect(result.stderr).not.toContain(LEGACY_REFUSAL);
-      expect(result.stderr).not.toContain(HUMAN_APPROVED);
-    }
+    expect(staged.stderr).toContain(NEEDS_UNTIL);
+    expect(staged.stderr).not.toContain(LEGACY_REFUSAL);
+    expect(staged.stderr).not.toContain(HUMAN_APPROVED);
   });
 
   it("is refused as before in a strict repository", () => {

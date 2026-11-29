@@ -1242,7 +1242,7 @@ export const REGISTRY = Object.freeze({
     // Node's own process-spawning builtin, and two siblings beside it.
     needs: NO_INSTALL,
     declareOnly:
-      "The prover ships as a plugin hook (`threshold-ratchet.mjs`), not as a package script.",
+      "The prover ships in the plugin's hooks directory (`threshold-ratchet.mjs`), not as a package script.",
     moments: PUSH_ONWARD,
   },
   "artifact-freshness": {

@@ -382,7 +382,7 @@ fi
 
 # Threshold ratchet: quality thresholds may tighten, never weaken. The staged
 # change is compared against HEAD by the same deterministic comparator the
-# agent-time hooks and CI run; recorded exceptions live in
+# push gate and CI run; recorded exceptions live in
 # .lisa.config.json under thresholdRatchet.allow.
 #
 # OUTSIDE the gate-registry handover, deliberately. Every other built-in step

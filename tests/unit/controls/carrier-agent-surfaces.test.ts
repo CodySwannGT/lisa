@@ -5,7 +5,7 @@
  *
  * The table is a claim about seven programs Lisa does not own. It cannot be
  * proved from here, but it can be kept from drifting away from Lisa's other
- * statements of the same facts: where Lisa already ships its own post-edit
+ * statements of the same facts: where Lisa already ships its own post-tool
  * hook to an agent, the table says the agent has the surface, and where Lisa
  * documents that it cannot, the table says it does not
  * (CodySwannGT/lisa#4990).
@@ -43,8 +43,11 @@ import { OPENCODE_PLUGIN_SUBDIR } from "../../../src/opencode/hooks-installer.js
 import { OPENCODE_CONFIG_DIR } from "../../../src/opencode/manifest.js";
 import { PLUGIN_CATALOG } from "../../../src/opencode/plugin-catalog.js";
 
-/** Lisa's own hook that runs after an edit and blocks, shipped per agent. */
-const POST_EDIT_HOOK = "threshold-ratchet.sh";
+/**
+ * Lisa's own hook that runs after a tool call, shipped per agent. It was the
+ * threshold ratchet until its agent-time layer was removed (#5227).
+ */
+const POST_EDIT_HOOK = "discharge-work-item-gates.sh";
 
 /** The agents whose plugin variant goes through the per-agent ship list. */
 const SHIP_LIST_AGENTS = [
@@ -81,7 +84,7 @@ describe("which agents can be made to refuse a file write", () => {
   });
 
   it.each(SHIP_LIST_AGENTS)(
-    "agrees for %s with whether Lisa ships its own post-edit hook there",
+    "agrees for %s with whether Lisa ships its own post-tool hook there",
     agent => {
       expect(AGENT_SURFACES[agent].refuses).toBe(
         shouldShipScript(POST_EDIT_HOOK, agent)

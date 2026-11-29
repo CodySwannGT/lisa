@@ -11,10 +11,12 @@
  * copy under `scripts/`, so the one path the gate looked at was the one path
  * that would never exist here. The gate had never evaluated a threshold.
  *
- * It compounds one layer down. `plugins/src/base/hooks/threshold-ratchet.sh`
- * fails open on every infrastructure gap and says why in its own header — "the
- * CI layer still guarantees the gate". Both layers stood down together, and the
- * outer one printed green.
+ * It compounded one layer down at the time. The agent-time hook
+ * (`threshold-ratchet.sh`, removed in #5227) failed open on every
+ * infrastructure gap and said why in its own header — "the CI layer still
+ * guarantees the gate". Both layers stood down together, and the outer one
+ * printed green. With no agent-time layer left, this step is one of only three
+ * places a loosened threshold is caught.
  *
  * The step is pulled verbatim out of the workflow and EXECUTED, rather than
  * string-matched, because the property under test is an exit code. A test that

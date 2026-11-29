@@ -4953,9 +4953,9 @@ jobs:
   # Threshold ratchet: quality thresholds may tighten, never weaken. Compares
   # every watched gate file (coverage/e2e/eslint thresholds, stryker break,
   # k6 bounds, audit-ignore lists) against the PR's merge-base with the same
-  # deterministic comparator the agent-time hooks and pre-commit run. This is
-  # the non-bypassable layer: agent hooks can be absent (headless runtimes) and
-  # local git hooks can be uninstalled, but nothing weakened lands in a PR.
+  # deterministic comparator pre-commit and the push gate run. This is the
+  # non-bypassable layer: local git hooks can be uninstalled, but nothing
+  # weakened lands in a PR.
   # Human-approved exceptions live in .lisa.config.json (thresholdRatchet.allow)
   # and are honored only once merged into the base branch.
   threshold_ratchet:
@@ -5111,7 +5111,7 @@ jobs:
             script="$upstream"
           fi
           if [ ! -f "$script" ]; then
-            echo "::error title=Threshold ratchet gate missing::scripts/check-threshold-ratchet.mjs does not exist, so no quality threshold was compared. The gate's absence is a FAILURE, never a skip — a check that passes because it found nothing is worse than no check, and the PostToolUse hook fails open on the stated grounds that this layer guarantees the gate. Run 'lisa apply' to install the Lisa-managed script, or add 'threshold_ratchet' to skip_jobs to decline the gate deliberately, which at least records the decision in the caller."
+            echo "::error title=Threshold ratchet gate missing::scripts/check-threshold-ratchet.mjs does not exist, so no quality threshold was compared. The gate's absence is a FAILURE, never a skip — a check that passes because it found nothing is worse than no check, and no agent-time hook stands behind this one: a loosened threshold is caught at commit, at push and here. Run 'lisa apply' to install the Lisa-managed script, or add 'threshold_ratchet' to skip_jobs to decline the gate deliberately, which at least records the decision in the caller."
             exit 1
           fi
           if ! git rev-parse --verify "origin/$BASE_REF" >/dev/null 2>&1; then

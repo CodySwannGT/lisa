@@ -22,8 +22,10 @@
  *                    and deliberately absent from every other manifest.
  *   - SUPPORT      — anything that is not `.sh` (`.mjs`, `.py`). Exempt from
  *                    registration, but the exemption is not free: it must be
- *                    referenced by a sibling in the same directory, so a dead
- *                    support file cannot hide behind its extension.
+ *                    invoked by a sibling in the same directory, or be a
+ *                    script a shipped skill or command tells the agent to
+ *                    run (channel 3 below), so a dead support file cannot
+ *                    hide behind its extension.
  *
  * An entry point may be reached by any of three declared channels, all read
  * from the artifact that does the reaching rather than restated here:
@@ -449,16 +451,20 @@ export function auditHookRegistration(repoRoot = REPO_ROOT) {
 
       if (kind === "support") {
         counts.supportModules += 1;
-        // The extension exempts it from registration; a sibling that invokes it
+        // The extension exempts it from registration; something that runs it
         // is what earns the exemption, so a dead support file cannot hide
-        // behind its extension.
+        // behind its extension. That is a sibling that invokes it, or a
+        // shipped skill or command that tells the agent to run it — the
+        // threshold comparator lost its wrapper with the agent-time layer
+        // (#5227) and is still run by the sync-down skill, the push gate and
+        // CI.
         const invokedBy = siblingsInvoking(stack.hooksDir, file, files);
-        if (invokedBy.length === 0) {
+        if (invokedBy.length === 0 && !documented.has(file)) {
           violations.push({
             kind: "support-module-orphan",
             hook: file,
             surface: `plugins/src/${stack.stack}`,
-            detail: `${file} is exempt from manifest registration as a support module, but no sibling in plugins/src/${stack.stack}/hooks invokes it — nothing runs it on any surface.`,
+            detail: `${file} is exempt from manifest registration as a support module, but no sibling in plugins/src/${stack.stack}/hooks invokes it and no shipped skill or command tells an agent to run it — nothing runs it on any surface.`,
           });
         }
         continue;

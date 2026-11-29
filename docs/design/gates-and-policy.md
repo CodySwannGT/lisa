@@ -2014,7 +2014,8 @@ hook can be registered in a file the agent reads from the repository; and the
 hook's result reaches the agent as a failure it has to act on. The table is
 `AGENT_SURFACES` in `src/controls/carrier-agent-surfaces.ts`, and a suite holds
 it to what Lisa already ships: an agent has the surface exactly where Lisa
-ships its own blocking post-edit hook (the threshold ratchet) to it.
+ships its own hook that runs after a tool call (the work-item gate discharge)
+to it.
 
 | Agent | Hook after a write | Where the carrier is registered | What a refusal looks like | How that is known | Tested |
 | --- | --- | --- | --- | --- | --- |

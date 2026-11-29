@@ -401,8 +401,8 @@ export function extractK6Constraints(conf) {
  * fall, a `ceiling` may fall and never rise.
  *
  * Restated from `PARAMETER_DIRECTIONS` in `lisa-gates.mjs` rather than
- * imported. This file also runs as an agent-time hook inside a plugin payload,
- * where the gate registry is not beside it.
+ * imported. This file also ships inside a plugin payload, where the gate
+ * registry is not beside it.
  * @type {ReadonlyArray<"floor"|"ceiling">}
  */
 export const DECLARED_DIRECTIONS = Object.freeze(["floor", "ceiling"]);
