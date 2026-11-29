@@ -10,8 +10,8 @@
  *
  * That was not an exotic evasion. A Lisa guard of the time refused heredocs
  * and instructed agents to "write the payload to a file with the Write
- * tool, then execute that file directly", and `block-shell-json-parsing.sh`
- * pushes JSON construction into `jq` scripts — so an agent following Lisa's
+ * tool, then execute that file directly", and the guidance to build JSON
+ * with `jq` pushes its construction into `jq` scripts — so an agent following Lisa's
  * guidance landed in the uninspected path by default. Two individually
  * reasonable guards, jointly self-defeating.
  *

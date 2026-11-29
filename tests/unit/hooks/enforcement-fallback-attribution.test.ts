@@ -31,7 +31,6 @@ import {
   BLOCK_INSTRUCTION_FILES,
   BLOCK_ISSUE_CREATE,
   BLOCK_NO_VERIFY,
-  BLOCK_SHELL_JSON,
   CURRENT,
   GUARDS,
   HOST_TREE,
@@ -118,7 +117,7 @@ const PAYLOAD_TABLE: readonly Row[] = [
   {
     label: "parsing JSON in the shell",
     payload: bash('cat package.json | grep -o "version"'),
-    refusedBy: BLOCK_SHELL_JSON,
+    refusedBy: null,
   },
   {
     label: "creating an issue directly",
@@ -206,13 +205,13 @@ describe("two resolved copies of different vintage that disagree", () => {
     const hostTree = path.join(root, HOST_TREE);
 
     mkdirSync(hostTree, { recursive: true });
-    writeBehindGuard(path.join(hostTree, `${BLOCK_SHELL_JSON}.sh`));
+    writeBehindGuard(path.join(hostTree, `${BLOCK_INSTRUCTION_FILES}.sh`));
     dateHostTree(root, BEHIND);
     installCurrentTemplates(root);
 
     installRealGuards(
       path.join(root, PLUGIN_TREE),
-      GUARDS.filter(guard => guard !== BLOCK_SHELL_JSON)
+      GUARDS.filter(guard => guard !== BLOCK_INSTRUCTION_FILES)
     );
     datePluginTree(root, CURRENT);
     return root;
@@ -248,7 +247,11 @@ describe("two resolved copies of different vintage that disagree", () => {
 
   it("names the behind-the-times copy as the one that refused", () => {
     const root = rootWithDisagreeingCopies();
-    const producer = path.join(root, HOST_TREE, `${BLOCK_SHELL_JSON}.sh`);
+    const producer = path.join(
+      root,
+      HOST_TREE,
+      `${BLOCK_INSTRUCTION_FILES}.sh`
+    );
     const { output } = runFallback(CONTESTED, root);
 
     expect(output).toContain(`Refused by ${producer}`);

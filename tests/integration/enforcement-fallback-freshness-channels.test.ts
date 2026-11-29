@@ -87,10 +87,12 @@ describe("distinct installed plugin channel evidence", () => {
     const root = currentHost();
     const plugin = path.join(root, "plugins/lisa/hooks");
     mkdirSync(plugin, { recursive: true });
-    rmSync(path.join(root, "scripts/lisa-hooks/block-shell-json-parsing.sh"));
+    rmSync(
+      path.join(root, "scripts/lisa-hooks/block-instruction-file-edits.sh")
+    );
     copyFileSync(
-      path.join(PLUGIN_HOOKS, "block-shell-json-parsing.sh"),
-      path.join(plugin, "block-shell-json-parsing.sh")
+      path.join(PLUGIN_HOOKS, "block-instruction-file-edits.sh"),
+      path.join(plugin, "block-instruction-file-edits.sh")
     );
     datePluginTree(root, "4.61.0");
     const result = driveFreshness(root, undefined, {

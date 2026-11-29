@@ -7,7 +7,7 @@
 # adapter only translates protocols; all classification — which commands arm
 # auto-merge, and what GitHub says about the PR's review gate — stays in the
 # canonical block-blind-automerge.sh beside it (same delegation pattern as
-# block-shell-json-parsing.agy.sh) — including which commands re-target a pull
+# block-instruction-file-edits.agy.sh) — including which commands re-target a pull
 # request onto a base ref no ruleset covers. Fail-open on missing runtimes,
 # matching the canonical guard's own degrade-loudly path: a guard that cannot
 # read the PR cannot tell an honest arming from a blind one.

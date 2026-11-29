@@ -161,7 +161,9 @@ describe("a checkout resolving an old guard", () => {
       },
     ]);
     expect(census.summary.partial).toBe(1);
-    expect(census.checkouts[0]?.unresolvedGuards).toHaveLength(3);
+    expect(census.checkouts[0]?.unresolvedGuards).toHaveLength(
+      ALL_GUARDS.length - 2
+    );
     expect(renderFleetCensusReport(census)).toContain("unresolved:");
   });
 });

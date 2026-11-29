@@ -95,7 +95,6 @@ describe("the enforcement fallback and its shipped twin stay in step", () => {
     const text = readFileSync(path.join(REPO_ROOT, copy), "utf8");
     for (const guard of [
       "block-no-verify",
-      "block-shell-json-parsing",
       "block-instruction-file-edits",
       "block-direct-issue-create",
       "block-managed-file-edits",

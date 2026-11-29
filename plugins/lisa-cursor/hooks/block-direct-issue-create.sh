@@ -896,8 +896,8 @@ GRAPHQL_CREATE = re.compile(r"createIssue|issueCreate")
 # It is not an oversight that an operator had to be clever to find. Lisa's OWN
 # guards instruct agents into this shape: a guard that refuses heredocs says
 # "write the payload to a file with the Write tool, then execute that file
-# directly", and `block-shell-json-parsing.sh` pushes JSON construction into
-# `jq` scripts. An agent complying perfectly with Lisa's
+# directly", and the guidance to build JSON with `jq` pushes its construction
+# into `jq` scripts. An agent complying perfectly with Lisa's
 # guidance lands in the uninspected path BY DEFAULT. The guards were
 # individually reasonable and jointly self-defeating.
 #

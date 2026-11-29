@@ -140,7 +140,8 @@
     "scripts/lisa-self-update.mjs",
     "scripts/lisa-hooks/parity-safety-net.sh",
     ".opencode/plugin/lisa-parity-safety-net.ts",
-    "scripts/lisa-scratch-run.sh"
+    "scripts/lisa-scratch-run.sh",
+    "scripts/lisa-hooks/block-shell-json-parsing.sh"
   ],
   "keep": [
     "scripts/setup-deploy-key.sh",
@@ -285,7 +286,8 @@
     "scripts/lisa-self-update.mjs": "legacy: the self-update script (4.67.0-4.68.x) only ever ran from the scheduled Lisa Update workflow, retired with it in CodySwannGT/lisa#4337; removed only while unedited and unreferenced (CodySwannGT/lisa#4393)",
     "scripts/lisa-hooks/parity-safety-net.sh": "legacy: the parity-safety-net hook copy, retired to a no-op in CodySwannGT/lisa#4672 and no longer shipped from CodySwannGT/lisa#4803; nothing Lisa ships calls it. Removed only while byte-identical to a version in the hash ledger and unreferenced",
     ".opencode/plugin/lisa-parity-safety-net.ts": "legacy: the OpenCode adapter for the parity-safety-net hook, retired to a no-op in CodySwannGT/lisa#4672 and no longer shipped from CodySwannGT/lisa#4803. Removed only while byte-identical to a shipped version and unreferenced",
-    "scripts/lisa-scratch-run.sh": "legacy: the Rails scratch supervisor (CodySwannGT/lisa#3335, #4371, #4372) that wrapped the pre-push and CI RSpec and mutation routes, retired in CodySwannGT/lisa#4603 in favour of the start-of-run cleanup sweep; the Lisa-managed lefthook.yml and quality-rails.yml no longer call it. Removed only while byte-identical to a shipped version and unreferenced"
+    "scripts/lisa-scratch-run.sh": "legacy: the Rails scratch supervisor (CodySwannGT/lisa#3335, #4371, #4372) that wrapped the pre-push and CI RSpec and mutation routes, retired in CodySwannGT/lisa#4603 in favour of the start-of-run cleanup sweep; the Lisa-managed lefthook.yml and quality-rails.yml no longer call it. Removed only while byte-identical to a shipped version and unreferenced",
+    "scripts/lisa-hooks/block-shell-json-parsing.sh": "legacy: the host copy of the block-shell-json-parsing hook, removed in CodySwannGT/lisa#5221 because a blocking check on every shell command cost more than the mistake it prevented; the fallback dispatcher no longer runs it. Removed only while byte-identical to a version in the hash ledger and unreferenced"
   },
   "retireUnmodified": {
     ".github/workflows/lisa-update.yml": [
@@ -393,6 +395,13 @@
       "6fdec1ad0441d7636dc6749c44a23167baf7b75004f156b8a7d4ce1c18c790b7",
       "76ccf8ca6f98b214361f02ebf6ad58041129b76ed29128455e810095db6c292f",
       "ef3c38f8d1d2f48ba265e21f841310d25142228dac57b0a5742c7d902113ca9a"
+    ],
+    "scripts/lisa-hooks/block-shell-json-parsing.sh": [
+      "1934a15e154fda3c2a40979a5cd6225661b14fe7bc77328a69ce499bea85dba7",
+      "234cb82cc9033bd04940a553d4ddc95b078e585e41777d6529d887676edc40b1",
+      "3b5f074f3ab5708030af507eea962389f3b067c5dbdc76580bd9e44d3ac6c603",
+      "865f89d7504a7d1c3380449a2790801c60c1cfe5fa8f1aad54ffc51aa8d0cc7f",
+      "90601e31603c440d8f19d213d63bfef8d18596c60f88cb6e28c93d12453c5c0c"
     ]
   }
 }

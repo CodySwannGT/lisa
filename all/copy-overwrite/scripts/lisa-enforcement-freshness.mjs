@@ -22,7 +22,6 @@ const RECORD_LIMIT = 4 * 1024 * 1024;
 const GUARD_LIMIT = 1024 * 1024;
 const GUARDS = new Set([
   "block-no-verify",
-  "block-shell-json-parsing",
   "block-instruction-file-edits",
   "block-direct-issue-create",
   "block-managed-file-edits",

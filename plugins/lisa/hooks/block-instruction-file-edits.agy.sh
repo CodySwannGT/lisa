@@ -6,7 +6,7 @@
 # Claude Bash-hook envelope and communicates denial with exit status 2. This
 # adapter only translates protocols; all classification stays in the canonical
 # block-instruction-file-edits.sh beside it (same delegation pattern as
-# block-shell-json-parsing.agy.sh).
+# block-blind-automerge.agy.sh).
 #
 # Scope note: agy plugin hooks match `run_command`, so only the Bash arm of the
 # guard reaches agy — an agy file-edit tool call writing AGENTS.md cannot be

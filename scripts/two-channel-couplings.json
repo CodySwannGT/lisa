@@ -173,7 +173,7 @@
     "workflows": 27,
     "steps": 892,
     "couplings": 51,
-    "inventory": 265
+    "inventory": 264
   },
   "counts": {
     "package-backed": 11,
