@@ -1173,9 +1173,9 @@
     "plugins/src/base/hooks/install-rails-hooks.sh":
       "7030ede07019868ad61056472d8c20fc3473a2c4214b789cb967c902e804c5f1",
     "plugins/src/base/hooks/operational-hazards.mjs":
-      "f29f1a3a7d48bdcdd8ef1e154361b10577a8ea091c3c0c41b7ece47ffb8dfaa9",
+      "28471aa44a952f819f5420f5e53ef9d11531123206c43e11ea6774082682fe3c",
     "plugins/src/base/hooks/operational-hazards.sh":
-      "d924b576559ea341d1b5bea88a44db7c3bf0b357ed62aab0611e6660ef5f155f",
+      "969c4c04324873c5ae530ec2b43ef1fdeaa8c82c0a6a084b9e5d0d69d931fa7b",
     "plugins/src/base/hooks/parity-safety-net-heredoc.py":
       "5ea0bc9310ce1225405f2c208b4b398d1fda3069402ceba3a6049b466d213352",
     "plugins/src/base/hooks/secrets-preflight.sh":
@@ -1199,9 +1199,9 @@
     "plugins/src/base/hooks/track-plan-sessions.sh":
       "7881d432b6fea378475910825261371e10476ec792ad5fe303330d207e591420",
     "plugins/src/base/hooks/withdrawn-rulings.mjs":
-      "4e66fd547514f08f8293a9f8e337876679d928e3e9825eefb508f887f88e8d85",
+      "0d1e62959c216c79d5754879341470a59aa2809422c1709cee48fca1621dbfe6",
     "plugins/src/base/hooks/withdrawn-rulings.sh":
-      "5dbf429b6ec73c3c29fb96008efa1015feaa4812c1b4bb26aaa5d0b904a0ff9c",
+      "cedc3887ab6858bd23d5f10c81707f942bc1d1c731b4df8591836e39ecccd2ce",
     "plugins/src/base/hooks/worktree-binding-guard.mjs":
       "692cf26c627438dae1abca2f05232be3dda55159f1f15385f06bd43ec98a786d",
     "plugins/src/base/hooks/worktree-binding-guard.sh":
@@ -1225,7 +1225,7 @@
     "plugins/src/base/rules/eager/never-name-a-downstream-project.md":
       "9ff84363177cbcc60a85e121e2b4d76a461a30cba0da5c9524884ef73d138989",
     "plugins/src/base/rules/eager/operational-hazards.md":
-      "217e7da9a62fabcf7aa7ee0a7c8067a57458c6f0a6c24c12cfc241a43c7cac09",
+      "b8debd2342eab6aaca2a6cd89168de5bb7532af03439f09b7372bfe45817b7ba",
     "plugins/src/base/rules/eager/ownership.md":
       "f172da866ad81eb18e452bda073515f77188b11f7dffa6e703ab47484992b7ed",
     "plugins/src/base/rules/eager/production-verifiability.md":
@@ -1237,7 +1237,7 @@
     "plugins/src/base/rules/eager/wiki-knowledge-source.md":
       "dcb478d4447813a0cd1a9d62e7f6273f4d282da3a758fe915ffd456cadba7daf",
     "plugins/src/base/rules/eager/withdrawn-rulings.md":
-      "8436e271839807b47ee1b738cb3e6b5482eb77f7c0efc2612f16039287748619",
+      "950a1666cd7e2ae9da6374a55be54f7e4499a486ae6f2459cc23df371a0c8f1f",
     "plugins/src/base/rules/reference/automation-runbook-contract.md":
       "fee2e10b29c617f7d9691a4078158ff8755807eb7aeeae1b5652ec3575e3274d",
     "plugins/src/base/rules/reference/base-rules.md":
@@ -1311,7 +1311,7 @@
     "plugins/src/base/rules/reference/observability-audit.md":
       "8c37fa555fc40a6d977a941f5b1f0629fa0d11118cae5cf87a7ad7f1d80457d5",
     "plugins/src/base/rules/reference/operational-hazards.md":
-      "208c36bdf12b6164573d5d744f1747a3fd5904d9aaf55ec335c9ba884fcd9d17",
+      "aaa97c5324e319144512906eba54f51ad7566cf4f01250d2ad9d8786679c02f0",
     "plugins/src/base/rules/reference/ownership.md":
       "8b25496b1152542fa08c3a3a13008ed55f1bb1149395d15a6fb8228c3f4dd251",
     "plugins/src/base/rules/reference/prd-definition-of-ready.md":
@@ -1361,7 +1361,7 @@
     "plugins/src/base/rules/reference/wiki-knowledge-source.md":
       "0b0aba78ea69957855aae0b011dc8c7bea427c2bdbe1fe25681de94905e05fed",
     "plugins/src/base/rules/reference/withdrawn-rulings.md":
-      "34afe0413fce11872ac99b87e6323c59a754db7992c5fb054a56845af0723785",
+      "e7c891d3c03d0bdf11f198977d6f26a071ee792623dbf168007435cb2ebd360e",
     "plugins/src/base/rules/reference/work-item-definition-of-ready.md":
       "e36391b6bdaf386fab63a1e8230d79ab717a7cd236f8fc81557ba691ba9ab553",
     "plugins/src/base/rules/reference/work-item-trailer-definition.md":
@@ -13939,6 +13939,7 @@
     "tests/unit/hooks/inject-rules.test.ts": true,
     "tests/unit/hooks/install-pkgs-worktree-node-modules.test.ts": true,
     "tests/unit/hooks/install-rails-hooks.test.ts": true,
+    "tests/unit/hooks/ledger-hooks-registration.test.ts": true,
     "tests/unit/hooks/lint-on-edit.test.ts": true,
     "tests/unit/hooks/literal-display-content.test.ts": true,
     "tests/unit/hooks/managed-file-guard-parity-note.test.ts": true,

@@ -49,24 +49,6 @@
         ]
       },
       {
-        "matcher": "Bash|Edit|Write|Read|Task|Grep|Glob",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${PLUGIN_ROOT}/hooks/withdrawn-rulings.sh --hook"
-          }
-        ]
-      },
-      {
-        "matcher": "Bash|Edit|Write|Read|Task|Grep|Glob",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${PLUGIN_ROOT}/hooks/operational-hazards.sh --hook"
-          }
-        ]
-      },
-      {
         "matcher": "EnterWorktree",
         "hooks": [
           {

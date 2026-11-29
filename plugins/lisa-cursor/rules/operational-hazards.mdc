@@ -12,6 +12,6 @@ node "$CLAUDE_PLUGIN_ROOT/hooks/operational-hazards.mjs" --declare <id> --hazard
 node "$CLAUDE_PLUGIN_ROOT/hooks/operational-hazards.mjs" --lift <id> --because "<what resolved it>"
 ```
 
-`--until` is required. Run `--list` where no hook runs.
+`--until` is required. Run `--list` to see changes made after you started.
 
 Detail: [reference/operational-hazards.md](operational-hazards-reference.mdc).

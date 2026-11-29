@@ -1,8 +1,8 @@
 /**
  * Retracting a premise obliges naming what was built on it (#3489).
  *
- * The sibling suite covers DELIVERY — reaching a session that already read the
- * withdrawn claim (#3752). This one covers DERIVATION, which is the other end
+ * The sibling suite covers DELIVERY — showing a withdrawn claim to a session
+ * as it starts (#3752). This one covers DERIVATION, which is the other end
  * and a different defect: the retracting session's OWN downstream artifacts.
  * Correcting a premise removes the belief and leaves every inference standing,
  * and the inferences are the part that reached other agents and the human.
@@ -197,7 +197,6 @@ describe("a withdrawal must say what was built on the claim", () => {
     // A notice that printed nothing for an empty list would make the two look
     // identical to whoever holds the claim, which is the distinction the field
     // exists to draw.
-    runHook(["--session-start"], { session_id: SESSION });
     runCli([
       WITHDRAW,
       "clean",
@@ -209,9 +208,9 @@ describe("a withdrawal must say what was built on the claim", () => {
       NONE,
     ]);
 
-    expect(contextOf(runHook(["--hook"], { session_id: SESSION }))).toContain(
-      "still standing on it: nothing (audited by the withdrawer)"
-    );
+    expect(
+      contextOf(runHook(["--session-start"], { session_id: SESSION }))
+    ).toContain("still standing on it: nothing (audited by the withdrawer)");
   });
 });
 
