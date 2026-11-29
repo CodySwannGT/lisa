@@ -24,8 +24,7 @@
  * The audience is not enumerable. Whoever received the claim may have relayed
  * it onward, and a session that has gone quiet is unreachable by any message.
  * So this inverts the direction: the publisher records the withdrawal ONCE in a
- * durable place, and every live session re-checks that place on its own, from
- * disk, at a cadence no discipline has to remember.
+ * durable place, and every reader takes it from that place, from disk.
  *
  * Two ledger tiers, because they reach different audiences:
  *
@@ -37,24 +36,21 @@
  *
  * A withdrawal is written to both. Reads are the union.
  *
- * ## How a running session is reached
+ * ## When the ledger is read
  *
- * `--session-start` stamps a per-session mark recording the ids this session
- * was born already knowing. `--hook` runs as a PostToolUse hook on every tool
- * result and announces exactly the entries that appeared SINCE — once each.
+ * `--session-start` runs on SessionStart and SubagentStart and replays the
+ * recent withdrawals, so every session and every subagent that starts after a
+ * retraction is told about it. `--list` is the same read on demand, and the
+ * eager rule sends an agent to it before it escalates or relays a claim.
+ * `--check` is the push gate: it refuses a ledger a reader would silently drop
+ * an entry from.
  *
- * That is the discriminating case and it is the only one worth testing: a
- * session that read the ruling BEFORE the retraction existed. A session that
- * reads after the correction is satisfied by doing nothing.
- *
- * The cheap path is the common path. When neither ledger's `size:mtime` has
- * moved since the last announcement, `--hook` exits after two `stat` calls
- * without parsing anything — this fires on every tool call in every session, so
- * anything expensive multiplies.
- *
- * A missing mark is deliberately silent: a session with no mark is one whose
- * starting knowledge is unknown, and announcing every historical withdrawal to
- * it would degrade the mechanism into distrusting everything.
+ * Nothing polls the ledger after each tool call. That re-check was removed in
+ * CodySwannGT/lisa#5226: it started two processes after nearly every tool call
+ * in every session to catch a retraction landing mid-session, which is rare,
+ * and nothing a session does with a stale claim is durable before a commit or
+ * a push. So a session already running when a claim is withdrawn learns of it
+ * when it starts a subagent or runs `--list` — not on its own.
  *
  * ## Why the retraction path is one command
  *
@@ -139,27 +135,6 @@ export function ledgerPaths(root) {
 }
 
 /**
- * A cheap identity for the ledger pair: size and mtime, no parsing.
- *
- * Two `stat` calls is the entire cost of the common case, where nothing has
- * been withdrawn since the last tool call.
- * @param {readonly string[]} paths Ledger paths.
- * @returns {string} A fingerprint that changes whenever either file changes.
- */
-export function fingerprint(paths) {
-  return paths
-    .map(file => {
-      try {
-        const stat = fs.statSync(file);
-        return `${stat.size}:${stat.mtimeMs}`;
-      } catch {
-        return "-";
-      }
-    })
-    .join("|");
-}
-
-/**
  * Parse one ledger file into records, reporting lines that do not parse.
  * @param {string} file Absolute ledger path.
  * @returns {{ entries: object[], malformed: string[] }} Parsed and rejected lines.
@@ -202,30 +177,6 @@ export function readLedgers(root) {
     malformed.push(...parsed.malformed);
   }
   return { entries: [...byId.values()], malformed };
-}
-
-/**
- * Where this session's delivery mark lives.
- * @param {string} sessionId The harness-supplied session id.
- * @returns {string} An absolute file path.
- */
-export function markPath(sessionId) {
-  return path.join(
-    stateHome(),
-    "withdrawal-marks",
-    `${sessionId.replace(/[^\w.-]/g, "_")}.json`
-  );
-}
-
-/**
- * Write a JSON file, creating parents.
- * @param {string} file Absolute path.
- * @param {object} value Serialisable value.
- * @returns {void}
- */
-export function writeJson(file, value) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, `${JSON.stringify(value)}\n`);
 }
 
 /**
@@ -286,78 +237,19 @@ export function emit(event, notice) {
 }
 
 /**
- * Read the hook payload's session id.
- * @param {string} raw Raw stdin.
- * @returns {string} The session id, or the empty string.
- */
-export function sessionIdOf(raw) {
-  try {
-    const payload = JSON.parse(raw);
-    return typeof payload?.session_id === "string" ? payload.session_id : "";
-  } catch {
-    return "";
-  }
-}
-
-/**
- * SessionStart / SubagentStart: stamp what this session is born knowing, and
- * replay the recent withdrawals so it does not act on a source it may still
- * find quoted elsewhere.
- * @param {string} raw Raw stdin.
+ * SessionStart / SubagentStart: replay the recent withdrawals so the session
+ * does not act on a source it may still find quoted elsewhere.
  * @param {string} root Repository root.
  * @returns {number} An exit code.
  */
-export function runSessionStart(raw, root) {
-  const sessionId = sessionIdOf(raw);
-  if (sessionId === "") return 0;
-  const paths = ledgerPaths(root);
+export function runSessionStart(root) {
   const { entries } = readLedgers(root);
-  writeJson(markPath(sessionId), {
-    delivered: entries.map(entry => entry.id),
-    fingerprint: fingerprint(paths),
-  });
   const recent = entries.slice(-SESSION_START_LIMIT);
   return emit(
     "SessionStart",
     formatNotice(
       recent,
       `Lisa: ${entries.length} ruling(s) have been WITHDRAWN in this project.`
-    )
-  );
-}
-
-/**
- * PostToolUse: announce only what was withdrawn AFTER this session started.
- * @param {string} raw Raw stdin.
- * @param {string} root Repository root.
- * @returns {number} An exit code.
- */
-export function runHook(raw, root) {
-  const sessionId = sessionIdOf(raw);
-  if (sessionId === "") return 0;
-  const file = markPath(sessionId);
-  let mark = null;
-  try {
-    mark = JSON.parse(fs.readFileSync(file, "utf-8"));
-  } catch {
-    return 0;
-  }
-  const current = fingerprint(ledgerPaths(root));
-  if (current === mark.fingerprint) return 0;
-  const { entries } = readLedgers(root);
-  const delivered = new Set(
-    Array.isArray(mark.delivered) ? mark.delivered : []
-  );
-  const fresh = entries.filter(entry => !delivered.has(entry.id));
-  writeJson(file, {
-    delivered: entries.map(entry => entry.id),
-    fingerprint: current,
-  });
-  return emit(
-    "PostToolUse",
-    formatNotice(
-      fresh,
-      "Lisa: a ruling you may be holding has been WITHDRAWN since this session started."
     )
   );
 }
@@ -485,8 +377,9 @@ export function runWithdraw(argv, root) {
 }
 
 /**
- * `--list`: the surface for harnesses with no PostToolUse hook, and for the
- * escalation boundary that CodySwannGT/lisa#3592 already sends agents to.
+ * `--list`: the read a running session performs on demand, at the escalation
+ * boundary that CodySwannGT/lisa#3592 already sends agents to, and the only
+ * surface for harnesses with no session-start hook.
  * @param {string} root Repository root.
  * @returns {number} An exit code.
  */
@@ -546,13 +439,11 @@ export function runCheck(root) {
 /**
  * Dispatch on the requested mode.
  * @param {readonly string[]} argv Command-line arguments.
- * @param {string} raw Piped stdin, when the mode needs it.
  * @param {string} root Repository root.
  * @returns {number} An exit code.
  */
-export function main(argv, raw, root) {
-  if (argv.includes("--session-start")) return runSessionStart(raw, root);
-  if (argv.includes("--hook")) return runHook(raw, root);
+export function main(argv, root) {
+  if (argv.includes("--session-start")) return runSessionStart(root);
   if (argv.includes("--withdraw")) return runWithdraw(argv, root);
   if (argv.includes("--list")) return runList(root);
   return runCheck(root);
@@ -580,21 +471,6 @@ export function invokedAsScript(moduleUrl, argv1 = process.argv[1]) {
   }
 }
 
-/**
- * Read all of stdin.
- * @returns {Promise<string>} The piped text.
- */
-export async function readStdin() {
-  if (process.stdin.isTTY) return "";
-  const chunks = [];
-  for await (const chunk of process.stdin) chunks.push(chunk);
-  return Buffer.concat(chunks).toString("utf-8");
-}
-
 if (invokedAsScript(import.meta.url)) {
-  const argv = process.argv.slice(2);
-  const needsStdin =
-    argv.includes("--hook") || argv.includes("--session-start");
-  const raw = needsStdin ? await readStdin() : "";
-  process.exitCode = main(argv, raw, repoRoot());
+  process.exitCode = main(process.argv.slice(2), repoRoot());
 }
