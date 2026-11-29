@@ -44,8 +44,11 @@ stale agents and legacy per-hook script/rule/skill-link/router artifacts while
 preserving host-owned files and configuration. The tagged merge keeps every
 host-authored `.codex/hooks.json` entry and replaces only Lisa's single
 repository enforcement dispatcher. Plugin hooks remain the richer delivery
-path; the dispatcher is unconditional because a repository cannot prove that a
-plugin's hooks are live in the current session. Codex still applies its standard
+path; the dispatcher is always registered because a repository cannot prove from
+installation records that a plugin's hooks are live in the current session. It
+skips its own sweep for a tool call only when a plugin guard has just run in
+that session for that tool, and runs in full whenever that evidence is missing
+or stale (#5231). Codex still applies its standard
 one-time project-hook trust flow. The settings merge writes
 `[features].hooks = true` and removes the deprecated `codex_hooks` key.
 
