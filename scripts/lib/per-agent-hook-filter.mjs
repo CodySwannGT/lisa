@@ -47,19 +47,6 @@ const SCRIPT_RULES = {
     copilot: true,
     devin: true,
   },
-  // Bash-only and reads nothing agent-specific: it tokenizes a shell command
-  // and refuses `$?` read straight after a filtered pipeline (the
-  // falsifiable-checks rule's masked-exit-status failure). Documented gap: agy
-  // gets no adapter — AGY_PLUGIN_HOOKS wires only the listed guards — so on
-  // agy the rule's prose and CI exit codes are the only protection.
-  "block-masked-exit-status.sh": {
-    claude: true,
-    codex: true,
-    cursor: true,
-    agy: false,
-    copilot: true,
-    devin: true,
-  },
   "block-instruction-file-edits.sh": {
     claude: true,
     codex: true,

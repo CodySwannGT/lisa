@@ -1132,8 +1132,6 @@
       "19cda51fcc113f0b3c184d8907913ab4b49ecb81db80ce7909639194bc9c52d6",
     "plugins/src/base/hooks/block-managed-file-edits.sh":
       "ca36ffb0bb72269902b22a1a63cfcf837971d24a94f44fcf6920c7545fa41966",
-    "plugins/src/base/hooks/block-masked-exit-status.sh":
-      "41116910e14f276f52dce6238d2213cc0eb47d5dfaa730938d75bc512138cd5a",
     "plugins/src/base/hooks/block-no-verify.agy.sh":
       "8570f5ab3fe28d1036a6d2ec544481b2c9bb6bc9b33e4363da05b7bb276048f4",
     "plugins/src/base/hooks/block-no-verify.sh":
@@ -2919,7 +2917,7 @@
     "scripts/lib/packaged-apply-isolation.mjs":
       "578bbc864bb29ae34008547d523d1aebb6646da6310373d4e7cf28702e9b2096",
     "scripts/lib/per-agent-hook-filter.mjs":
-      "ad6ba39de57c4ae777fcd987d35d35eebb419e197a92a6b8c96ba49da80c397c",
+      "e323e0ad40a53a50f9e23e65b6981c9b6709efffa4e3a9a42935ef1ad3495693",
     "scripts/lib/phrase-tests/ast.mjs":
       "816310d0ed40e570a488856f6e34114acf8db7deedd498ccec82515a804c32bb",
     "scripts/lib/phrase-tests/classify.mjs":
@@ -5553,7 +5551,6 @@
     "plugins/lisa-copilot/hooks/block-host-name-leak.sh": true,
     "plugins/lisa-copilot/hooks/block-instruction-file-edits.sh": true,
     "plugins/lisa-copilot/hooks/block-managed-file-edits.sh": true,
-    "plugins/lisa-copilot/hooks/block-masked-exit-status.sh": true,
     "plugins/lisa-copilot/hooks/block-no-verify.sh": true,
     "plugins/lisa-copilot/hooks/cleanup-stale-worktrees.sh": true,
     "plugins/lisa-copilot/hooks/discharge-work-item-gates.sh": true,
@@ -6112,7 +6109,6 @@
     "plugins/lisa-cursor/hooks/block-host-name-leak.sh": true,
     "plugins/lisa-cursor/hooks/block-instruction-file-edits.sh": true,
     "plugins/lisa-cursor/hooks/block-managed-file-edits.sh": true,
-    "plugins/lisa-cursor/hooks/block-masked-exit-status.sh": true,
     "plugins/lisa-cursor/hooks/block-no-verify.sh": true,
     "plugins/lisa-cursor/hooks/cleanup-stale-worktrees.sh": true,
     "plugins/lisa-cursor/hooks/discharge-work-item-gates.sh": true,
@@ -6601,7 +6597,6 @@
     "plugins/lisa-devin/hooks/block-host-name-leak.sh": true,
     "plugins/lisa-devin/hooks/block-instruction-file-edits.sh": true,
     "plugins/lisa-devin/hooks/block-managed-file-edits.sh": true,
-    "plugins/lisa-devin/hooks/block-masked-exit-status.sh": true,
     "plugins/lisa-devin/hooks/block-no-verify.sh": true,
     "plugins/lisa-devin/hooks/cleanup-stale-worktrees.sh": true,
     "plugins/lisa-devin/hooks/devin-tool-name-shim.sh": true,
@@ -9444,7 +9439,6 @@
     "plugins/lisa/hooks/block-instruction-file-edits.sh": true,
     "plugins/lisa/hooks/block-managed-file-edits.agy.sh": true,
     "plugins/lisa/hooks/block-managed-file-edits.sh": true,
-    "plugins/lisa/hooks/block-masked-exit-status.sh": true,
     "plugins/lisa/hooks/block-no-verify.agy.sh": true,
     "plugins/lisa/hooks/block-no-verify.sh": true,
     "plugins/lisa/hooks/cleanup-stale-worktrees.sh": true,
@@ -10188,7 +10182,6 @@
     "plugins/src/base/hooks/block-instruction-file-edits.sh": true,
     "plugins/src/base/hooks/block-managed-file-edits.agy.sh": true,
     "plugins/src/base/hooks/block-managed-file-edits.sh": true,
-    "plugins/src/base/hooks/block-masked-exit-status.sh": true,
     "plugins/src/base/hooks/block-no-verify.agy.sh": true,
     "plugins/src/base/hooks/block-no-verify.sh": true,
     "plugins/src/base/hooks/cleanup-stale-worktrees.sh": true,
@@ -13875,7 +13868,6 @@
     "tests/unit/hooks/block-managed-file-edits-lisaignore-globs.test.ts": true,
     "tests/unit/hooks/block-managed-file-edits-redirects.test.ts": true,
     "tests/unit/hooks/block-managed-file-edits.test.ts": true,
-    "tests/unit/hooks/block-masked-exit-status.test.ts": true,
     "tests/unit/hooks/block-migration-edits.test.ts": true,
     "tests/unit/hooks/block-no-verify-command-config.test.ts": true,
     "tests/unit/hooks/block-no-verify-directory-boundaries.test.ts": true,
@@ -14078,6 +14070,7 @@
     "tests/unit/plugins/description-length-budget.test.ts": true,
     "tests/unit/plugins/hook-registration-agreement.test.ts": true,
     "tests/unit/plugins/hook-registration.test.ts": true,
+    "tests/unit/plugins/retired-masked-exit-status-hook.test.ts": true,
     "tests/unit/plugins/support/hook-registration-fixture.ts": true,
     "tests/unit/scripts/absent-required-checks-by-branch.test.ts": true,
     "tests/unit/scripts/absent-required-checks.test.ts": true,
