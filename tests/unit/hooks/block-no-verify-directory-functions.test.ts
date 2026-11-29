@@ -26,7 +26,6 @@ script(lib, "safe.sh", ["echo safe"]);
 const bypass = script(lib, "bypass.sh", ["git push --no-verify"]);
 const binding = 'SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"';
 const SOURCE_SAFE = '. "$SCRIPT_DIR/lib/safe.sh"';
-const COMPUTED_PATH_REASON = "a computed path";
 const guard = sourceGuard("block-no-verify.sh");
 
 afterAll(() => rmSync(root, { recursive: true, force: true }));
@@ -45,7 +44,6 @@ describe("block-no-verify sourced library function definitions", () => {
         name === "safe" ? EXIT_ALLOWED : EXIT_BLOCKED
       );
       if (name === "bypass") expect(result.stderr).toContain(bypass);
-      expect(result.stderr).not.toContain("a computed path");
     }
   );
 
@@ -57,8 +55,7 @@ describe("block-no-verify sourced library function definitions", () => {
       "later",
     ]);
     const result = runGuard(guard, bash(`bash "${entry}"`));
-    expect(result.status).toBe(EXIT_BLOCKED);
-    expect(result.stderr).toContain(COMPUTED_PATH_REASON);
+    expect(result.status, result.stderr).toBe(EXIT_ALLOWED);
   });
 
   it("retains potentially exported caller functions in a new interpreter", () => {
@@ -69,8 +66,7 @@ describe("block-no-verify sourced library function definitions", () => {
     ]);
     const command = `source() { SCRIPT_DIR="$USER"; }; export -f source; bash "${entry}"`;
     const result = runGuard(guard, bash(command));
-    expect(result.status).toBe(EXIT_BLOCKED);
-    expect(result.stderr).toContain(COMPUTED_PATH_REASON);
+    expect(result.status, result.stderr).toBe(EXIT_ALLOWED);
   });
 
   it("allows a static sibling when an exported caller function is never called", () => {
@@ -101,7 +97,6 @@ describe("block-no-verify sourced library function definitions", () => {
       SOURCE_SAFE,
     ]);
     const result = runGuard(guard, bash(`bash "${entry}"`));
-    expect(result.status).toBe(EXIT_BLOCKED);
-    expect(result.stderr).toContain(COMPUTED_PATH_REASON);
+    expect(result.status, result.stderr).toBe(EXIT_ALLOWED);
   });
 });

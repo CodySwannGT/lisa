@@ -333,4 +333,32 @@ describe("block-no-verify.agy.sh", () => {
       "allow"
     );
   });
+
+  // Parity with the Claude variant: the guard refuses what it FINDS. A script
+  // it cannot resolve or read is not a finding, and used to be denied.
+  it.each([
+    'bash "$HOOK"',
+    "bash /nonexistent/lisa-absent.sh",
+    "env -Z git status",
+    "env -S 'git status'",
+  ])("allows %s, which shows no bypass", command => {
+    expect(decide(payload(command))).toBe("allow");
+  });
+
+  it("names what it found and where in the deny reason", () => {
+    const result = boundedSpawnSync({
+      label: "the agy block-no-verify hook",
+      command: BASH_PATH,
+      args: [SCRIPT],
+      input: payload("git commit -nm wip"),
+    });
+    const answer = JSON.parse(result.stdout) as {
+      decision: string;
+      reason: string;
+    };
+    expect(answer.decision).toBe("deny");
+    expect(answer.reason).toContain("`git commit -nm wip`");
+    expect(answer.reason).toContain("Found in the command itself");
+    expect(answer.reason).toContain("Fix the underlying issue");
+  });
 });

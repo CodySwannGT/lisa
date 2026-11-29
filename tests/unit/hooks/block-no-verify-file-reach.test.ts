@@ -231,22 +231,48 @@ describe("block-no-verify.sh reach", () => {
     });
   });
 
-  describe("fails closed on an execution it cannot follow", () => {
-    // Silence on an unclassifiable EXECUTION is the bug being fixed, and a
-    // truncated scan would report a confident ALLOW about text it never read.
-    // Scoped to command position on purpose: `grep -n x "$FILE"` executes
-    // nothing and stays allowed, so this costs a refusal only where the agent
-    // is genuinely about to run something the guard cannot see.
+  describe("allows an execution it cannot follow when nothing shows a bypass", () => {
+    // The guard refuses what it FINDS. A script it cannot resolve or read is
+    // not a finding: refusing these turned away ordinary commands with a
+    // message that read as if a bypass had been seen. The pre-commit and
+    // pre-push hooks themselves, and CI, catch a bypass hidden behind one.
     it.each([
       ["a computed target", 'bash "$SCRIPT"'],
       ["a target that does not exist", "bash /nonexistent/smguards-absent.sh"],
       ["a dispatched interpreter", "find . -name '*.sh' -exec bash {} ;"],
-    ])(REFUSES, (_label, command) => {
-      expect(run(command)).toBe(EXIT_BLOCKED);
+      ["a computed path that is only read", 'grep -n commit "$FILE"'],
+    ])(ALLOWS, (_label, command) => {
+      expect(run(command)).toBe(EXIT_ALLOWED);
     });
 
-    it("allows a computed path that is only read", () => {
-      expect(run('grep -n commit "$FILE"')).toBe(EXIT_ALLOWED);
+    it("allows a script whose body runs a path held in a variable", () => {
+      // The observed case: a test script that ran `bash "$HOOK"` and held no
+      // git command and no bypass token was refused.
+      const harness = script(dir, "runs-variable.sh", [
+        'HOOK="$1"',
+        'bash "$HOOK"',
+        "echo done",
+      ]);
+      const result = runGuard(GUARD, bash(`bash ${harness}`));
+      expect(result.status, result.stderr).toBe(EXIT_ALLOWED);
+    });
+
+    it("still refuses that script once a bypass is visible in it", () => {
+      const harness = script(dir, "runs-variable-and-bypasses.sh", [
+        'bash "$HOOK"',
+        LONG_BYPASS,
+      ]);
+      const result = runGuard(GUARD, bash(`bash ${harness}`));
+      expect(result.status).toBe(EXIT_BLOCKED);
+      expect(result.stderr).toContain("git commit --no-verify");
+      expect(result.stderr).toContain(`Found in ${harness}`);
+    });
+
+    it("says what it found and where for a bypass in the command itself", () => {
+      const result = runGuard(GUARD, bash(SHORT_BYPASS));
+      expect(result.status).toBe(EXIT_BLOCKED);
+      expect(result.stderr).toContain("`git commit -nm wip`");
+      expect(result.stderr).toContain("Found in the command itself");
     });
   });
 });
