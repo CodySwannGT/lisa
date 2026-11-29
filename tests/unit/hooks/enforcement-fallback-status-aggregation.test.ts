@@ -42,7 +42,6 @@ const BLOCKED = 2;
 /** The guards the fallback replays a payload to. */
 const GUARDS = [
   "block-no-verify",
-  "block-shell-json-parsing",
   "block-instruction-file-edits",
   "block-direct-issue-create",
 ] as const;
@@ -123,11 +122,11 @@ describe("enforcement fallback status aggregation", () => {
   });
 
   it("returns 2 when a guard dies on a missing interpreter (127)", () => {
-    // The concrete case: block-shell-json-parsing ran jq under `set -e` with no
-    // probe, so a container without jq exited 127 — which beat every refusal.
+    // The concrete case: a guard ran jq under `set -e` with no probe, so a
+    // container without jq exited 127 — which beat every refusal.
     const root = projectWithGuards({
       "block-no-verify": 2,
-      "block-shell-json-parsing": 127,
+      "block-instruction-file-edits": 127,
     });
 
     expect(runFallback(root)).toBe(BLOCKED);
@@ -136,7 +135,7 @@ describe("enforcement fallback status aggregation", () => {
   it("still reports a non-blocking error when nothing refused", () => {
     // Dominance must not swallow diagnostics. With no refusal, a guard's error
     // is still the exit status, so a broken guard stays visible.
-    const root = projectWithGuards({ "block-shell-json-parsing": 3 });
+    const root = projectWithGuards({ "block-instruction-file-edits": 3 });
 
     expect(runFallback(root)).toBe(3);
   });

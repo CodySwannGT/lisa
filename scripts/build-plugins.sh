@@ -219,7 +219,7 @@ HOST_GUARD_DIR="$ROOT_DIR/all/copy-overwrite/scripts/lisa-hooks"
 if [ -d "$SRC_DIR/base/hooks" ]; then
   mkdir -p "$HOST_GUARD_DIR"
 fi
-for guard in block-no-verify block-shell-json-parsing \
+for guard in block-no-verify \
   block-instruction-file-edits block-direct-issue-create \
   block-managed-file-edits block-blind-automerge worktree-binding-guard; do
   if [ -f "$SRC_DIR/base/hooks/$guard.sh" ]; then

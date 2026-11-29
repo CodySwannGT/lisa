@@ -238,14 +238,6 @@ const AGY_PLUGIN_HOOKS = [
     supportScripts: [],
   },
   {
-    sourceScript: "block-shell-json-parsing.sh",
-    hookName: "lisa-block-shell-json-parsing",
-    event: "PreToolUse",
-    matcher: "run_command",
-    agyScript: "block-shell-json-parsing.agy.sh",
-    supportScripts: ["block-shell-json-parsing.sh", GUARD_DEDUPE_LIB],
-  },
-  {
     // Bash arm only. agy matches `run_command`, so its file-edit tool calls
     // cannot be intercepted the way Claude's Write/Edit/MultiEdit are; the
     // redirection / tee / sed -i signatures are what agy gets.

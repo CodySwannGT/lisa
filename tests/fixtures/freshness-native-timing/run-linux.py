@@ -7,7 +7,6 @@ SOURCE, OUT = Path('/source'), Path('/out')
 manifest = json.loads((OUT / 'manifest.json').read_text())
 GUARDS = [
     'block-no-verify',
-    'block-shell-json-parsing',
     'block-instruction-file-edits',
     'block-direct-issue-create',
     'block-managed-file-edits',

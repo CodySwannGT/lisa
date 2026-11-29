@@ -47,14 +47,6 @@ const SCRIPT_RULES = {
     copilot: true,
     devin: true,
   },
-  "block-shell-json-parsing.sh": {
-    claude: true,
-    codex: true,
-    cursor: true,
-    agy: true, // ships via AGY_PLUGIN_HOOKS (agy-protocol adapter), like the other PreToolUse guards
-    copilot: true,
-    devin: true,
-  },
   // Bash-only and reads nothing agent-specific: it tokenizes a shell command
   // and refuses `$?` read straight after a filtered pipeline (the
   // falsifiable-checks rule's masked-exit-status failure). Documented gap: agy

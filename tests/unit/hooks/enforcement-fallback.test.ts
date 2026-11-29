@@ -1,7 +1,7 @@
 /**
  * Enforcement must survive a container that has no Lisa plugin.
  *
- * Every `PreToolUse` guard — `block-no-verify`, `block-shell-json-parsing`,
+ * Every `PreToolUse` guard — `block-no-verify`,
  * `block-instruction-file-edits` and the rest — is declared in the Lisa plugin. A cloud session
  * installs plugins at session start from the marketplace the repository
  * declares, and when that does not happen the container runs with
