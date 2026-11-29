@@ -62,8 +62,8 @@ its error becomes** — and the retraction, being conversational, decays while t
 - **The audience is not enumerable.** Whoever received the original may have relayed it onward, and
   a session that has gone quiet is unreachable by any message.
 
-The third point is why the mechanism is a **re-check by the reader**, not a broadcast by the
-publisher. The publisher records once; every live session re-checks on its own.
+The third point is why the mechanism is a **read by the reader**, not a broadcast by the
+publisher. The publisher records once; every reader takes it from the ledger.
 
 ## The ledger's two tiers
 
@@ -114,37 +114,39 @@ Note the division of labour with `--reached`, which is a different question. `--
 and still leave a wrong tracker state behind, and it can enumerate its inferences while reaching
 nobody. Both fields, or neither half is covered.
 
-## How a running session is reached
+## When the ledger is read
 
-`--session-start` stamps a per-session mark recording the ids the session was born already knowing.
-`--hook` runs after every tool result and announces exactly the entries that appeared **since**,
-once each.
+- **At session start and subagent start.** `--session-start` replays the recent withdrawals, so
+  every session and subagent that starts after a retraction is told about it.
+- **On demand.** `--list` prints every withdrawal. The eager rule sends an agent to it before it
+  escalates, which is the same pointer shape #3592 shipped.
+- **At push.** The `x-withdrawn-rulings` gate runs `--check`, which refuses a ledger with an
+  unparseable line or an entry missing its claim or its re-audit. It validates the ledger; it does
+  not show entries to the session that is pushing.
 
-The common case is the cheap case: when neither ledger's `size:mtime` has moved, `--hook` returns
-after two `stat` calls without parsing anything. It fires on every tool call in every session and
-every subagent, so anything expensive multiplies.
-
-A **missing mark is deliberately silent**. A session with no mark is one whose starting knowledge is
-unknown; announcing every historical withdrawal to it would degrade the mechanism into distrusting
-everything, which is the failure the control case in #3752 exists to prevent.
+**Nothing announces a withdrawal to a session already running.** The hook used to run after nearly
+every tool call to do that. CodySwannGT/lisa#5226 removed it: it started two processes after almost
+every tool call in every session and subagent to catch a retraction landing mid-session, which is
+rare, and nothing a session does with a stale claim is durable before a commit or a push. So a
+running session learns of a withdrawal when it starts a subagent or runs `--list` — not on its own.
 
 ## Surface parity
 
-| surface | session stamp | mid-session announcement | `--list` at the escalation boundary |
+| surface | shown at session start | shown at subagent start | `--list` at the escalation boundary |
 |---|---|---|---|
-| Claude Code | yes — SessionStart and SubagentStart | yes — PostToolUse | yes |
+| Claude Code | yes | yes | yes |
 | Codex | yes, interactive only | yes, interactive only | yes |
-| Cursor | yes — both start events | yes | yes |
-| Copilot | main sessions only — it has no subagent-start event, so a Copilot subagent is stamp-less and therefore silent | yes — `postToolUse` | yes |
+| Cursor | yes | yes | yes |
+| Copilot | yes | no — it has no subagent-start event | yes |
 | Antigravity | no — its plugin ships blocking `PreToolUse` guards only, and headless hooks do not fire | no | yes |
 | OpenCode | no — it has no plugin hook runtime, only rules and skills | no | yes |
 
 Where a surface cannot carry the automatic half, the eager rule's `--list` instruction is the
-carried half: it is the same pointer shape #3592 shipped, which survives precisely because it does
-not travel inside the thing it points at. `codex exec` runs no plugin hooks at all, so on that
-surface the ledger is a read the agent performs, not one performed for it. Antigravity and OpenCode
-are the same shape, permanently rather than per-invocation: neither carries a session-lifecycle hook
-today, which is the identical accommodation `failure-signature-index` makes on those two surfaces.
+carried half: it survives precisely because it does not travel inside the thing it points at.
+`codex exec` runs no plugin hooks at all, so on that surface the ledger is a read the agent
+performs, not one performed for it. Antigravity and OpenCode are the same shape, permanently rather
+than per-invocation: neither carries a session-lifecycle hook today, which is the identical
+accommodation `failure-signature-index` makes on those two surfaces.
 
 ## What deliberately does not belong here
 

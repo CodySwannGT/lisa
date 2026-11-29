@@ -1126,8 +1126,6 @@
       "19cda51fcc113f0b3c184d8907913ab4b49ecb81db80ce7909639194bc9c52d6",
     "plugins/src/base/hooks/block-managed-file-edits.sh":
       "eb1beed80bb075fcaed60e987755942b84b1c51b3c37cef18898cfdcd3d66ca8",
-    "plugins/src/base/hooks/block-masked-exit-status.sh":
-      "41116910e14f276f52dce6238d2213cc0eb47d5dfaa730938d75bc512138cd5a",
     "plugins/src/base/hooks/block-no-verify.agy.sh":
       "8570f5ab3fe28d1036a6d2ec544481b2c9bb6bc9b33e4363da05b7bb276048f4",
     "plugins/src/base/hooks/block-no-verify.sh":
@@ -1169,9 +1167,9 @@
     "plugins/src/base/hooks/install-rails-hooks.sh":
       "7030ede07019868ad61056472d8c20fc3473a2c4214b789cb967c902e804c5f1",
     "plugins/src/base/hooks/operational-hazards.mjs":
-      "f29f1a3a7d48bdcdd8ef1e154361b10577a8ea091c3c0c41b7ece47ffb8dfaa9",
+      "28471aa44a952f819f5420f5e53ef9d11531123206c43e11ea6774082682fe3c",
     "plugins/src/base/hooks/operational-hazards.sh":
-      "d924b576559ea341d1b5bea88a44db7c3bf0b357ed62aab0611e6660ef5f155f",
+      "969c4c04324873c5ae530ec2b43ef1fdeaa8c82c0a6a084b9e5d0d69d931fa7b",
     "plugins/src/base/hooks/parity-safety-net-heredoc.py":
       "5ea0bc9310ce1225405f2c208b4b398d1fda3069402ceba3a6049b466d213352",
     "plugins/src/base/hooks/secrets-preflight.sh":
@@ -1195,9 +1193,9 @@
     "plugins/src/base/hooks/track-plan-sessions.sh":
       "7881d432b6fea378475910825261371e10476ec792ad5fe303330d207e591420",
     "plugins/src/base/hooks/withdrawn-rulings.mjs":
-      "4e66fd547514f08f8293a9f8e337876679d928e3e9825eefb508f887f88e8d85",
+      "0d1e62959c216c79d5754879341470a59aa2809422c1709cee48fca1621dbfe6",
     "plugins/src/base/hooks/withdrawn-rulings.sh":
-      "5dbf429b6ec73c3c29fb96008efa1015feaa4812c1b4bb26aaa5d0b904a0ff9c",
+      "cedc3887ab6858bd23d5f10c81707f942bc1d1c731b4df8591836e39ecccd2ce",
     "plugins/src/base/hooks/worktree-binding-guard.mjs":
       "976e7f2801aed9beb7c67f0170b9eedd6a039d1c78dcf44921a455d51b3f1e31",
     "plugins/src/base/hooks/worktree-binding-guard.sh":
@@ -1221,7 +1219,7 @@
     "plugins/src/base/rules/eager/never-name-a-downstream-project.md":
       "9ff84363177cbcc60a85e121e2b4d76a461a30cba0da5c9524884ef73d138989",
     "plugins/src/base/rules/eager/operational-hazards.md":
-      "217e7da9a62fabcf7aa7ee0a7c8067a57458c6f0a6c24c12cfc241a43c7cac09",
+      "b8debd2342eab6aaca2a6cd89168de5bb7532af03439f09b7372bfe45817b7ba",
     "plugins/src/base/rules/eager/ownership.md":
       "f172da866ad81eb18e452bda073515f77188b11f7dffa6e703ab47484992b7ed",
     "plugins/src/base/rules/eager/production-verifiability.md":
@@ -1233,7 +1231,7 @@
     "plugins/src/base/rules/eager/wiki-knowledge-source.md":
       "dcb478d4447813a0cd1a9d62e7f6273f4d282da3a758fe915ffd456cadba7daf",
     "plugins/src/base/rules/eager/withdrawn-rulings.md":
-      "8436e271839807b47ee1b738cb3e6b5482eb77f7c0efc2612f16039287748619",
+      "950a1666cd7e2ae9da6374a55be54f7e4499a486ae6f2459cc23df371a0c8f1f",
     "plugins/src/base/rules/reference/automation-runbook-contract.md":
       "fee2e10b29c617f7d9691a4078158ff8755807eb7aeeae1b5652ec3575e3274d",
     "plugins/src/base/rules/reference/base-rules.md":
@@ -1307,7 +1305,7 @@
     "plugins/src/base/rules/reference/observability-audit.md":
       "8c37fa555fc40a6d977a941f5b1f0629fa0d11118cae5cf87a7ad7f1d80457d5",
     "plugins/src/base/rules/reference/operational-hazards.md":
-      "208c36bdf12b6164573d5d744f1747a3fd5904d9aaf55ec335c9ba884fcd9d17",
+      "aaa97c5324e319144512906eba54f51ad7566cf4f01250d2ad9d8786679c02f0",
     "plugins/src/base/rules/reference/ownership.md":
       "8b25496b1152542fa08c3a3a13008ed55f1bb1149395d15a6fb8228c3f4dd251",
     "plugins/src/base/rules/reference/prd-definition-of-ready.md":
@@ -1357,7 +1355,7 @@
     "plugins/src/base/rules/reference/wiki-knowledge-source.md":
       "0b0aba78ea69957855aae0b011dc8c7bea427c2bdbe1fe25681de94905e05fed",
     "plugins/src/base/rules/reference/withdrawn-rulings.md":
-      "34afe0413fce11872ac99b87e6323c59a754db7992c5fb054a56845af0723785",
+      "e7c891d3c03d0bdf11f198977d6f26a071ee792623dbf168007435cb2ebd360e",
     "plugins/src/base/rules/reference/work-item-definition-of-ready.md":
       "e36391b6bdaf386fab63a1e8230d79ab717a7cd236f8fc81557ba691ba9ab553",
     "plugins/src/base/rules/reference/work-item-trailer-definition.md":
@@ -5543,7 +5541,6 @@
     "plugins/lisa-copilot/hooks/block-host-name-leak.sh": true,
     "plugins/lisa-copilot/hooks/block-instruction-file-edits.sh": true,
     "plugins/lisa-copilot/hooks/block-managed-file-edits.sh": true,
-    "plugins/lisa-copilot/hooks/block-masked-exit-status.sh": true,
     "plugins/lisa-copilot/hooks/block-no-verify.sh": true,
     "plugins/lisa-copilot/hooks/cleanup-stale-worktrees.sh": true,
     "plugins/lisa-copilot/hooks/discharge-work-item-gates.sh": true,
@@ -6101,7 +6098,6 @@
     "plugins/lisa-cursor/hooks/block-host-name-leak.sh": true,
     "plugins/lisa-cursor/hooks/block-instruction-file-edits.sh": true,
     "plugins/lisa-cursor/hooks/block-managed-file-edits.sh": true,
-    "plugins/lisa-cursor/hooks/block-masked-exit-status.sh": true,
     "plugins/lisa-cursor/hooks/block-no-verify.sh": true,
     "plugins/lisa-cursor/hooks/cleanup-stale-worktrees.sh": true,
     "plugins/lisa-cursor/hooks/discharge-work-item-gates.sh": true,
@@ -6589,7 +6585,6 @@
     "plugins/lisa-devin/hooks/block-host-name-leak.sh": true,
     "plugins/lisa-devin/hooks/block-instruction-file-edits.sh": true,
     "plugins/lisa-devin/hooks/block-managed-file-edits.sh": true,
-    "plugins/lisa-devin/hooks/block-masked-exit-status.sh": true,
     "plugins/lisa-devin/hooks/block-no-verify.sh": true,
     "plugins/lisa-devin/hooks/cleanup-stale-worktrees.sh": true,
     "plugins/lisa-devin/hooks/devin-tool-name-shim.sh": true,
@@ -9430,7 +9425,6 @@
     "plugins/lisa/hooks/block-instruction-file-edits.sh": true,
     "plugins/lisa/hooks/block-managed-file-edits.agy.sh": true,
     "plugins/lisa/hooks/block-managed-file-edits.sh": true,
-    "plugins/lisa/hooks/block-masked-exit-status.sh": true,
     "plugins/lisa/hooks/block-no-verify.agy.sh": true,
     "plugins/lisa/hooks/block-no-verify.sh": true,
     "plugins/lisa/hooks/cleanup-stale-worktrees.sh": true,
@@ -10172,7 +10166,6 @@
     "plugins/src/base/hooks/block-instruction-file-edits.sh": true,
     "plugins/src/base/hooks/block-managed-file-edits.agy.sh": true,
     "plugins/src/base/hooks/block-managed-file-edits.sh": true,
-    "plugins/src/base/hooks/block-masked-exit-status.sh": true,
     "plugins/src/base/hooks/block-no-verify.agy.sh": true,
     "plugins/src/base/hooks/block-no-verify.sh": true,
     "plugins/src/base/hooks/cleanup-stale-worktrees.sh": true,
@@ -13837,7 +13830,6 @@
     "tests/unit/hooks/block-managed-file-edits-lisaignore-globs.test.ts": true,
     "tests/unit/hooks/block-managed-file-edits-redirects.test.ts": true,
     "tests/unit/hooks/block-managed-file-edits.test.ts": true,
-    "tests/unit/hooks/block-masked-exit-status.test.ts": true,
     "tests/unit/hooks/block-migration-edits.test.ts": true,
     "tests/unit/hooks/block-no-verify-command-config.test.ts": true,
     "tests/unit/hooks/block-no-verify-directory-boundaries.test.ts": true,
@@ -13910,6 +13902,7 @@
     "tests/unit/hooks/inject-rules.test.ts": true,
     "tests/unit/hooks/install-pkgs-worktree-node-modules.test.ts": true,
     "tests/unit/hooks/install-rails-hooks.test.ts": true,
+    "tests/unit/hooks/ledger-hooks-registration.test.ts": true,
     "tests/unit/hooks/lint-on-edit.test.ts": true,
     "tests/unit/hooks/literal-display-content.test.ts": true,
     "tests/unit/hooks/managed-file-guard-parity-note.test.ts": true,
@@ -14036,6 +14029,7 @@
     "tests/unit/plugins/description-length-budget.test.ts": true,
     "tests/unit/plugins/hook-registration-agreement.test.ts": true,
     "tests/unit/plugins/hook-registration.test.ts": true,
+    "tests/unit/plugins/retired-masked-exit-status-hook.test.ts": true,
     "tests/unit/plugins/support/hook-registration-fixture.ts": true,
     "tests/unit/scripts/absent-required-checks-by-branch.test.ts": true,
     "tests/unit/scripts/absent-required-checks.test.ts": true,
@@ -17663,6 +17657,7 @@
     "203dcb033626ddf35f905a68603c5f20eca0b94e": true,
     "2040775a7ff25ceae06e2ac3bf1ed0a5d69fbcfb": true,
     "2044b46df64341c90ea3ab1132ebcedb8824c6b2": true,
+    "2048269158f34383aaa60ccd046b94f77b67d6e7": true,
     "2049573bfda594547a9ed5089487047f6aa8801d": true,
     "204cb44c88d87352f65722c33737cf016a56e546": true,
     "204ee8e9882d0fc188b61013c94074d05ba6d52d": true,
@@ -19362,6 +19357,7 @@
     "3a9041b5999834a0092673dbe354f52dbd6c0480": true,
     "3a951f0e2f6f3386f89251454add5eee2032e81d": true,
     "3a956fa58807dbf99e7f70e4c48149b1817cac85": true,
+    "3a981cc1ff013d9e2bc0610df0c46858e6a50700": true,
     "3a9a18033ae521188f2b01ec508e8c2d94a675ef": true,
     "3a9ee739ef75628f53dafc6dfcd2a36d56870349": true,
     "3a9f7616bf2c1eb598749c3c6f1fe5cc87b2fa3c": true,
@@ -20758,6 +20754,7 @@
     "4f66aa49eb6b32628b211f677314413ba6fe49e6": true,
     "4f6ba9c3d56130ed02864f00da99a69892934bb0": true,
     "4f75a3b0de63e39b973a14f4db1ad5d846b4524f": true,
+    "4f76e19554658bfde9f56c01073d6d24b95f0946": true,
     "4f782ccc7d6de5b47bde475710b30b1ba4a783ff": true,
     "4f7c3876280c1a29593014db76d6e5ab21f2cb52": true,
     "4f8352ce6c85a283761360469e518588ebc549e0": true,
@@ -21421,6 +21418,7 @@
     "598ead041e0684c15c578e6008806b0826288df5": true,
     "59908d6fbb1ce06019789c5c85fbc6bfea4ebaec": true,
     "599177709053e82171b4c73132565718744ced07": true,
+    "5992cbad0142a1eddd32eaf4110ea9a8af5c10e5": true,
     "5996662fc3a8dd78b9dd6e6724554bc1d5802de2": true,
     "599c76b6a9b86503d7b7513cda3cb9fc892e606d": true,
     "599eb552391609ced756f34add49ecf8964a6f24": true,
@@ -21895,6 +21893,7 @@
     "60a002d8bb39c72ac4abf64fcd8019eb3938a34f": true,
     "60a3d650703c6f9f412e66cb6fc6e96ec4e5c1e9": true,
     "60a9ca2a83a4196d65fe13833f99196f08291ae5": true,
+    "60a9d0b901945232b32a3e9a35e6dc17c377dbf4": true,
     "60aca4f52e0fbbd300c3f3267f13cf39285577ba": true,
     "60b23ea6c18cafcf5d6523f96001bdd34d4473e1": true,
     "60b3f5460ed8417cd1dcc12ef6f3329a3e0383e8": true,
@@ -27018,6 +27017,7 @@
     "ac893822a34238bbe7c04530f3a3eceae44c0508": true,
     "ac8afc63d9ec23db18a2dfc0e94dcdf67a3017b8": true,
     "ac8b31be4e71fa0f9b317a7c913c5f5a5afffa0c": true,
+    "ac909f554fae7b0fe624fefc1d7f709f7f23b751": true,
     "ac9ef27f6d918fabe6c3f45394545c60656ff8f3": true,
     "aca5572c89adef2a0c1cf53d9cd4a71bb029c329": true,
     "aca870b467988de846deee407a764ee0fb269da4": true,
@@ -29823,6 +29823,7 @@
     "d573d5976c0ea154e1fa374e7f0e2acdbe008ea0": true,
     "d5770821ccb029c75920337031dad81eb0a54584": true,
     "d57a45945a4c3325abb002b490ba72db2553b7f3": true,
+    "d5821dd49427bacdb736b9aad61935cb5996d068": true,
     "d58a8cd65a26c81a00623c8574da76edfcdeebd2": true,
     "d58ad3182285c14e174f430045b385a678a07bcd": true,
     "d593d0b6e3416c403a11452d046dc48e16c2813d": true,

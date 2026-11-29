@@ -1,10 +1,10 @@
 /**
  * The bite test for the withdrawn-rulings ledger (CodySwannGT/lisa#3752).
  *
- * The discriminating case, and the only one worth spending a test on, is **a
- * session that read the ruling BEFORE the retraction existed**. A test where
- * the session starts after the correction is satisfied by doing nothing, so
- * every case here stamps the session first and withdraws second.
+ * A withdrawal is delivered when a session or subagent STARTS, and read on
+ * demand with `--list`. Nothing re-checks the ledger after each tool call any
+ * more (CodySwannGT/lisa#5226), so the delivery cases here withdraw first and
+ * start the session second.
  *
  * The hook is exercised through the real `withdrawn-rulings.sh`, not by calling
  * the module in-process: the wrapper is what the harness runs, and a test that
@@ -37,7 +37,6 @@ const MEASURED = "measured";
 const A_CLAIM = "A claim.";
 const LEDGER = path.join(".lisa", "WITHDRAWN.jsonl");
 const START = ["--session-start"];
-const CHECK = ["--hook"];
 
 let sandbox: string;
 let repo: string;
@@ -45,7 +44,7 @@ let stateHome: string;
 
 /**
  * Run the shipped hook wrapper against the sandbox.
- * @param args - Wrapper arguments (`--hook`, `--session-start`, ...)
+ * @param args - Wrapper arguments (`--session-start`)
  * @param payload - The JSON hook payload piped on stdin
  * @returns The wrapper's stdout
  */
@@ -100,26 +99,8 @@ afterEach(() => {
   fs.rmSync(sandbox, { recursive: true, force: true });
 });
 
-describe("a withdrawal reaches a session that already read the old version", () => {
-  it("announces a ruling withdrawn AFTER the session started, and only that one", () => {
-    runCli([
-      WITHDRAW,
-      "already-known",
-      CLAIM,
-      "A claim this session was born knowing was withdrawn.",
-      BECAUSE,
-      "recorded before the session started",
-      "--derived",
-      "none",
-    ]);
-
-    // The session starts here. Everything above is part of its snapshot.
-    runHook(START, { session_id: SESSION });
-
-    // Control: nothing new, so the hook says nothing.
-    expect(contextOf(runHook(CHECK, { session_id: SESSION }))).toBe("");
-
-    // The retraction happens mid-session — the case nothing could reach before.
+describe("a withdrawal reaches a session that starts after it", () => {
+  it("shows the withdrawal, with everything a holder needs to recognise it", () => {
     runCli([
       WITHDRAW,
       "worktree-creation-captures-the-binding",
@@ -135,8 +116,8 @@ describe("a withdrawal reaches a session that already read the old version", () 
       "three agents by message",
     ]);
 
-    const reached = contextOf(runHook(CHECK, { session_id: SESSION }));
-    expect(reached).toContain("WITHDRAWN since this session started");
+    const reached = contextOf(runHook(START, { session_id: SESSION }));
+    expect(reached).toContain("1 ruling(s) have been WITHDRAWN");
     expect(reached).toContain("worktree-creation-captures-the-binding");
     expect(reached).toContain(
       "Creating a fresh worktree captures the stale binding."
@@ -144,34 +125,16 @@ describe("a withdrawal reaches a session that already read the old version", () 
     expect(reached).toContain("zero observed successes");
     expect(reached).toContain("superseded by: wait-for-the-condition");
     expect(reached).toContain("originally reached: three agents by message");
-
-    // Not re-announced: the session already holds the withdrawal.
-    expect(reached).not.toContain("already-known");
-    expect(contextOf(runHook(CHECK, { session_id: SESSION }))).toBe("");
   });
 
-  it("never flags a ruling that was not withdrawn", () => {
-    runHook(START, { session_id: SESSION });
-    runCli([
-      WITHDRAW,
-      "the-withdrawn-one",
-      CLAIM,
-      "This one was withdrawn.",
-      BECAUSE,
-      MEASURED,
-      "--derived",
-      "none",
-    ]);
-    const reached = contextOf(runHook(CHECK, { session_id: SESSION }));
-    expect(reached).toContain("the-withdrawn-one");
-    expect(reached).not.toContain("settled-decisions");
-    expect(reached).not.toContain("stale-state-claims");
+  it("says nothing when nothing has been withdrawn", () => {
+    expect(contextOf(runHook(START, { session_id: SESSION }))).toBe("");
   });
 
-  it("says nothing to a session it never stamped", () => {
+  it("delivers without a session id, because it keeps nothing per session", () => {
     runCli([
       WITHDRAW,
-      "unseen",
+      "no-session-id",
       CLAIM,
       A_CLAIM,
       BECAUSE,
@@ -179,11 +142,13 @@ describe("a withdrawal reaches a session that already read the old version", () 
       "--derived",
       "none",
     ]);
-    expect(contextOf(runHook(CHECK, { session_id: "never-stamped" }))).toBe("");
+    expect(contextOf(runHook(START, {}))).toContain("no-session-id");
+    // The per-session delivery mark existed only for the per-tool-call
+    // re-check. With that gone, a start must leave nothing behind.
+    expect(fs.readdirSync(stateHome)).toEqual(["withdrawn-rulings.jsonl"]);
   });
 
-  it("reaches a sibling session in another worktree through the machine tier", () => {
-    runHook(START, { session_id: SESSION });
+  it("reaches a session in another worktree through the machine tier", () => {
     const sibling = path.join(sandbox, "sibling");
     fs.mkdirSync(sibling, { recursive: true });
     runCli(
@@ -199,7 +164,7 @@ describe("a withdrawal reaches a session that already read the old version", () 
       ],
       sibling
     );
-    expect(contextOf(runHook(CHECK, { session_id: SESSION }))).toContain(
+    expect(contextOf(runHook(START, { session_id: SESSION }))).toContain(
       "from-a-sibling-worktree"
     );
   });

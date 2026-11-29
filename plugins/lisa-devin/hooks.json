@@ -46,24 +46,6 @@
             "command": "${CLAUDE_PLUGIN_ROOT}/hooks/devin-tool-name-shim.sh ${CLAUDE_PLUGIN_ROOT}/hooks/threshold-ratchet.sh"
           }
         ]
-      },
-      {
-        "matcher": "^(exec|edit|apply_patch|write|read|run_subagent|grep|glob)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/devin-tool-name-shim.sh ${CLAUDE_PLUGIN_ROOT}/hooks/withdrawn-rulings.sh --hook"
-          }
-        ]
-      },
-      {
-        "matcher": "^(exec|edit|apply_patch|write|read|run_subagent|grep|glob)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/devin-tool-name-shim.sh ${CLAUDE_PLUGIN_ROOT}/hooks/operational-hazards.sh --hook"
-          }
-        ]
       }
     ],
     "PreToolUse": [
@@ -73,10 +55,6 @@
           {
             "type": "command",
             "command": "${CLAUDE_PLUGIN_ROOT}/hooks/devin-tool-name-shim.sh ${CLAUDE_PLUGIN_ROOT}/hooks/block-no-verify.sh"
-          },
-          {
-            "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/devin-tool-name-shim.sh ${CLAUDE_PLUGIN_ROOT}/hooks/block-masked-exit-status.sh"
           },
           {
             "type": "command",
