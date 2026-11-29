@@ -4,10 +4,11 @@
  * The whole point of the surface is that nobody has to go looking for it —
  * that is the defect it exists against. So these assert the readers: delivery
  * on both start events, which is the half a fan-out structurally cannot serve;
- * the PostToolUse re-check, which is the only thing that reaches a session
- * already running; the gate that stops the ledger rotting; the union merge that
- * stops a concurrent branch dropping a hazard; and the eager rule that carries
- * the manual read for surfaces with no hook runtime.
+ * the gate that stops the ledger rotting; the union merge that stops a
+ * concurrent branch dropping a hazard; and the eager rule that carries the
+ * manual read, which is how a session already running learns of a change.
+ * That nothing re-checks after tool use is pinned in
+ * `ledger-hooks-registration.test.ts` (#5226).
  */
 import { describe, expect, it } from "vitest";
 import * as fs from "node:fs";
@@ -17,7 +18,6 @@ const REPO_ROOT = path.resolve(__dirname, "..", "..", "..");
 const HOOK_MJS = "plugins/src/base/hooks/operational-hazards.mjs";
 const MANIFEST = "plugins/src/base/.claude-plugin/plugin.json";
 const HOOK_SH = "operational-hazards.sh";
-const HOOK_ARG = `${HOOK_SH} --hook`;
 const START_ARG = `${HOOK_SH} --session-start`;
 const GATE = "x-operational-hazards";
 const SCRIPT = "check:operational-hazards";
@@ -69,12 +69,6 @@ describe("operational-hazards — how it gets read", () => {
     }
   );
 
-  it("re-checks after tool use, which is the only thing that reaches a running session", () => {
-    expect(
-      commandsFor("PostToolUse").some(command => command.includes(HOOK_ARG))
-    ).toBe(true);
-  });
-
   it("declares the check as a push gate and a package script", () => {
     const pkg = readJson("package.json") as {
       scripts: Record<string, string>;
@@ -87,7 +81,7 @@ describe("operational-hazards — how it gets read", () => {
     expect(config.gates[GATE]?.push?.level).toBe("required");
   });
 
-  it("carries both commands in the eager rule, for surfaces with no hook runtime", () => {
+  it("carries both commands and the manual read in the eager rule", () => {
     const eager = read(EAGER);
     expect(eager).toContain("--declare");
     expect(eager).toContain("--lift");
@@ -95,27 +89,6 @@ describe("operational-hazards — how it gets read", () => {
     // The expiry is the whole mechanism; a rule that mentions the surface
     // without it invites the permanent-scripture failure back.
     expect(eager).toContain("--until");
-  });
-
-  it("never registers the re-check on a surface that cannot stamp a session", () => {
-    // A stamp-less session is silent by construction, so a payload wiring
-    // --hook without --session-start would ship a hook that can never speak:
-    // green, installed, and inert. Read out of the generated payloads rather
-    // than asserted per surface, so a payload added later is audited too.
-    const manifests = [
-      "plugins/lisa/.claude-plugin/plugin.json",
-      "plugins/lisa/.codex-plugin/hooks.json",
-      "plugins/lisa-cursor/hooks/hooks.json",
-      "plugins/lisa-copilot/.claude-plugin/plugin.json",
-    ];
-    for (const file of manifests) {
-      const text = read(file);
-      if (!text.includes(HOOK_ARG)) continue;
-      expect(text, file).toContain(START_ARG);
-    }
-    expect(manifests.filter(file => read(file).includes(HOOK_ARG)).length).toBe(
-      manifests.length
-    );
   });
 
   it("binds the ledger to git's union driver in the repo and in what hosts receive", () => {
@@ -127,8 +100,8 @@ describe("operational-hazards — how it gets read", () => {
     }
   });
 
-  it("ships beside its own companion in every payload that carries base PostToolUse hooks", () => {
-    // Keyed on failure-signature-index.sh — another base PostToolUse hook —
+  it("ships beside its own companion in every payload that carries the base hooks", () => {
+    // Keyed on failure-signature-index.sh — another base hook —
     // rather than on a hardcoded roster, so a payload added later is audited
     // without anyone remembering to add it here. Stack plugins carry their own
     // hooks/ and are correctly excluded.

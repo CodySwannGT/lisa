@@ -109,9 +109,7 @@ export const MARKER_CLASSES = Object.freeze([
     id: "lisa-human-gate",
     cls: MACHINE_TOKEN,
     pattern: /^(?:<!-- )?\[lisa-human-gate\](?: reason=\S+)?(?: -->)?$/u,
-    parser: [
-      "all/copy-overwrite/scripts/lisa-hooks/block-direct-issue-create.sh",
-    ],
+    parser: ["plugins/src/base/scripts/intake-blocker-reprobe.mjs"],
     needle: 'HUMAN_GATE_MARKER = "[lisa-human-gate]"',
   },
   {

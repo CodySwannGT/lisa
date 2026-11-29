@@ -10,7 +10,7 @@
  * in the skills that cite them is reviewed, not pinned. What stays pinned is
  * structural or machine-read: both rules stay reachable from the eager rule
  * index, and the `[lisa-human-gate]` marker — which
- * `block-direct-issue-create.sh` parses — stays in the documents agents follow
+ * `intake-blocker-reprobe.mjs` parses — stays in the documents agents follow
  * when they file or sweep held work.
  *
  * Every assertion runs against both the skill/rule source (`plugins/src/...`)
@@ -25,7 +25,7 @@ import { describe, expect, it } from "vitest";
 /** Source + generated plugin roots for the base plugin. */
 const ROOTS = ["plugins/src/base", "plugins/lisa"] as const;
 
-/** The marker `block-direct-issue-create.sh` reads to recognise a human hold. */
+/** The marker `intake-blocker-reprobe.mjs` reads to recognise a human hold. */
 const HUMAN_GATE_MARKER = "[lisa-human-gate]";
 
 /**

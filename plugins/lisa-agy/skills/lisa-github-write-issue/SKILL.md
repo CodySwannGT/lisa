@@ -400,21 +400,17 @@ to clear one line, which is why answered holds accumulated instead of being lift
 
 If a leaf arrives with `build_ready` omitted or `false` **and** no `human_gate`, do not create it: report the incomplete handoff and name both ways to resolve it (`build_ready: true`, or a `human_gate` reason). Containers are exempt — their state rolls up from children, so they need neither.
 
-**The container exemption is executable, not prose.** It used to live only in the sentence above,
-which meant the `block-direct-issue-create.sh` guard — the control that actually runs on the CLI
-path — had no arm for it, and a container could satisfy that guard only by declaring a build-ready
-role `leaf-only-lifecycle` forbids on it or a human gate it does not have. A container now declares
-a **third** thing, and this skill already writes it: the canonical Target Backend Environment value
-`None — container: state rolls up from children`, defined once by `derived-branch-plan`. The guard
-reads that one string, so there is nothing for the skill and the guard to disagree about.
+**A container declares a third thing.** It is neither build-ready nor held, so it carries the
+canonical Target Backend Environment value `None — container: state rolls up from children`,
+defined once by `derived-branch-plan`, and this skill already writes it. That one string is what
+`lisa-repair-intake` and a reader use to tell a container from a leaf nobody declared.
 
 Two consequences for a container written from here. Render the Target Backend Environment section
-with that exact value — an absent section reads as *underivable*, not exempt, and leaves the guard
-nothing to read. And do not put a **by-design leaf type** (`type:Bug` / `type:Task` /
-`type:Sub-task` / `type:Improvement`) on a filing carrying that declaration: an item cannot be a
-container and a leaf at once, and the guard refuses the combination. `type:Story` and `type:Spike`
-are not in that set, because `leaf-only-lifecycle`'s childless-parent exception makes them
-leaf-or-container depending on child work.
+with that exact value: an absent section reads as *underivable*, not exempt. And do not put a
+**by-design leaf type** (`type:Bug` / `type:Task` / `type:Sub-task` / `type:Improvement`) on a
+filing carrying that declaration: an item cannot be a container and a leaf at once. `type:Story`
+and `type:Spike` are not in that set, because `leaf-only-lifecycle`'s childless-parent exception
+makes them leaf-or-container depending on child work.
 
 ## Phase 5.5 — Validate (Pre-write Gate)
 

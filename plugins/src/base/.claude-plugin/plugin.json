@@ -55,24 +55,6 @@
         ]
       },
       {
-        "matcher": "Bash|Edit|Write|Read|Task|Grep|Glob",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/withdrawn-rulings.sh --hook"
-          }
-        ]
-      },
-      {
-        "matcher": "Bash|Edit|Write|Read|Task|Grep|Glob",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/operational-hazards.sh --hook"
-          }
-        ]
-      },
-      {
         "matcher": "EnterWorktree",
         "hooks": [
           {
@@ -89,10 +71,6 @@
           {
             "type": "command",
             "command": "${CLAUDE_PLUGIN_ROOT}/hooks/block-no-verify.sh"
-          },
-          {
-            "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/block-masked-exit-status.sh"
           },
           {
             "type": "command",
@@ -135,15 +113,6 @@
           {
             "type": "command",
             "command": "${CLAUDE_PLUGIN_ROOT}/hooks/enforce-verification-gate.sh"
-          }
-        ]
-      },
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/block-direct-issue-create.sh"
           }
         ]
       }

@@ -240,8 +240,8 @@ const SCRIPT_READ_LIMIT = 256 * 1024;
 /**
  * Programs that take their operands as DATA and never execute them.
  *
- * The same split `block-direct-issue-create.sh` makes, and for the same reason
- * it had to: a guard that opens every file a command names, then judges the
+ * The split the removed ticket-filing guard had to learn, and for the same
+ * reason: a guard that opens every file a command names, then judges the
  * COMMAND by that FILE's contents, refuses ordinary inspection. Reading a
  * script that visits another worktree is not visiting it.
  *

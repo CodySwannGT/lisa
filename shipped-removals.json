@@ -100,6 +100,11 @@
       "path": "all/copy-overwrite/scripts/lisa-hooks/block-shell-json-parsing.sh",
       "issue": "CodySwannGT/lisa#5221",
       "note": "Removed with the block-shell-json-parsing hook. It ran before every shell command to stop JSON being read with grep, sed, cut or awk, refused commands that touched no JSON, and prevented a mistake that never reached a commit on its own. No agent registers it any more and the fallback dispatcher no longer runs it. all/deletions.json retires a host copy only while it is byte-identical to a version Lisa shipped and no package.json script or workflow names it; an edited or still-wired copy is kept, with a notice. The guidance to read and write JSON with jq is unchanged."
+    },
+    {
+      "path": "all/copy-overwrite/scripts/lisa-hooks/block-direct-issue-create.sh",
+      "issue": "CodySwannGT/lisa#5230",
+      "note": "Removed with the block-direct-issue-create hook. It started before every tool call to refuse a ticket created with no readiness declaration, and it kept refusing commands that created no ticket. No agent registers it any more and the fallback dispatcher no longer runs it. all/deletions.json retires a host copy only while it is byte-identical to a version Lisa shipped and no package.json script or workflow names it; an edited or still-wired copy is kept, with a notice. The filing contract is unchanged: lisa-tracker-write and the vendor writers still refuse a ticket that is neither build-ready nor held with a reason, and lisa-repair-intake reports one filed around them. LISA_ALLOW_DIRECT_ISSUE_CREATE no longer does anything and can be unset."
     }
   ]
 }

@@ -49,7 +49,7 @@ const AGY_MANIFEST = "plugins/lisa-agy/hooks.json";
 const SOURCE_MANIFEST = "plugins/src/base/.claude-plugin/plugin.json";
 
 /** Hooks these cases act on. */
-const ISSUE_GUARD = "block-direct-issue-create.sh";
+const AUTOMERGE_GUARD = "block-blind-automerge.sh";
 const REGISTERED_GUARD = "block-no-verify.sh";
 const AGY_ADAPTER = "block-no-verify.agy.sh";
 
@@ -98,24 +98,26 @@ describe("the generated ports agree with their generator source", () => {
     // correct and the generator SOURCE is not, so every count matches and the
     // next build silently reverts the ports back to the wrong base.
     const root = materializeFixture(tempRoots);
-    dropRegistration(path.join(root, SOURCE_MANIFEST), ISSUE_GUARD);
+    dropRegistration(path.join(root, SOURCE_MANIFEST), AUTOMERGE_GUARD);
 
     // Precondition: this really is the base-wrong / port-right shape — every
     // generated port still registers the guard. Without asserting it, the
     // test could be passing for the ordinary "registered nowhere" reason.
     const stillRegistered = [CLAUDE_MANIFEST, CODEX_MANIFEST].filter(manifest =>
-      fs.readFileSync(path.join(root, manifest), "utf8").includes(ISSUE_GUARD)
+      fs
+        .readFileSync(path.join(root, manifest), "utf8")
+        .includes(AUTOMERGE_GUARD)
     );
     expect(stillRegistered).toEqual([CLAUDE_MANIFEST, CODEX_MANIFEST]);
 
     const result = auditHookRegistration(root);
-    const found = violationsFor(result, ISSUE_GUARD);
-    expect(kindsFor(result, ISSUE_GUARD)).toContain(
+    const found = violationsFor(result, AUTOMERGE_GUARD);
+    expect(kindsFor(result, AUTOMERGE_GUARD)).toContain(
       SOURCE_REGISTRATION_MISSING
     );
     expect(found[0]?.detail).toContain("next build drops it");
     // And the ports are NOT accused — the source is where the fix belongs.
-    expect(kindsFor(result, ISSUE_GUARD)).not.toContain(
+    expect(kindsFor(result, AUTOMERGE_GUARD)).not.toContain(
       PORT_REGISTRATION_MISSING
     );
   });

@@ -204,8 +204,8 @@ describe("codex/hooks-installer", () => {
 
   it("returns managedFiles list including script + rules + hooks.json", async () => {
     const result = await installHooks(lisaDir, destDir, []);
-    // Four startup hooks and three universal shell-policy hooks.
-    expect(result.hookEntries).toBe(7);
+    // Four startup hooks and two universal shell-policy hooks.
+    expect(result.hookEntries).toBe(6);
     const sortedFiles = [...result.managedFiles].sort((a, b) =>
       a.localeCompare(b)
     );

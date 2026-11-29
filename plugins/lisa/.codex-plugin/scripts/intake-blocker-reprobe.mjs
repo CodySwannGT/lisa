@@ -75,8 +75,7 @@ export function normalizeProviderMarkdown(body) {
  * Documentation of a declaration is not a declaration, and a fenced example is
  * how the declaration form gets written ABOUT. The same move
  * `pr-arming-sweep.mjs` makes for the auto-merge-off marker
- * (CodySwannGT/lisa#3986), and the same one `block-direct-issue-create.sh`
- * makes when it strips heredoc bodies before tokenising argv.
+ * (CodySwannGT/lisa#3986).
  * @param {unknown} body - The raw item body
  * @returns {string} The body with quoted and code regions blanked out
  */

@@ -43,7 +43,6 @@ const UNTIL = "--until";
 const LIFT = "--lift";
 const BECAUSE = "--because";
 const START = ["--session-start"];
-const CHECK = ["--hook"];
 const A_HAZARD = "A container on that port answers from another lane.";
 const AN_AVOIDANCE = "Allocate a per-lane port.";
 const DAY_MS = 86_400_000;
@@ -64,7 +63,7 @@ function day(days: number): string {
 
 /**
  * Run the shipped hook wrapper against the sandbox.
- * @param args - Wrapper arguments (`--hook`, `--session-start`, ...)
+ * @param args - Wrapper arguments (`--session-start`)
  * @param payload - The JSON hook payload piped on stdin
  * @returns The wrapper's stdout
  */
@@ -212,37 +211,33 @@ describe("an expiring hazard reaches a session that did not exist when it was de
   });
 });
 
-describe("a hazard that changes mid-session reaches the running session", () => {
-  it("announces a hazard declared AFTER the session started", () => {
-    declare("already-known", day(1));
-    runHook(START, { session_id: SESSION });
-    expect(contextOf(runHook(CHECK, { session_id: SESSION }))).toBe("");
-
-    declare("declared-mid-session", day(1));
-
-    const reached = contextOf(runHook(CHECK, { session_id: SESSION }));
-    expect(reached).toContain("declared AFTER this session started");
-    expect(reached).toContain("declared-mid-session");
-    expect(reached).not.toContain("already-known");
-  });
-
-  it("announces a lift of a hazard this session was told about", () => {
-    // The provenance of the ticket: a session was sent a LIFT for a hold it
-    // had never received. A session still paying for a hazard everybody else
-    // stopped working around is the same defect facing the other way.
+describe("a session start reflects the ledger as it stands, and keeps no state", () => {
+  it("does not show a hazard that was lifted before the session started", () => {
+    // The provenance of the ticket: a session still paying for a hazard
+    // everybody else stopped working around. A start after the lift must not
+    // hand the hold to a new session.
     declare("held", day(1));
-    runHook(START, { session_id: SESSION });
-
+    declare("still-held", day(1));
     runCli([LIFT, "held", BECAUSE, "the allocator landed"]);
 
-    const reached = contextOf(runHook(CHECK, { session_id: SESSION }));
-    expect(reached).toContain("no longer applies");
-    expect(reached).toContain("held");
+    const injected = contextOf(runHook(START, { session_id: SESSION }));
+    expect(injected).toContain("1 short-lived operational hazard(s)");
+    expect(injected).toContain("still-held");
+    expect(injected).not.toContain("- held");
   });
 
-  it("does not announce anything to a session it never stamped", () => {
-    declare("unknown-audience", day(1));
-    expect(contextOf(runHook(CHECK, { session_id: "never-started" }))).toBe("");
+  it("says nothing when no hazard applies", () => {
+    expect(contextOf(runHook(START, { session_id: SESSION }))).toBe("");
+  });
+
+  it("delivers without a session id, because it keeps nothing per session", () => {
+    declare("no-session-id", day(1));
+
+    expect(contextOf(runHook(START, {}))).toContain("no-session-id");
+    // The per-session delivery mark existed only for the per-tool-call
+    // re-check (CodySwannGT/lisa#5226). With that gone, a start must leave
+    // nothing behind.
+    expect(fs.readdirSync(stateHome)).toEqual(["operational-hazards.jsonl"]);
   });
 });
 

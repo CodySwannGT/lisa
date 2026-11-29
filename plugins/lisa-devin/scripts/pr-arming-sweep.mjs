@@ -280,8 +280,7 @@ const DECLARATION_LINE =
  *
  * Documentation of the declaration is not a declaration. Fenced examples and
  * backticked mentions are how the marker is written ABOUT, so they are stripped
- * before the declaration is looked for — the same move `block-direct-issue-create.sh`
- * makes when it strips heredoc bodies before tokenising argv.
+ * before the declaration is looked for.
  *
  * @param {string} body - The raw pull request body.
  * @returns {string} The body with quoted/code regions blanked out.

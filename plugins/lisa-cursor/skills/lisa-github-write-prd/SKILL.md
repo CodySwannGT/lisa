@@ -114,15 +114,12 @@ exactly one PRD lifecycle label in the same pass as the ledger write.
    ```
    A PRD's lifecycle rolls up from the work generated from it (`prd-lifecycle-rollup`), so it is
    neither build-ready nor held for a person: it carries the canonical container line that
-   `derived-branch-plan` defines, in place of a Target Backend Environment. The issue-filing guard
-   (`block-direct-issue-create.sh`, see `ready-role-filing`) refuses a `gh issue create` whose body
-   declares nothing, and a PRD lifecycle label is not a declaration. The guard reads the
-   `--body-file` before the command runs, by the path as typed. So the line must already be in the
-   file when the create command is submitted — appending it in the same command as the create is
-   refused — and the path must stay a literal path: the one you chose in step 1, written out, not a
-   shell variable and not a command substitution. The guard refuses a body file it cannot read by
-   the path as typed, so keeping the unique name in a variable does not work. Never add a build
-   label or a `[lisa-human-gate]` marker to get a PRD past the guard: both are untrue for a PRD.
+   `derived-branch-plan` defines, in place of a Target Backend Environment. Every filing declares
+   one of three things (`ready-role-filing`), and a PRD lifecycle label is not one of them: the
+   container line is what tells `lisa-repair-intake` this issue is not an undeclared leaf. The line
+   must already be in the file when the create command is submitted, and the path stays the literal
+   one you chose in step 1. Never add a build label or a `[lisa-human-gate]` marker to a PRD: both
+   are untrue for a PRD.
 3. ```bash
    gh issue create --repo "$ORG/$REPO" --title "$TITLE" --body-file /tmp/prd-body-<unique>.md --label "$ROLE_LABEL"
    ```

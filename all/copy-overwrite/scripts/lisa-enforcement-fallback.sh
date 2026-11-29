@@ -7,7 +7,7 @@
 # is not installed.
 #
 # Active PreToolUse guards — block-no-verify, block-instruction-file-edits,
-# block-direct-issue-create, block-blind-automerge, worktree-binding-guard —
+# block-blind-automerge, worktree-binding-guard —
 # is declared in the Lisa plugin. A cloud session
 # installs plugins at session start from the marketplace the repository
 # declares, and when that does not happen the container runs with
@@ -572,7 +572,7 @@ host_tree_used=0
 plugin_tree_used=0
 
 for guard in block-no-verify \
-  block-instruction-file-edits block-direct-issue-create \
+  block-instruction-file-edits \
   block-managed-file-edits block-blind-automerge worktree-binding-guard; do
   if [ -f "$host_tree/$guard.sh" ]; then
     guard_names+=("$guard")
