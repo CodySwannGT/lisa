@@ -122,6 +122,7 @@
         ]
       },
       {
+        "matcher": "^(skill)$",
         "hooks": [
           {
             "type": "command",

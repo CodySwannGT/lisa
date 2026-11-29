@@ -13923,6 +13923,7 @@
     "tests/unit/hooks/enforce-verification-gate-preserve.test.ts": true,
     "tests/unit/hooks/enforce-verification-gate-v1.test.ts": true,
     "tests/unit/hooks/enforce-verification-gate-v2.test.ts": true,
+    "tests/unit/hooks/enforce-verification-gate-wiring.test.ts": true,
     "tests/unit/hooks/enforcement-fallback-attribution.test.ts": true,
     "tests/unit/hooks/enforcement-fallback-channel-skew.test.ts": true,
     "tests/unit/hooks/enforcement-fallback-memo-trust.test.ts": true,
