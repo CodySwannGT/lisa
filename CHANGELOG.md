@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [8.10.13](https://github.com/CodySwannGT/lisa/compare/v8.10.12...v8.10.13) (2026-11-29)
+
+
+### Bug Fixes
+
+* **hooks:** start the verification gate only before Skill calls ([52b80e4](https://github.com/CodySwannGT/lisa/commit/52b80e4fd60e65ef65ba74ccbc476bfc87634de2)), closes [CodySwannGT/lisa#5222](https://github.com/CodySwannGT/lisa/issues/5222) [CodySwannGT/lisa#5222](https://github.com/CodySwannGT/lisa/issues/5222)
+
 ### [8.10.12](https://github.com/CodySwannGT/lisa/compare/v8.10.11...v8.10.12) (2026-11-29)
 
 
