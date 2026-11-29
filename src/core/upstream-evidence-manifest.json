@@ -2911,7 +2911,7 @@
     "scripts/lib/packaged-apply-isolation.mjs":
       "578bbc864bb29ae34008547d523d1aebb6646da6310373d4e7cf28702e9b2096",
     "scripts/lib/per-agent-hook-filter.mjs":
-      "ccf57cbbd1b7a1d9ec5821e24d664c68c531365b40cdca7091e98dae00519e4d",
+      "f493b58ddb2d9b4fba03366e5f379f83c9af07c02d063a32613b29219003e462",
     "scripts/lib/phrase-tests/ast.mjs":
       "816310d0ed40e570a488856f6e34114acf8db7deedd498ccec82515a804c32bb",
     "scripts/lib/phrase-tests/classify.mjs":
