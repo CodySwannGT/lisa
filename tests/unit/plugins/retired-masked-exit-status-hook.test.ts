@@ -24,7 +24,14 @@ const RETIRED_SCRIPT = "block-masked-exit-status.sh";
 const RETIRED_STEM = "block-masked-exit-status";
 
 /** Every agent the per-agent hook filter knows. */
-const AGENTS = ["claude", "codex", "cursor", "agy", "copilot", "devin"];
+const AGENTS = [
+  "claude",
+  "codex",
+  "cursor",
+  "agy",
+  "copilot",
+  "devin",
+] as const;
 
 /** Manifest files, relative to a plugin directory, that can register a hook. */
 const MANIFESTS = [
