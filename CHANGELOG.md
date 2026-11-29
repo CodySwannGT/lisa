@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [8.10.12](https://github.com/CodySwannGT/lisa/compare/v8.10.11...v8.10.12) (2026-11-29)
+
+
+### Documentation
+
+* **rules:** add a proportion principle to the coding philosophy ([1deba22](https://github.com/CodySwannGT/lisa/commit/1deba2270f53ac6e42e9ad319423f2d4ba18f1e4)), closes [#4546](https://github.com/CodySwannGT/lisa/issues/4546) [#5213](https://github.com/CodySwannGT/lisa/issues/5213) [#5215](https://github.com/CodySwannGT/lisa/issues/5215) [CodySwannGT/lisa#5219](https://github.com/CodySwannGT/lisa/issues/5219) [CodySwannGT/lisa#5219](https://github.com/CodySwannGT/lisa/issues/5219)
+
 ### [8.10.11](https://github.com/CodySwannGT/lisa/compare/v8.10.10...v8.10.11) (2026-11-29)
 
 
