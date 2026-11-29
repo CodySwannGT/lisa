@@ -20,7 +20,6 @@ const GUARD_LIMIT = 1024 * 1024;
 const GUARDS = new Set([
   "block-no-verify",
   "block-instruction-file-edits",
-  "block-direct-issue-create",
   "block-managed-file-edits",
   "block-blind-automerge",
   "worktree-binding-guard",

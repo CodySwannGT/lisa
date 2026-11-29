@@ -28,13 +28,12 @@ const MIGRATION = "lisa-block-migration-edits.ts";
 const RUBOCOP = "lisa-rubocop-on-edit.ts";
 const INSTR = "lisa-block-instruction-file-edits.ts";
 const MANAGED = "lisa-block-managed-file-edits.ts";
-const ISSUE = "lisa-block-direct-issue-create.ts";
 const NO_VERIFY = "lisa-block-no-verify.ts";
 const HOST_NAME = "lisa-block-host-name-leak.ts";
 const DISCHARGE = "lisa-discharge-work-item-gates.ts";
 
 /** Guards every project gets, in the order the installer lists them. */
-const UNIVERSAL = [ISSUE, INSTR, MANAGED, NO_VERIFY, HOST_NAME, DISCHARGE];
+const UNIVERSAL = [INSTR, MANAGED, NO_VERIFY, HOST_NAME, DISCHARGE];
 /** The tail every roster shares. */
 const TAIL = [SESS, SGSCAN];
 const byName = (a: string, b: string): number => a.localeCompare(b);

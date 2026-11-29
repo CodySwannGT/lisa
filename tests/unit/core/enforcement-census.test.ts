@@ -141,7 +141,7 @@ describe("a checkout resolving an old guard", () => {
     const census = await measure([
       {
         name: "mixed",
-        hostGuards: ALL_GUARDS.slice(0, 3),
+        hostGuards: ALL_GUARDS.slice(0, ALL_GUARDS.length - 1),
         pluginGuards: ALL_GUARDS,
         receiptVersion: REFERENCE,
         pluginVersion: "3.23.0",

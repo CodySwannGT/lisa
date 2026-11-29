@@ -6,7 +6,7 @@
 # Claude Bash-hook envelope and communicates denial with exit status 2. This
 # adapter only translates protocols; all classification stays in the canonical
 # block-host-name-leak.sh beside it (same delegation pattern as
-# block-direct-issue-create.agy.sh).
+# block-blind-automerge.agy.sh).
 #
 # No scope gap: the canonical guard is Bash-only by construction, and
 # `run_command` is exactly the surface it needs. agy receives the whole guard.

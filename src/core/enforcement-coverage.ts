@@ -46,7 +46,6 @@ import { pathExists } from "../utils/file-operations.js";
 export const ENFORCEMENT_GUARDS = [
   "block-no-verify",
   "block-instruction-file-edits",
-  "block-direct-issue-create",
   "block-managed-file-edits",
 ] as const;
 

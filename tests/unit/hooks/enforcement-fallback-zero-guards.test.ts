@@ -120,7 +120,6 @@ describe("a dispatcher that resolves zero guards", () => {
     for (const guard of [
       "block-no-verify",
       "block-instruction-file-edits",
-      "block-direct-issue-create",
       "block-managed-file-edits",
     ]) {
       expect(output, guard).toContain(guard);

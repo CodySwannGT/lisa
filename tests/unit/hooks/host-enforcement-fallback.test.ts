@@ -82,7 +82,6 @@ const BYPASS = "git commit --no-verify -m x";
 const GUARDS = [
   "block-no-verify",
   "block-instruction-file-edits",
-  "block-direct-issue-create",
   "block-managed-file-edits",
   "worktree-binding-guard",
 ] as const;

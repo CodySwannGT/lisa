@@ -78,16 +78,6 @@ const MATCHER_COPIES = [
   "plugins/lisa-copilot/scripts/intake-blocker-reprobe.mjs",
 ];
 
-/** Every copy of the filing guard, generator source and host template included. */
-const GUARD_COPIES = [
-  "plugins/src/base/hooks/block-direct-issue-create.sh",
-  "plugins/lisa/hooks/block-direct-issue-create.sh",
-  "plugins/lisa-agy/hooks/block-direct-issue-create.sh",
-  "plugins/lisa-cursor/hooks/block-direct-issue-create.sh",
-  "plugins/lisa-copilot/hooks/block-direct-issue-create.sh",
-  "all/copy-overwrite/scripts/lisa-hooks/block-direct-issue-create.sh",
-];
-
 /**
  * Read a repository file.
  * @param relative - Repository-relative path
@@ -399,33 +389,6 @@ describe("no copy of the check is left behind", () => {
       expect(read(copy), copy).not.toContain(
         'String(input.body ?? "").includes(HUMAN_GATE_MARKER)'
       );
-    }
-  });
-
-  it("leaves no copy of the guard testing a whole text as a bare substring", () => {
-    // Six copies, including the host template under all/copy-overwrite. The
-    // ticket enumerated them because landing the fix in one and declaring it
-    // done leaves the rest governing. Each expression below is one of the five
-    // pre-fix sites, named so this cannot pass by the constant disappearing.
-    const preFix = [
-      "HUMAN_GATE_MARKER in text",
-      'HUMAN_GATE_MARKER in " ".join(args)',
-      "HUMAN_GATE_MARKER in extra",
-      "HUMAN_GATE_MARKER in handle.read()",
-    ];
-
-    for (const copy of GUARD_COPIES) {
-      for (const expression of preFix) {
-        expect(read(copy), `${copy} still carries ${expression}`).not.toContain(
-          expression
-        );
-      }
-    }
-  });
-
-  it("gives every copy of the guard the same rule", () => {
-    for (const copy of GUARD_COPIES) {
-      expect(read(copy), copy).toContain("def declares_human_gate(text):");
     }
   });
 });

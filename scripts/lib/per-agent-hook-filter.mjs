@@ -71,18 +71,7 @@ const SCRIPT_RULES = {
     copilot: true,
     devin: true,
   },
-  // Bash-only by construction, so every agent that can intercept a shell
-  // command gets the WHOLE guard rather than an arm of it — including agy,
-  // whose `run_command` matcher is exactly the surface this needs.
-  "block-direct-issue-create.sh": {
-    claude: true,
-    codex: true,
-    cursor: true,
-    agy: true,
-    copilot: true,
-    devin: true,
-  },
-  // Bash-only by construction, like the guard above, and about a command every
+  // Bash-only by construction, and about a command every
   // agent runs on every PR it opens. Nothing in it reads a Claude-only
   // capability: it tokenizes a shell command and asks `gh` one question.
   "block-blind-automerge.sh": {

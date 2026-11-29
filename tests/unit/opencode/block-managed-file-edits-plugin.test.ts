@@ -194,10 +194,9 @@ describe("OpenCode block-managed-file-edits plugin", () => {
   });
 
   it("delegates rather than reimplementing classification", () => {
-    // The property the ticket asks for. `lisa-block-direct-issue-create.ts` is
-    // the counter-example in this same directory — a full reimplementation that
-    // documents its own deliberate divergences — and it is what this adapter is
-    // deliberately not.
+    // The property the ticket asks for. A full reimplementation, like the
+    // removed port of the ticket-filing guard, documents its own deliberate
+    // divergences, and it is what this adapter is deliberately not.
     const source = fs.readFileSync(
       path.join(TEMPLATE_DIR, PLUGIN_FILENAME),
       "utf-8"

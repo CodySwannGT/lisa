@@ -39,7 +39,6 @@ const REPO_ROOT = path.resolve(import.meta.dirname, "..", "..");
 const CASES = [
   ["owned-temp-dirs", "tests/unit/helpers/owned-temp-dirs.test.ts"],
   ["BackupService init", "tests/unit/transaction/backup.test.ts"],
-  ["direct-issue-create", "tests/unit/hooks/block-direct-issue-create.test.ts"],
   ["auto-update-fixture", "tests/unit/hooks/auto-update.test.ts"],
   [
     "inject-resolved-config-harness",
@@ -52,10 +51,6 @@ const CASES = [
   ["host-name-guard-fixture", "tests/unit/hooks/block-host-name-leak.test.ts"],
   ["gate-report-fixtures", "tests/unit/cli/doctor-declared-contexts.test.ts"],
   ["blind-automerge", "tests/unit/hooks/block-blind-automerge.test.ts"],
-  [
-    "filing-parity",
-    "tests/unit/opencode/block-direct-issue-create-cross-repo-parity.test.ts",
-  ],
   [
     "required-check-promotions-helpers",
     "tests/unit/scripts/required-check-promotions.legs.test.ts",

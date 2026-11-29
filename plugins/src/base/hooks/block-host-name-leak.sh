@@ -20,7 +20,7 @@
 # input cannot tell a tracker write from a directory listing, and failing closed
 # would block every Bash call on a machine missing an interpreter. Announcing it
 # is mandatory, because a guard that is silently absent reads exactly like a
-# guard that is passing. Same reasoning as block-direct-issue-create.sh.
+# guard that is passing.
 set -euo pipefail
 
 input="$(cat)"

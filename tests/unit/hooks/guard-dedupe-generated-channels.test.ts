@@ -27,7 +27,6 @@ const MEMO_LIBRARY = "guard-dedupe.bash";
 const SHARED_FILES = [
   "block-no-verify.sh",
   "block-instruction-file-edits.sh",
-  "block-direct-issue-create.sh",
   "block-managed-file-edits.sh",
   "block-blind-automerge.sh",
   "worktree-binding-guard.sh",

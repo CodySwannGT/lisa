@@ -828,8 +828,7 @@ EOF
     # here-document body nested there is scanned too: the lone backtick in
     # `re.compile(r"[$`]")` below then reads as an unterminated backtick
     # substitution and the whole script fails to parse. Keeping the
-    # here-document out of the substitution is the fix. This is also the shape
-    # `block-direct-issue-create.sh` already uses for its own classifier.
+    # here-document out of the substitution is the fix.
     #
     # The delimiter is deliberately not spelled out in this comment: a tool that
     # greps for here-document starts would otherwise match the prose and read
