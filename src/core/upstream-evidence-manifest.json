@@ -1219,15 +1219,15 @@
     "plugins/src/base/rules/eager/base-rules.md":
       "ef28da035861ff5d8f8a8dd4e9d43bb21d147fcbe055de36e0df8b96cb2407b4",
     "plugins/src/base/rules/eager/coding-philosophy.md":
-      "865446880b7faca9bd099be91180fd2075d1df3ea2103973a5aa66bc10560821",
+      "8d46d0b80fb9dbc3318e45a3898f207aa5947f626c4ed26f37cb9d9086b8a173",
     "plugins/src/base/rules/eager/communication.md":
-      "bc192f299fbe76f27d60aca38d461b2eec3412737e49b1e400fde8399116b389",
+      "4dbef660cb873b8581f203363a0513584279e71868ad23ccc266efb696cdc544",
     "plugins/src/base/rules/eager/config-resolution.md":
       "210cf9b5bfc2a4134ab62727c1c3e5b8abfc3726ef831a08587683b601a39198",
     "plugins/src/base/rules/eager/empirical-inquiry.md":
       "a60fdd251ccd5338300789ca21365b70658c6ee467073dc71bc9411b669dae34",
     "plugins/src/base/rules/eager/falsifiable-checks.md":
-      "2bcd2ce037174c07ec5815b3bc86f4abd9e1da4c90106820cff9e1b363f0e17d",
+      "6ceda75f0979af8ef5ecd615cdf1a971f8c56df91cd57d516adcb73642941b0b",
     "plugins/src/base/rules/eager/history-audit.md":
       "d73e5f3ef080482c55f81e0a19496e616212d3a1429fa6e47c830b350d56bcfe",
     "plugins/src/base/rules/eager/never-name-a-downstream-project.md":
@@ -1235,7 +1235,7 @@
     "plugins/src/base/rules/eager/operational-hazards.md":
       "217e7da9a62fabcf7aa7ee0a7c8067a57458c6f0a6c24c12cfc241a43c7cac09",
     "plugins/src/base/rules/eager/ownership.md":
-      "78ebc260d81d44bb09bc3cc44e89194f31302b065553494cdbac1df438521c0d",
+      "f172da866ad81eb18e452bda073515f77188b11f7dffa6e703ab47484992b7ed",
     "plugins/src/base/rules/eager/production-verifiability.md":
       "7d4aaee789fa7be03e5ce87855cb12a2c8203fc8477c9e207ff35f8c81f4ac18",
     "plugins/src/base/rules/eager/verification.md":
@@ -1261,7 +1261,7 @@
     "plugins/src/base/rules/reference/claim-time-guards.md":
       "a50664632190c94a68df74cf8e1893552e1507f0162e3dc497615a8360b40007",
     "plugins/src/base/rules/reference/coding-philosophy.md":
-      "956b6172f338d4d22bdc857f26dd380aba1ce69d36a052d965a27015a9949bb9",
+      "e0b4e8b5b3070c648f7c3bdd6eb8c4ee6223cf26f51791dcf8ca720cd4f30aa6",
     "plugins/src/base/rules/reference/communication.md":
       "c9873d1b4564eb3cf86a350224158fe8d1c4da6a7a0644bcf4bfd200206bc174",
     "plugins/src/base/rules/reference/completion-authorization.md":

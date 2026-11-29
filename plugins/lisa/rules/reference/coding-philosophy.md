@@ -234,6 +234,20 @@ The item that removes a switch cannot be finished while tracked source still ref
 
 **A project without live users.** `release.liveUsers` in `.lisa.config.json` is a fact about the project: absent means it has live users and this rule applies. A project that is not launched sets it to `false`; then nothing in this section applies, including the add-before-remove and additive requirements, because there are no users and no live data to protect. Lisa names the setting whenever a production deployment happens while it is `false`, so the opt-out is seen on launch day. A value that is not `true` or `false` is reported and treated as `true`. `node scripts/lisa-release-switch.mjs config` prints how it resolved.
 
+### 9. Proportion
+
+**Size a fix to its problem.** Every rule, check, hook and gate is paid for by all the work that never needed it, in every session, for as long as it exists. A fix is worth adding only when the harm it prevents is larger than that ongoing cost.
+
+**A rare mistake usually needs better judgment, not new machinery.** When one agent gets something wrong once, the proportionate answer is clearer guidance where that decision is made, or a check at the point where the mistake would do real harm. A new blocking control on every agent and every action makes everyone pay for one session's error.
+
+**Put a control where the harm happens.** Work becomes durable at commit, push and merge, so that is where requiring a ticket, a review or a passing check costs least and protects most. Checking the same thing before every step adds friction without adding protection.
+
+**A safeguard that keeps getting in the way is itself the defect.** When a control keeps blocking legitimate work and each breakage is answered with another exception, stop patching. Ask what the control was for, whether something cheaper already covers it, and remove it if so.
+
+The case that prompted this principle: one agent declared a credential missing without checking its configured source. The response was a blocking readiness check before every tool call on every agent (CodySwannGT/lisa#4546). It went on to refuse ordinary reads in sessions with no ticket bound, sessions opened in a subfolder, sessions with a stale ticket binding, and the session manager. Each case got its own exception until the check was removed (CodySwannGT/lisa#5213, CodySwannGT/lisa#5215). The ticket requirement at commit and push had covered the real need all along.
+
+This complements KISS and YAGNI, which keep the code itself small. Proportion keeps the controls around the code small.
+
 ---
 
 ## Quick Reference
