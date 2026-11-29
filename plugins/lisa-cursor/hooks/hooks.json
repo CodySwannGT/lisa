@@ -74,10 +74,6 @@
         "matcher": "Write|Edit|MultiEdit"
       },
       {
-        "command": "${CURSOR_PLUGIN_ROOT}/hooks/worktree-binding-guard.sh",
-        "matcher": "Write|Edit|MultiEdit"
-      },
-      {
         "command": "${CURSOR_PLUGIN_ROOT}/hooks/enforce-verification-gate.sh",
         "matcher": "Skill"
       },
