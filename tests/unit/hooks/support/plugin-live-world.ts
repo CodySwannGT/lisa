@@ -42,7 +42,7 @@ const LIBRARY = path.join(
 );
 
 const LIBRARY_NAME = "guard-dedupe.bash";
-export const SESSION = "session-live";
+const SESSION = "session-live";
 export const HARMLESS = "ls -la";
 export const BYPASS = "git commit --no-verify -m x";
 export const DISPATCHER = "dispatcher";
@@ -52,10 +52,7 @@ const COUNTER = "dispatcher-calls";
 export const HEARTBEAT = "plugin-live";
 
 /** Every guard the plugin channel registers in this world. */
-export const PLUGIN_ROSTER = [
-  BLOCK_NO_VERIFY,
-  BLOCK_INSTRUCTION_FILES,
-] as const;
+const PLUGIN_ROSTER = [BLOCK_NO_VERIFY, BLOCK_INSTRUCTION_FILES] as const;
 
 /**
  * A guard that records that it ran, then permits.
@@ -71,7 +68,7 @@ lisa_guard_dedupe_lib="$lisa_guard_hook_dir/guard-dedupe.bash"
 if [ -r "$lisa_guard_dedupe_lib" ]; then
   . "$lisa_guard_dedupe_lib"
   trap 'lisa_guard_dedupe_record $?' EXIT
-  lisa_guard_dedupe probe "$input"
+  lisa_guard_dedupe block-instruction-file-edits "$input"
 fi
 printf '%s\\n' "$LISA_PROBE_CHANNEL" >>"$LISA_PROBE_LOG"
 exit 0
@@ -259,12 +256,21 @@ export function heartbeat(world: World): string {
 }
 
 /**
+ * How many calls the dispatcher has tallied for Bash: one mark per call.
+ * @param world - The world
+ * @returns The tally's length
+ */
+export function callsTallied(world: World): number {
+  return readFileSync(counter(world), "utf-8").length;
+}
+
+/**
  * Write a heartbeat that is current by count and names the given directory.
  * @param world - The world
  * @param channel - Directory the heartbeat claims the guard ran from
  */
 export function writeCurrentHeartbeat(world: World, channel: string): void {
-  const calls = readFileSync(counter(world), "utf-8").trim();
+  const calls = callsTallied(world);
 
   writeFileSync(heartbeat(world), `${calls}\t${channel}\n`);
 }

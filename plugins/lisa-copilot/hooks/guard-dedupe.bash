@@ -246,14 +246,15 @@ lisa_guard_dedupe() {
   # per guard, so it can stand down instead of repeating a roster that another
   # channel is already running.
   #
-  # A guard the dispatcher started carries its marker and records only THAT:
-  # this guard is on the dispatcher's roster for this tool. A guard anything
-  # else started is a second channel running right now, and writes a heartbeat:
-  # the dispatcher's own call counter as this guard last saw it, so evidence
-  # that stops being rewritten goes stale within two calls, and the directory
-  # this guard ran from, so the dispatcher can refuse evidence from its own
-  # trees. The two are never the same file, so the fallback cannot vouch for
-  # itself. Builtins only — this is on every guard's path.
+  # A guard anything but the dispatcher started is a second channel running
+  # right now, and writes a heartbeat: how many calls the dispatcher's tally
+  # held when this guard looked, so a heartbeat that stops being rewritten goes
+  # stale within two calls, and the directory this guard ran from, so the
+  # dispatcher can refuse evidence from its own trees. The heartbeat speaks for
+  # THIS guard only; the dispatcher runs every guard whose own heartbeat is not
+  # fresh. A guard the dispatcher started carries its marker and writes
+  # nothing, so the fallback cannot vouch for itself. Builtins only — this is
+  # on every guard's path.
   local live_tool=""
   local live_tool_pattern="\"tool_name\"[[:space:]]*:[[:space:]]*\"([^\"]+)\""
   if [[ "$payload" =~ $live_tool_pattern ]]; then
@@ -261,19 +262,16 @@ lisa_guard_dedupe() {
   fi
   case "$live_tool" in *[!A-Za-z0-9_-]*) live_tool="" ;; esac
   case "$guard_name" in *[!A-Za-z0-9_-]*) live_tool="" ;; esac
-  if [ -n "$live_tool" ] && [ -n "${LISA_GUARD_DISPATCHED:-}" ]; then
-    local live_marker="$session_dir/dispatched.$live_tool.$guard_name"
-    if [ ! -e "$live_marker" ] && [ ! -L "$live_marker" ]; then
-      { : >"$live_marker"; } 2>/dev/null || true
-    fi
-  elif [ -n "$live_tool" ]; then
+  if [ -n "$live_tool" ] && [ -z "${LISA_GUARD_DISPATCHED:-}" ]; then
     local live_heartbeat="$session_dir/plugin-live.$live_tool.$guard_name"
-    local live_calls=""
+    # The tally is one mark per dispatcher call; its length is the count.
+    local live_marks=""
     if [ -f "$session_dir/dispatcher-calls.$live_tool" ]; then
-      IFS= read -r live_calls <"$session_dir/dispatcher-calls.$live_tool" \
-        2>/dev/null || live_calls=""
+      IFS= read -r live_marks <"$session_dir/dispatcher-calls.$live_tool" \
+        2>/dev/null || true
     fi
-    case "$live_calls" in "" | *[!0-9]*) live_calls=0 ;; esac
+    case "$live_marks" in *[!x]*) live_marks="" ;; esac
+    local live_calls="${#live_marks}"
     case "$self_dir" in
       /*)
         if [ ! -L "$live_heartbeat" ]; then
