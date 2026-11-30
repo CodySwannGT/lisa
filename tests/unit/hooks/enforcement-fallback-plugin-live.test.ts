@@ -10,7 +10,7 @@
  * of fresh, checkable evidence for every dispatched guard can cause it.
  * @module tests/unit/hooks/enforcement-fallback-plugin-live
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
 
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -27,9 +27,9 @@ import {
   HARMLESS,
   HEARTBEAT,
   call,
+  callsTallied,
   counter,
   dispatch,
-  heartbeat,
   makeWorld,
   pluginGuards,
   warmBothChannels,
@@ -73,30 +73,36 @@ describe("plugin live", () => {
     expect(ran).toEqual([]);
   });
 
-  it("tolerates a guard the plugin runs only on some calls", () => {
+  it("runs a guard itself once the plugin stops running that guard", () => {
     const world = makeWorld();
     warmBothChannels(world);
-    // `block-no-verify` last ran long ago; the probe keeps running.
-    writeFileSync(heartbeat(world), `0\t${world.pluginHooks}\n`);
-    const everyCall = [BLOCK_INSTRUCTION_FILES];
+    // The plugin keeps running the probe and never `block-no-verify` again.
+    const stillRunning = [BLOCK_INSTRUCTION_FILES];
 
-    const ran = [1, 2, 3, 4].flatMap(() => {
+    const harmless = [1, 2, 3].flatMap(() => {
       const result = dispatch(world);
-      pluginGuards(world, call(HARMLESS), everyCall);
+      pluginGuards(world, call(HARMLESS), stillRunning);
       return result.ran;
     });
+    const bypass = dispatch(world, call(BYPASS));
 
-    expect(ran).toEqual([]);
+    // The probe stays covered by the plugin; the bypass is refused from here.
+    expect(harmless).toEqual([]);
+    expect(bypass.status, bypass.output).toBe(BLOCKED);
+    expect(bypass.output).toContain("Blocked");
   });
 
-  it("still advances its call counter on the fast path", () => {
+  it("keeps one mark per call, so overlapping calls cannot lose one", () => {
     const world = makeWorld();
     warmBothChannels(world);
-    const before = Number(readFileSync(counter(world)));
+    // Three calls that landed while another dispatcher was still deciding.
+    appendFileSync(counter(world), "xxx");
+    const before = callsTallied(world);
 
     dispatch(world);
 
-    expect(Number(readFileSync(counter(world)))).toBe(before + 1);
+    expect(readFileSync(counter(world), "utf-8")).toMatch(/^x+$/u);
+    expect(callsTallied(world)).toBe(before + 1);
   });
 });
 
@@ -180,8 +186,8 @@ describe("uncertain", () => {
   it("stands down on a tool the plugin scopes a shell-only guard away from", () => {
     const world = makeWorld();
     warmBothChannels(world);
-    // On Write the plugin registers the probe and not `block-no-verify`,
-    // which it has already run for Bash.
+    // On Write the plugin registers the probe and not `block-no-verify`, so
+    // the dispatcher runs that one guard itself and skips the probe.
     const write = call(HARMLESS, "Write");
     const scoped = [BLOCK_INSTRUCTION_FILES];
     pluginGuards(world, write, scoped);
