@@ -125,9 +125,9 @@ PROBE_KEY=$(acli jira workitem create \
 trap 'acli jira workitem delete --key "$PROBE_KEY" --yes 2>/dev/null || acli jira workitem archive --key "$PROBE_KEY" --yes 2>/dev/null' EXIT
 
 # Walk through every unverified role's status in order.
-for status in $UNVERIFIED_STATUSES; do
-  if ! acli jira workitem transition --key "$PROBE_KEY" --status "$status" --yes 2>/dev/null; then
-    echo "Error: status '$status' is not reachable in the workflow from the probe ticket's current state." >&2
+for probe_status in $UNVERIFIED_STATUSES; do
+  if ! acli jira workitem transition --key "$PROBE_KEY" --status "$probe_status" --yes 2>/dev/null; then
+    echo "Error: status '$probe_status' is not reachable in the workflow from the probe ticket's current state." >&2
     # Mark this role as missing; continue with remaining roles where possible (skip if transition is from a state we couldn't reach).
     break
   fi

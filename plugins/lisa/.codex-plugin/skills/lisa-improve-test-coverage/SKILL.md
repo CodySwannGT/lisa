@@ -18,11 +18,11 @@ If no argument provided, prompt the user for a target.
 1. **Find coverage config** (jest.config.js, vitest.config.ts, .nycrc, etc.)
 2. **Run coverage report** to get current state:
    ```bash
-   status=0
-   bun run test:cov >coverage.log 2>&1 || status=$?
-   head -n 100 coverage.log; echo "exit=$status"
+   rc=0
+   bun run test:cov >coverage.log 2>&1 || rc=$?
+   head -n 100 coverage.log; echo "exit=$rc"
    ```
-   The status is captured before the pipe, because a pipeline reports its LAST stage's exit code — `head` always succeeds, so a failing run reads as `exit=0` (`falsifiable-checks`, pager-shadowed status). `|| status=$?` rather than `; status=$?`: under `set -e` the `;` form exits before the assignment, so the failure is never reported at all.
+   The status is captured before the pipe, because a pipeline reports its LAST stage's exit code — `head` always succeeds, so a failing run reads as `exit=0` (`falsifiable-checks`, pager-shadowed status). `|| rc=$?` rather than `; rc=$?`: under `set -e` the `;` form exits before the assignment, so the failure is never reported at all.
 3. **Identify the 20 files with lowest coverage**, noting:
    - File path
    - Current coverage % (lines, branches, functions)

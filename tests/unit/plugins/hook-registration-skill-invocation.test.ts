@@ -26,6 +26,13 @@ const SKILL_DIR = "plugins/src/base/skills/says-it";
 const MODULE = "skill-named.mjs";
 const ENTRY_POINT = "skill-named.sh";
 
+/** What the audit reports for a support module nothing runs. */
+const MODULE_UNUSED = "support-module-orphan";
+
+/** `it.each` title shared by the tables of references that are not a use. */
+const NOT_COUNTED =
+  "does not count one that %s, for a module or an entry point";
+
 /** Per-test temp roots, removed after each test. */
 const tempRoots: string[] = [];
 
@@ -120,13 +127,99 @@ describe("a skill that only mentions a hook script", () => {
       "writes its path after a fenced block has closed",
       "```bash\necho hello\n```\n\nDo not run hooks/skill-named.mjs or hooks/skill-named.sh.\n",
     ],
+  ])(NOT_COUNTED, (_label, skillText) => {
+    expect(kindsWhenASkillSays(skillText)).toEqual({
+      module: [MODULE_UNUSED],
+      entryPoint: ["unregistered-entry-point"],
+    });
+  });
+});
+
+describe("a skill that forbids running a hook script", () => {
+  it.each([
+    [
+      "says do not run",
+      "Do not run `node hooks/skill-named.mjs` or `bash hooks/skill-named.sh`.\n",
+    ],
+    [
+      "says never invoke",
+      "Never invoke `hooks/skill-named.mjs` directly, and never invoke `hooks/skill-named.sh`.\n",
+    ],
+    [
+      "says must not be run by hand, one file per sentence",
+      "You must not run `hooks/skill-named.mjs` by hand. You should not call `hooks/skill-named.sh` either.\n",
+    ],
+    [
+      "puts a bare never in front of the path",
+      "Use the wrapper, never `hooks/skill-named.mjs`, and never `hooks/skill-named.sh`.\n",
+    ],
+    [
+      "forbids it in a comment inside a fenced block",
+      "```bash\n# do not run hooks/skill-named.mjs here\n# never run hooks/skill-named.sh here\n```\n",
+    ],
+  ])(NOT_COUNTED, (_label, skillText) => {
+    expect(kindsWhenASkillSays(skillText)).toEqual({
+      module: [MODULE_UNUSED],
+      entryPoint: ["unregistered-entry-point"],
+    });
+  });
+
+  it.each([
+    [
+      "a clause break",
+      "Do not run `hooks/skill-named.mjs`; run `bash hooks/skill-named.sh` instead.\n",
+    ],
+    [
+      "a comma and a new verb",
+      "Do not run `hooks/skill-named.mjs`, run `bash hooks/skill-named.sh` instead.\n",
+    ],
+    [
+      "a sentence break",
+      "Never invoke `hooks/skill-named.mjs`. Run `bash hooks/skill-named.sh`.\n",
+    ],
+    [
+      "a fenced comment after the command",
+      "```bash\nbash hooks/skill-named.sh # never run hooks/skill-named.mjs\n```\n",
+    ],
   ])(
-    "does not count one that %s, for a module or an entry point",
+    "counts only the file that is used when a line forbids one and uses the other across %s",
     (_label, skillText) => {
       expect(kindsWhenASkillSays(skillText)).toEqual({
-        module: ["support-module-orphan"],
-        entryPoint: ["unregistered-entry-point"],
+        module: [MODULE_UNUSED],
+        entryPoint: [],
       });
     }
   );
+
+  it.each([
+    [
+      "a negation that comes after the command",
+      "Run `node hooks/skill-named.mjs` and `bash hooks/skill-named.sh`; they never fail.\n",
+    ],
+    [
+      "a negation about something else",
+      "If the tree is not clean, run `node hooks/skill-named.mjs` and `bash hooks/skill-named.sh`.\n",
+    ],
+    [
+      "a reminder not to forget it",
+      "Do not forget to run `node hooks/skill-named.mjs` and `bash hooks/skill-named.sh`.\n",
+    ],
+    [
+      "a reminder never to skip it",
+      "Never skip running `node hooks/skill-named.mjs` and `bash hooks/skill-named.sh`.\n",
+    ],
+    [
+      "a fenced command that prints a prohibition about something else first",
+      "```bash\nprintf '%s\\n' 'Do not run the old wrapper' && node hooks/skill-named.mjs && bash hooks/skill-named.sh\n```\n",
+    ],
+    [
+      "a prohibition in the previous sentence",
+      "Do not skip this step. Run `node hooks/skill-named.mjs` and `bash hooks/skill-named.sh`.\n",
+    ],
+  ])("still counts a command with %s", (_label, skillText) => {
+    expect(kindsWhenASkillSays(skillText)).toEqual({
+      module: [],
+      entryPoint: [],
+    });
+  });
 });

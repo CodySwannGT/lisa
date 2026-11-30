@@ -345,6 +345,28 @@ describe("block-no-verify.agy.sh", () => {
     expect(decide(payload(command))).toBe("allow");
   });
 
+  // env has no `;`, `&&`, `||` or `|`: it runs `true` and hands it the rest as
+  // arguments, so no git runs.
+  it.each([
+    "env -S true ';' git commit --no-verify",
+    "env -S true '&&' git commit --no-verify",
+    "env -S 'true || git commit --no-verify'",
+    "env -S true '|' git commit -n",
+  ])("allows %s, where the git is only an argument", command => {
+    expect(decide(payload(command))).toBe("allow");
+  });
+
+  it.each([
+    "env -S 'git commit --no-verify'",
+    'env -S "git commit --no-verify"',
+    `env -S 'sh -c "git commit --no-verify"'`,
+    "env -S true; git commit --no-verify",
+    `runner=bash; env -S "$runner -c" '"$@"' ';' git commit --no-verify`,
+    "env -S git commit ';' --no-verify",
+  ])("still denies %s", command => {
+    expect(decide(payload(command))).toBe("deny");
+  });
+
   it("names what it found and where in the deny reason", () => {
     const result = boundedSpawnSync({
       label: "the agy block-no-verify hook",

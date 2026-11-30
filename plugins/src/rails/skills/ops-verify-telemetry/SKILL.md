@@ -63,7 +63,7 @@ grep -i "otel\|opentelemetry\|trace_id" log/development.log | tail -10
 # never prints the fallback: `tail` succeeds even when there is no such
 # service, and the absent sidecar reads as a silent pass.
 #
-# `|| status=$?`, not `; status=$?`: under `set -e` the `;` form exits before
+# `|| rc=$?`, not `; rc=$?`: under `set -e` the `;` form exits before
 # the assignment, so the branch that reports the failure never runs.
 #
 # Ask whether the service EXISTS separately from whether its logs could be

@@ -79,8 +79,11 @@ fi
 #     value of the call tally kept below, and the directory it ran from.
 #
 # The rule is PER GUARD, and it is the whole rule: a guard on the roster is
-# skipped only when its own heartbeat for this tool was written during this
-# call or the one before it. Every other guard on the roster runs right here,
+# skipped only when its own heartbeat for this tool records a tally no more
+# than two behind this call's. A guard writes the tally it finds, and it may
+# run before or after this dispatcher has counted the call they share, so that
+# admits a guard that last ran during this call, the one before it, or the one
+# before that. Every other guard on the roster runs right here,
 # from this checkout. One guard's fresh heartbeat never covers another: a
 # plugin that stops running `block-no-verify` while its other guards keep
 # firing gets `block-no-verify` from this dispatcher on the very next call
@@ -102,7 +105,7 @@ fi
 #   - no guard is on record for this tool, or NOT ONE has a fresh heartbeat —
 #     no proof the plugin is alive at all. A plugin that is disabled, unloaded,
 #     or absent from a resumed session stops moving every heartbeat, so the
-#     full fallback is back within two calls of that tool. A session with no
+#     full fallback is back by the third call of that tool. A session with no
 #     plugin never has a heartbeat, and one left by an earlier session carries
 #     another session id;
 #   - a guard run from here exits non-zero. The full pass then runs it again
@@ -151,6 +154,26 @@ live_read_heartbeat() {
     [ ! "$channel" -ef "$repo_root/plugins/lisa/hooks" ]
 }
 
+# Permission bits of each directory named, one line per directory, from a
+# single `stat`. BSD and GNU `stat` reject each other's format flag, so the
+# platform picks which spelling is tried first. Sets live_modes.
+live_modes=""
+live_stat_modes() {
+  case "${OSTYPE-}" in
+    darwin* | *bsd*)
+      live_modes="$(stat -f '%p' "$@" 2>/dev/null)" ||
+        live_modes="$(stat -c '%a' "$@" 2>/dev/null)" ||
+        live_modes=""
+      ;;
+    *)
+      live_modes="$(stat -c '%a' "$@" 2>/dev/null)" ||
+        live_modes="$(stat -f '%p' "$@" 2>/dev/null)" ||
+        live_modes=""
+      ;;
+  esac
+  [ -n "$live_modes" ]
+}
+
 # Session state directory the dispatch loop may write roster markers into.
 # Empty until the checks below have shown it private to this user.
 live_state_dir=""
@@ -172,23 +195,39 @@ if [ -n "$live_session" ] && [ -n "$live_tool" ]; then
   live_base="${live_base%/}/lisa-guard-memo-$EUID"
   live_dir="$live_base/$live_session"
   live_tally="$live_dir/dispatcher-calls.$live_tool"
+  # First call of the session: make the session directory here, once. The
+  # guards this dispatcher starts leave their library before touching state,
+  # so none of them makes it. Nothing is made inside the base until the base is
+  # a real directory this user owns that nobody else can write to, and what is
+  # made is then checked below exactly like a directory found there.
+  if [ ! -e "$live_dir" ] && [ ! -L "$live_dir" ]; then
+    if [ ! -e "$live_base" ] && [ ! -L "$live_base" ]; then
+      (umask 077 && mkdir -p "$live_base") 2>/dev/null || true
+    fi
+    if [ -d "$live_base" ] && [ ! -L "$live_base" ] && [ -O "$live_base" ] &&
+      live_stat_modes "$live_base"; then
+      case "$live_modes" in
+        *[!0-7]*) ;;
+        *)
+          if [ $((8#$live_modes & 8#0022)) -eq 0 ] &&
+            (umask 077 && mkdir "$live_dir") 2>/dev/null; then
+            # Swept once, by the process that made the session directory, so a
+            # long-lived machine does not accumulate state. Files first, then
+            # the emptied session directories; never a recursive forced delete.
+            find "$live_base" -mindepth 2 -maxdepth 2 -type f -mmin +1440 \
+              -delete 2>/dev/null || true
+            find "$live_base" -mindepth 1 -maxdepth 1 -type d -empty \
+              -mmin +1440 -delete 2>/dev/null || true
+          fi
+          ;;
+      esac
+    fi
+  fi
   live_modes=""
   if [ -d "$live_dir" ] && [ ! -L "$live_dir" ] && [ -O "$live_dir" ] &&
     [ ! -L "$live_base" ] && [ -O "$live_base" ] && [ ! -L "$live_tally" ]; then
-    # One fork for both directories. BSD and GNU `stat` reject each other's
-    # format flag, so the platform picks which spelling is tried first.
-    case "${OSTYPE-}" in
-      darwin* | *bsd*)
-        live_modes="$(stat -f '%p' "$live_base" "$live_dir" 2>/dev/null)" ||
-          live_modes="$(stat -c '%a' "$live_base" "$live_dir" 2>/dev/null)" ||
-          live_modes=""
-        ;;
-      *)
-        live_modes="$(stat -c '%a' "$live_base" "$live_dir" 2>/dev/null)" ||
-          live_modes="$(stat -f '%p' "$live_base" "$live_dir" 2>/dev/null)" ||
-          live_modes=""
-        ;;
-    esac
+    # One fork for both directories.
+    live_stat_modes "$live_base" "$live_dir" || live_modes=""
   fi
   live_base_mode="${live_modes%%$'\n'*}"
   live_dir_mode="${live_modes#*$'\n'}"
@@ -225,9 +264,12 @@ if [ -n "$live_session" ] && [ -n "$live_tool" ]; then
             [ -f "$live_script" ] ||
               live_script="$repo_root/plugins/lisa/hooks/$live_guard.sh"
             [ -f "$live_script" ] || continue
-            # Fresh is this call or the one before it: a guard that answered
-            # the previous call saw a tally two short of this one at most, and
-            # none can have seen more than the tally read back above.
+            # Fresh is a recorded tally from `live_calls - 2` through
+            # `live_calls`. A guard that answered the previous call before this
+            # dispatcher counted it recorded two short of this one, and none
+            # can have seen more than the tally read back above. The same two
+            # short is also what a guard records when it ran after the
+            # dispatcher two calls ago, so the window is up to two calls old.
             if live_read_heartbeat "$live_dir/plugin-live.$live_tool.$live_guard" &&
               [ "$live_seen" -le "$live_calls" ] &&
               [ "$live_seen" -ge "$((live_calls - 2))" ]; then
@@ -237,11 +279,9 @@ if [ -n "$live_session" ] && [ -n "$live_tool" ]; then
             fi
           done
           if [ "$live_proven" -eq 1 ]; then
-            # The memo is switched off for these runs: its other half is the
-            # plugin copy that did not run.
             for live_script in ${live_unproven[@]+"${live_unproven[@]}"}; do
               if ! printf '%s' "$payload" |
-                LISA_GUARD_DEDUPE_DISABLE=1 bash "$live_script" >/dev/null 2>&1; then
+                bash "$live_script" >/dev/null 2>&1; then
                 live_proven=0
                 break
               fi
@@ -1092,45 +1132,6 @@ if [ "$notice_due" -eq 1 ]; then
         fi
       } >&2
     fi
-  fi
-fi
-
-# ---------------------------------------------------------------------------
-# One evaluation per guard per tool call
-#
-# The guards below are also registered individually by the plugin manifest, so
-# on a machine where both channels are live each one runs twice for a single
-# tool call. `guard-dedupe.bash`, sourced by each guard, lets the second copy
-# replay the first copy's ALLOW instead of recomputing it — and only when the
-# two copies are byte-identical, on the identical payload, within the identical
-# tool call. Nothing above is de-registered for it, because plugin-hook liveness
-# is not observable from disk and standing down on a disk guess is how this
-# dispatcher once switched enforcement off silently (CodySwannGT/lisa#3814).
-#
-# What is handed down here is only the state directory. `$notice_temp_base` has
-# already been resolved physically and had every parent checked for ownership
-# and mode, so the eight guards this loop spawns inherit that work instead of
-# repeating it eight times. A guard reached by the plugin channel has no such
-# parent and resolves its own; a guard that finds this variable unusable does
-# the same. Exported only when the chain was trusted, so an untrusted TMPDIR
-# hands down nothing rather than handing down a bad path.
-if [ -n "$notice_temp_base" ] && [ "$notice_state_trusted" -eq 1 ]; then
-  guard_memo_dir="$notice_temp_base/lisa-guard-memo-$notice_uid"
-  if [ ! -e "$guard_memo_dir" ] && [ ! -L "$guard_memo_dir" ]; then
-    (umask 077 && mkdir "$guard_memo_dir") 2>/dev/null || true
-  fi
-  # Unlike shared temp ancestors, memo leaves may not be writable by another
-  # account even with the sticky bit: it could pre-create the session child.
-  guard_memo_mode=""
-  guard_memo_mode="$(stat -c '%a' "$guard_memo_dir" 2>/dev/null)" ||
-    guard_memo_mode="$(stat -f '%p' "$guard_memo_dir" 2>/dev/null)" ||
-    guard_memo_mode=""
-  case "$guard_memo_mode" in "" | *[!0-7]*) guard_memo_mode=777 ;; esac
-  if [ -d "$guard_memo_dir" ] && [ ! -L "$guard_memo_dir" ] && \
-    [ -O "$guard_memo_dir" ] &&
-    [ $((8#$guard_memo_mode & 8#0022)) -eq 0 ]; then
-    export LISA_GUARD_MEMO_DIR="$guard_memo_dir"
-    export LISA_GUARD_MEMO_UID="$notice_uid"
   fi
 fi
 

@@ -33,12 +33,12 @@ The caller provides pre-computed context:
      bun)  runner=(bun run) ;;
      *) echo "unsupported package manager: $PACKAGE_MANAGER" >&2; exit 2 ;;
    esac
-   status=0
-   "${runner[@]}" typecheck >tsc.log 2>&1 || status=$?
-   head -n 30 tsc.log; echo "exit=$status"
+   rc=0
+   "${runner[@]}" typecheck >tsc.log 2>&1 || rc=$?
+   head -n 30 tsc.log; echo "exit=$rc"
    ```
 
-   Capture the status before the pipe — a pipeline reports its LAST stage's exit code, and `head` always succeeds, so `tsc --noEmit | head -30` reads as clean however many errors it printed (`falsifiable-checks`, pager-shadowed status). `|| status=$?` rather than `; status=$?`: under `set -e` the `;` form exits before the assignment, so the failure is never reported at all. If there are type errors, fix them now — do NOT wait until the commit step. Pre-commit hooks run type checking, and discovering errors at commit time wastes turns.
+   Capture the status before the pipe — a pipeline reports its LAST stage's exit code, and `head` always succeeds, so `tsc --noEmit | head -30` reads as clean however many errors it printed (`falsifiable-checks`, pager-shadowed status). `|| rc=$?` rather than `; rc=$?`: under `set -e` the `;` form exits before the assignment, so the failure is never reported at all. If there are type errors, fix them now — do NOT wait until the commit step. Pre-commit hooks run type checking, and discovering errors at commit time wastes turns.
 10. Run the project's test script with the provided package manager (e.g., `npm run test`, `yarn test`, or `bun run test`) to verify no tests are broken by the refactoring
 11. Commit all changes (refactored code + updated eslint.thresholds.json) with conventional commit messages
 12. Create a PR with `gh pr create` with a title like "refactor: reduce code complexity: [metrics being reduced]" summarizing the changes

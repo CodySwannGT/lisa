@@ -77,6 +77,15 @@ const REFUSED = [
   "/bin/bash -c 'git commit -nm x'",
   `bash -c "bash -c 'git commit --no-verify'"`,
   "env FOO=1 bash -c 'git commit --no-verify'",
+  // `env -S` runs what its string names, so the string is read; and a real
+  // separator after env's words starts a second command.
+  "env -S 'git commit --no-verify'",
+  'env -S "git commit --no-verify"',
+  `env -S 'sh -c "git commit --no-verify"'`,
+  "env -S true; git commit --no-verify",
+  // The program's name is computed, so the words after the quoted `;` stay in
+  // view: bash takes `;` as $0 and runs the rest through "$@".
+  `runner=bash; env -S "$runner -c" '"$@"' ';' git commit --no-verify`,
 ] as const;
 
 /** Benign nested shells that must keep running. */
@@ -86,6 +95,10 @@ const ALLOWED = [
   "sh -c 'git status'",
   `bash -c 'git commit -m "mention --no-verify in prose"'`,
   "bash -c 'git push -n'",
+  // env has no `;`: it runs `true` and hands it the rest as arguments, so no
+  // git runs.
+  "env -S true ';' git commit --no-verify",
+  "env -S 'true && git commit --no-verify'",
 ] as const;
 
 /**

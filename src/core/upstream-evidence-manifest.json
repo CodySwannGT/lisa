@@ -357,7 +357,7 @@
     "all/copy-overwrite/scripts/lisa-destructive-guard.mjs":
       "034705bbaadc6dc1ed1c64f9672fdc489b74f786d46b8363b2e4e4998c0f4f36",
     "all/copy-overwrite/scripts/lisa-enforcement-fallback.sh":
-      "7c9cbbaabc0b34f61625f2c5d24d94fe7d93f5ff2642df1b4d00a3a4352f9b62",
+      "f9810cf98a5ec00d3fb4e2b8cf98b91758400ff42e2bb4e8983f6acc132399d6",
     "all/copy-overwrite/scripts/lisa-enforcement-freshness.mjs":
       "c74b0b4f3d49b9d711ee3137fdb28a6a09077c3786ff5d3b0b9bce44a187c4e3",
     "all/copy-overwrite/scripts/lisa-environment-prepare.mjs":
@@ -373,17 +373,17 @@
     "all/copy-overwrite/scripts/lisa-history-secrets.mjs":
       "815fd6403aed6194d30939b59dc5ce894f7122a9da598acee4cd529a1b520de3",
     "all/copy-overwrite/scripts/lisa-hooks/block-blind-automerge.sh":
-      "c2fc91c3a1c40e54c084063aef9e787064f43551da66c0c14ff7b105590777c8",
+      "553fdbc4706ca1711d433c93a0dbf30ded7faa73f8703b01a137f6e3020dfadc",
     "all/copy-overwrite/scripts/lisa-hooks/block-instruction-file-edits.sh":
-      "73ac5af581d16992dd9cc273b4e2f6b55bd6a2629abe23b7658563cf433e082c",
+      "6ade4839fcc6999eca52a2294e2343096acd3700cc50a177445e635151e8b339",
     "all/copy-overwrite/scripts/lisa-hooks/block-managed-file-edits.sh":
-      "16f392085fb100820af042a590802b5ed111feeccd1236c551d1034562ba129a",
+      "ba26100a285562a4ce6e5be1120b3120c6ecda96aadd4ee46842062b43f5c3de",
     "all/copy-overwrite/scripts/lisa-hooks/block-no-verify.sh":
-      "531ff96f0249ded44d04130496d81f2cf68df5045ef3d84da872dce3b8f115a7",
+      "8807638eabc71dfcd2cdfec04adc944ba2c7dafe9a056e19b436ebd13ad6eac4",
     "all/copy-overwrite/scripts/lisa-hooks/discharge-work-item-gates.sh":
       "17e67b20a3200c283a6192493ff03391df8c7d80363d97295c3f2421f050e88b",
     "all/copy-overwrite/scripts/lisa-hooks/guard-dedupe.bash":
-      "a7b4bc198f1c96ed471972dc63717dce3033393ae905b3e7b77b7cf3da7f3a36",
+      "5374dfb3ad01a9dcb64d15c7b4a750d72f81e65ad79b92d087e734df98e95c9f",
     "all/copy-overwrite/scripts/lisa-hooks/parity-safety-net-heredoc.py":
       "b37b843b738fd0c1c6f9639551cf64c409263064819bb820e3daa6af8c94d443",
     "all/copy-overwrite/scripts/lisa-hooks/sonar-secrets.sh":
@@ -391,7 +391,7 @@
     "all/copy-overwrite/scripts/lisa-hooks/worktree-binding-guard.mjs":
       "879b03cfdbab95144cf642f888d3d60eea93c01cb2fc100cd65f3e8c6bb272b0",
     "all/copy-overwrite/scripts/lisa-hooks/worktree-binding-guard.sh":
-      "57981a18f7e4f96c52d3778bf7548cf3d5c986da110375ae4e341f10b091f0c9",
+      "a119d369039ef8573c751cf73cb96d34f2a2b3b1b48b15eef757a50442d41a94",
     "all/copy-overwrite/scripts/lisa-lint-staged-preflight.mjs":
       "f97dec544a99a2db7ea9d7f7eff183ac9276490eb4cf29b5271d4b3180c63abf",
     "all/copy-overwrite/scripts/lisa-npm-updater.mjs":
@@ -1111,25 +1111,25 @@
     "plugins/src/base/hooks/block-blind-automerge.agy.sh":
       "dd49abeb72d8b0ba517de2b6997d7eab66307be823c396ba1d1f7006aa585dfe",
     "plugins/src/base/hooks/block-blind-automerge.sh":
-      "593a1c6ef0db04ed1a78a20c3461d340ea4ae3eadcaa1431e7931c5c3c8bee2a",
+      "791e1589fc111adb2d0f8f3a267d1e7ba513b485fb2251c5bdb9c7b35921ff28",
     "plugins/src/base/hooks/block-host-name-leak.agy.sh":
       "a244f0401a345a39b3a1ba956c2abf016dccd0e0de9e4289eaa39bd06cc41dda",
     "plugins/src/base/hooks/block-host-name-leak.mjs":
-      "ddcb0128bfeb5d4ab53e6819501a41fd1a24fc8731aaf761d902b7c6ab10d464",
+      "0acd1e3b495efed753775bddca320c521d9979d84f15e1aa5c55b7ad4805911c",
     "plugins/src/base/hooks/block-host-name-leak.sh":
       "fed460765bcbeeba70f82be2d9dc802f3ac6cd34b5a56b7bb93a9c0b8295f0a7",
     "plugins/src/base/hooks/block-instruction-file-edits.agy.sh":
       "357faea6a43fcf2aaa9fc676fa3648a4d1323d4f8d4cbeb81f6338d84c96baa8",
     "plugins/src/base/hooks/block-instruction-file-edits.sh":
-      "e173660e092bef3eed00b3b3688f7cdd0d7e3ec2e44423af3118e9f0aad6d6ac",
+      "d2c3651bb405b2e671465deb304713e2de68ba05d8bba1315a17e0133ca3e4de",
     "plugins/src/base/hooks/block-managed-file-edits.agy.sh":
       "19cda51fcc113f0b3c184d8907913ab4b49ecb81db80ce7909639194bc9c52d6",
     "plugins/src/base/hooks/block-managed-file-edits.sh":
-      "eb1beed80bb075fcaed60e987755942b84b1c51b3c37cef18898cfdcd3d66ca8",
+      "936749eea20545f1d7d98879de5b7a6f234c044ec8e89f39d0b01060cdfc72d7",
     "plugins/src/base/hooks/block-no-verify.agy.sh":
-      "ca3f4e0dcb93144868fb667535a9a9200477d32d8fd6ca6f04713117cbdb9510",
+      "58835681b154fc2b2dd4d6ba64df49a30145501efd1ebe4f06d48a5e635da837",
     "plugins/src/base/hooks/block-no-verify.sh":
-      "5cc9fd4a69ad329e43f0f70fe23de4ca05208cd752bb6823a8503906bd491b05",
+      "542255308a47ea2433b59fa7d51a1e17474dcda49ccbbc14d04662670fb9bd39",
     "plugins/src/base/hooks/cleanup-stale-worktrees.sh":
       "1dc1aa62e5873acba5471195710e2a5594091b94dc36287875ace14e0e2cd2d3",
     "plugins/src/base/hooks/debug-hook.sh":
@@ -1149,9 +1149,9 @@
     "plugins/src/base/hooks/failure-signature-index.sh":
       "08ed520f59cf97056c3d17bc342e1a4d24802e8d460d77b546017c15a4ba2c55",
     "plugins/src/base/hooks/guard-dedupe.bash":
-      "b8f7c0a215d144f42e579d08c90edd159620e94c250aa27a1a8ca6206f1e9993",
+      "528b9944ea0b8f6c9f1fc350248e66773e49a6498f70ca68851e8e1526d7e1e6",
     "plugins/src/base/hooks/host-name-command-context.mjs":
-      "0f1dc59d2fad20fbcface66ffa1841c34b6bcca5d163e98c560466bceb3252f4",
+      "09bae5a972062fd6861315a67717742371c2f32d1868505001b6b6778b98903d",
     "plugins/src/base/hooks/inject-flow-context.sh":
       "f4ab07065762d592c0fc36be2e4918e767b293aaa4094b9d85d69010576c6dbf",
     "plugins/src/base/hooks/inject-resolved-config.mjs":
@@ -1197,7 +1197,7 @@
     "plugins/src/base/hooks/worktree-binding-guard.mjs":
       "77a7e36675d836d94309ee8b52196fb65f02fab5ec1923a7522f0459897450d6",
     "plugins/src/base/hooks/worktree-binding-guard.sh":
-      "a8b9d230d153cd26a8bd53b29b32ceaa96b18ea753b4346ad3bc9fc2b379625f",
+      "a1212b3f67777e297337a517f1fde43c1bde9766cc5e5a243b22e2a27bc9c8f9",
     "plugins/src/base/rules/eager/00-rule-index.md":
       "95e8935ea0f7edbbcd0b626d67a252e01543073d4db0f006356edacf6fd7873f",
     "plugins/src/base/rules/eager/base-rules.md":
@@ -1211,7 +1211,7 @@
     "plugins/src/base/rules/eager/empirical-inquiry.md":
       "a60fdd251ccd5338300789ca21365b70658c6ee467073dc71bc9411b669dae34",
     "plugins/src/base/rules/eager/falsifiable-checks.md":
-      "6ceda75f0979af8ef5ecd615cdf1a971f8c56df91cd57d516adcb73642941b0b",
+      "f4755ed36363a8d4f753fff4f15600ee615ae9906f29cae19ec17f2202add80d",
     "plugins/src/base/rules/eager/history-audit.md":
       "d73e5f3ef080482c55f81e0a19496e616212d3a1429fa6e47c830b350d56bcfe",
     "plugins/src/base/rules/eager/never-name-a-downstream-project.md":
@@ -1281,7 +1281,7 @@
     "plugins/src/base/rules/reference/factory-model.md":
       "b9a73efb67db48f0e7b868bd963e4c02e0a2ccc9ca74f9f9fdef8f89dfa17d05",
     "plugins/src/base/rules/reference/falsifiable-checks.md":
-      "dddd33aaabe59837128f94f0d142d21b50186cc4b4931f0ea974db857487e97b",
+      "48d99ad4cbc3cfbbcd400661586f0f303be0ac2bea1a2b60d9ac3349838da219",
     "plugins/src/base/rules/reference/history-audit.md":
       "20a46390f71fadda499c61193d430c3d53df49b55a4cefa50a112f82fa4b05ef",
     "plugins/src/base/rules/reference/integration-access-layer.md":
@@ -1575,9 +1575,9 @@
     "plugins/src/base/skills/lisa-improve-max-lines/SKILL.md":
       "6a88e927e037bed7c141f2a020adee012189f0160f4ac5e0b94a2b2c71faca4b",
     "plugins/src/base/skills/lisa-improve-test-coverage/SKILL.md":
-      "ad3dc57b55ac7e5b6f0b8aec3f9813ee35c51b2ea397d6520b46b51d9d1fdda7",
+      "e9d9941c1e28492238cfd0e7d41cc1dab8320f4b1f99c3a568a9139a47d4fa9a",
     "plugins/src/base/skills/lisa-improve-tests/SKILL.md":
-      "50dd03ae38d44af28229ac0075ac0be04dbbc13ef1742a98760ab70172e13589",
+      "89b20feba3cd49e7cfe201a847a5fa338f6ef6d10decbdec21e07c0299a57f05",
     "plugins/src/base/skills/lisa-intake-explain/SKILL.md":
       "559cc567c7490b9dfe70245c77fd3feae843ce4394a4a34ca0d4405a1462ceb4",
     "plugins/src/base/skills/lisa-intake/SKILL.md":
@@ -1659,7 +1659,7 @@
     "plugins/src/base/skills/lisa-nightly-improve-tests/SKILL.md":
       "1a62391270ed94082cd661c5b3726a1c875d84b151beb4447b771e99b2003f25",
     "plugins/src/base/skills/lisa-nightly-lower-code-complexity/SKILL.md":
-      "3fc2c519f3536d37daf0df147b9812d59ccac29a5fcc63225c93da20f3497eb7",
+      "1489e8788d19ce789dc08c804a259455525f3b047cd3b8f4e4074f46f8f3c35d",
     "plugins/src/base/skills/lisa-notion-access/SKILL.md":
       "caf9d844d5f7a2a024e93a1f7da74de468e7cb36eefa565670e9cfbb9d96b44d",
     "plugins/src/base/skills/lisa-notion-prd-intake/SKILL.md":
@@ -1913,7 +1913,7 @@
     "plugins/src/base/skills/lisa-setup-github/SKILL.md":
       "ded9412dbd4b5090f2ff01def9bf89bcb95b69b2e7e6f733ce4a50f1c7068c96",
     "plugins/src/base/skills/lisa-setup-jira/SKILL.md":
-      "6b4f2d7bb0f020fd85ce471410b901e3a08be210e912cbe6a722eeb1550a6475",
+      "1a11c876915c87d136e41bff24e94c03ac125bcd9a143788f7c22bab1175e9b4",
     "plugins/src/base/skills/lisa-setup-kane/SKILL.md":
       "2d48c0c4862f2773adf107bd926e9751b8d64b39d5f17eed792f12fd5a2193f3",
     "plugins/src/base/skills/lisa-setup-linear/SKILL.md":
@@ -2441,13 +2441,13 @@
     "plugins/src/rails/skills/fix-linter-error/SKILL.md":
       "4366e163b36bde50ca94be8fb6c07cf24bb7f18cd179a744cf820b4d5d899871",
     "plugins/src/rails/skills/improve-code-complexity/SKILL.md":
-      "3417d05710b627a1ab5627b8e073875ebff540f1743981f50e512238f91ffad2",
+      "e979f9daf3c249cb82acae70e83b4b6cc90ae86ef6d9d2239ae82abb9f7b731c",
     "plugins/src/rails/skills/improve-max-lines-per-function/SKILL.md":
       "f9729b900ca0e6999b5401dd0df58b8b21863f293d569271a05e2628e782eb4d",
     "plugins/src/rails/skills/improve-max-lines/SKILL.md":
       "718bbfbe2485dc985c9b07ce8187d9b8a259bf54c3d51a3b2b077ee0838e0c07",
     "plugins/src/rails/skills/improve-test-coverage/SKILL.md":
-      "9a77f4f5492df3ae9425f96a89000f842506f3a22942be67b4f24635e4f20fe4",
+      "eb67d0e7049b2a3ca3176252711cee0d09eb3d71be5822b878596c1c629b9b3d",
     "plugins/src/rails/skills/journey-guidance/SKILL.md":
       "8bd200fd4ef972ff98b4b837a89f75ec7526531445f350b749f08f6e5ccf1f12",
     "plugins/src/rails/skills/ops-check-logs/SKILL.md":
@@ -2459,7 +2459,7 @@
     "plugins/src/rails/skills/ops-verify-jobs/SKILL.md":
       "3458ea2ced915f35f6fef32aaa5491c64c9a64e9f6ef68d3f9ef36d38388e1f4",
     "plugins/src/rails/skills/ops-verify-telemetry/SKILL.md":
-      "ef62ffd2115a67b29ccc2356e555a5e590f7045503400eec5c7289c9c76bb7d4",
+      "eb7a6252c27e8bd7275a8b8533d5bd6c063db5de5bc1510360853dabfb010dd0",
     "plugins/src/typescript/hooks/block-suppress-directives.sh":
       "4cc62ffc39b3c1f62abe1ec1c54e305d2cc200261d0fb129545af4fe22ea3ab5",
     "plugins/src/typescript/hooks/format-on-edit.sh":
@@ -2688,6 +2688,8 @@
       "ca69bd2f5106ffd43e2e572d3e63edb747cb82a023cebc2e9bfb5434c5e83567",
     "scripts/build-unless-marked.mjs":
       "8514c8aa1908efca45b40076590e7c493fd39e9bfe3ae96a123253c20b1d5e0f",
+    "scripts/check-commit-message-host-names.mjs":
+      "4701498a132b8b7481c60f9061da1effb09a3066224e5008ddaebdae3af00c3d",
     "scripts/check-control-command-parity.mjs":
       "0375962c73153db6e93a7aaa12705bccc2db86bced22b84b44ce567a9494cc42",
     "scripts/check-cwd-resolution-corpus.mjs":
@@ -2723,7 +2725,7 @@
     "scripts/check-phrase-manifest-parity.mjs":
       "fb9ca3af567142fb1e690b9730ffd6c97d3376b6d40f076ad84756f14446529b",
     "scripts/check-pipeline-status-reads.mjs":
-      "1fba15dfe50eb060bd229066a35a852679b23c11292981015b5746e1d639fb31",
+      "6237623190b3c89bf475e38ca970969a1ff26bc770fdd0dfb6ebfe8d51163600",
     "scripts/check-plugins-sync.sh":
       "2f79d58d035d385d03e48d032c0eefe4a108b75b1ea7acbd4a3c75c39a72d492",
     "scripts/check-probe-absence-direction.mjs":
@@ -2859,7 +2861,7 @@
     "scripts/lib/history-scanner-suites.mjs":
       "1a900566362e10553b9fb350576022c3ec5e1fcdbe30f841c9ec67cf11435efe",
     "scripts/lib/hook-registration-audit.mjs":
-      "3dc20c0e698de1005de07eb4dd4dc7791d4614ffdbf20eb1a36426341f53500f",
+      "b8c8d9489f9d4ad3f192610eb8f180e475e09ae51846d49eff9f61634a540405",
     "scripts/lib/host-name-expanded-command-cases.mjs":
       "de84b26b002560de209c81290373522c636a53a4e657a138441e76fe6752a57d",
     "scripts/lib/host-name-field-occurrence-cases.mjs":
@@ -3003,7 +3005,7 @@
     "scripts/lisa-enforcement-census.mjs":
       "41490f30f30cbb5ff05454a52caa1d3286db225667847eee22b7b994809e64d4",
     "scripts/lisa-enforcement-fallback.sh":
-      "c3bf9754889681e6824d5048a71f99d57ac23cb7029263f722e4342efbc49356",
+      "9c45f195d8c939287df9748bbece4f02fa10880737203835d9dde9012e3e4ca3",
     "scripts/lisa-enforcement-freshness.mjs":
       "3b78c389cb01a3b419f7457f366e82e5026e2258f90f566dea6b5b9e3ac1e032",
     "scripts/lisa-estimate.mjs":
@@ -11014,6 +11016,7 @@
     "schemas/control-verdict.schema.json": true,
     "scripts/build-plugins.sh": true,
     "scripts/build-unless-marked.mjs": true,
+    "scripts/check-commit-message-host-names.mjs": true,
     "scripts/check-control-command-parity.mjs": true,
     "scripts/check-cwd-resolution-corpus.mjs": true,
     "scripts/check-deletion-basis.mjs": true,
@@ -13815,6 +13818,7 @@
     "tests/unit/hooks/block-generated-artifact-edits.test.ts": true,
     "tests/unit/hooks/block-host-name-launchers.test.ts": true,
     "tests/unit/hooks/block-host-name-leak-reads.test.ts": true,
+    "tests/unit/hooks/block-host-name-leak-verbs.test.ts": true,
     "tests/unit/hooks/block-host-name-leak.test.ts": true,
     "tests/unit/hooks/block-instruction-file-edits.test.ts": true,
     "tests/unit/hooks/block-managed-file-edits-apply-patch.test.ts": true,
@@ -13857,7 +13861,6 @@
     "tests/unit/hooks/enforce-verification-gate-wiring.test.ts": true,
     "tests/unit/hooks/enforcement-fallback-attribution.test.ts": true,
     "tests/unit/hooks/enforcement-fallback-channel-skew.test.ts": true,
-    "tests/unit/hooks/enforcement-fallback-memo-trust.test.ts": true,
     "tests/unit/hooks/enforcement-fallback-notice-rate.test.ts": true,
     "tests/unit/hooks/enforcement-fallback-plugin-live-evidence.test.ts": true,
     "tests/unit/hooks/enforcement-fallback-plugin-live.test.ts": true,
@@ -13879,8 +13882,8 @@
     "tests/unit/hooks/generated-shell-parsing-regressions.test.ts": true,
     "tests/unit/hooks/guard-behavioural-parity.test.ts": true,
     "tests/unit/hooks/guard-dedupe-generated-channels.test.ts": true,
-    "tests/unit/hooks/guard-dedupe-security.test.ts": true,
-    "tests/unit/hooks/guard-dedupe.test.ts": true,
+    "tests/unit/hooks/guard-heartbeat-state.test.ts": true,
+    "tests/unit/hooks/guard-heartbeat-vintages.test.ts": true,
     "tests/unit/hooks/hook-scripts-parse.test.ts": true,
     "tests/unit/hooks/hook-stdin-epipe.test.ts": true,
     "tests/unit/hooks/hook-tooling-fail-closed.test.ts": true,
@@ -13930,8 +13933,6 @@
     "tests/unit/hooks/support/cwd-resolution-corpus.json": true,
     "tests/unit/hooks/support/cwd-resolution.ts": true,
     "tests/unit/hooks/support/executed-script-reach.ts": true,
-    "tests/unit/hooks/support/gnu-stat-shim.ts": true,
-    "tests/unit/hooks/support/guard-dedupe-world.ts": true,
     "tests/unit/hooks/support/plugin-live-world.ts": true,
     "tests/unit/hooks/support/process-group.ts": true,
     "tests/unit/hooks/support/sonar-secrets-fixtures.ts": true,
@@ -14072,6 +14073,7 @@
     "tests/unit/scripts/build-marker.test.ts": true,
     "tests/unit/scripts/build-predicate-freshness.test.ts": true,
     "tests/unit/scripts/build-unless-marked.test.ts": true,
+    "tests/unit/scripts/check-commit-message-host-names.test.ts": true,
     "tests/unit/scripts/check-conflict-markers.test.ts": true,
     "tests/unit/scripts/check-delivery-deletion-conflicts.test.ts": true,
     "tests/unit/scripts/check-duplicate-versions-helpers.ts": true,

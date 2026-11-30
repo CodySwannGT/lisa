@@ -250,12 +250,81 @@ export function readDispatcherGuards(repoRoot) {
   );
 }
 
+/** Ways a sentence says not to do something. */
+const NEGATION =
+  "(?:do not|don't|never|must not|mustn't|should not|shouldn't|cannot|can't|may not|not to)";
+
+/** Verbs that mean running a file. */
+const RUN_VERB = "(?:run|invoke|execute|exec|call|source|launch|start|use)";
+
+/**
+ * Words that turn a negation into a reminder: "do not forget to run" tells
+ * the reader to run the file.
+ */
+const REMINDER = "(?:forget|fail|neglect|hesitate|omit|skip)";
+
+/**
+ * Text that forbids running whatever it leads up to: a negation followed
+ * within a few words by a run verb ("do not run", "never directly invoke"), or
+ * a bare negation right before the reference ("…, never `hooks/x.mjs`"). A
+ * reminder word between the two makes it an instruction instead.
+ */
+const FORBIDS = new RegExp(
+  `\\b${NEGATION}(?:\\s+(?:(?!${REMINDER}\\b)\\w+\\s+){0,3}?${RUN_VERB}\\b|\\s*$)`,
+  "i"
+);
+
+/** Prose that only continues a list: "or", "and", "nor", commas. */
+const LIST_CONNECTOR = /^[\s,]*(?:or|and|nor)?\s*$/i;
+
+/**
+ * The text after the last clause break (`.`, `;`, `!`, `?` followed by a
+ * space), which is as far back as a prohibition reaches.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+function currentClause(text) {
+  return text.split(/[.;!?]\s/).at(-1) ?? "";
+}
+
+/**
+ * The inline code spans of one prose line, each marked with whether the words
+ * leading up to it forbid running it.
+ *
+ * A prohibition covers the span it leads up to and the spans listed after it
+ * ("do not run `a` or `b`"). It ends at a clause break or at any other words,
+ * so "do not run `a`; run `b`" and "do not run `a`, run `b` instead" both leave
+ * `b` a use. This reads a small, fixed set of phrasings on one line. It is not
+ * a parser: a prohibition worded another way, or split across lines, still
+ * counts as a use.
+ *
+ * @param {string} line One markdown line outside a fenced block.
+ * @returns {Array<{ code: string, forbidden: boolean }>}
+ */
+function inlineSpans(line) {
+  const spans = [];
+  let cursor = 0;
+  let forbidden = false;
+  for (const span of line.matchAll(/`([^`]+)`/g)) {
+    const between = line.slice(cursor, span.index);
+    const lead = currentClause(between);
+    const sameClause = lead === between;
+    forbidden =
+      FORBIDS.test(lead) ||
+      (forbidden && sameClause && LIST_CONNECTOR.test(between));
+    spans.push({ code: span[1], forbidden });
+    cursor = span.index + span[0].length;
+  }
+  return spans;
+}
+
 /**
  * The parts of a markdown document written as code: the lines inside fenced
  * blocks, and the inline spans between backticks everywhere else.
  *
  * @param {string} text Markdown source.
- * @returns {string[]}
+ * @returns {Array<{ code: string, forbidden: boolean, fenced: boolean }>}
  */
 function codeRegions(text) {
   const regions = [];
@@ -266,12 +335,42 @@ function codeRegions(text) {
       continue;
     }
     if (fenced) {
-      regions.push(line);
+      regions.push({ code: line, forbidden: false, fenced: true });
       continue;
     }
-    for (const span of line.matchAll(/`([^`]+)`/g)) regions.push(span[1]);
+    for (const span of inlineSpans(line)) {
+      regions.push({ ...span, fenced: false });
+    }
   }
   return regions;
+}
+
+/**
+ * Whether a code region runs the file `invocation` matches.
+ *
+ * An inline span carries the verdict of the prose around it. A fenced line is
+ * a command, so only a `#` comment on it can forbid anything: the words of a
+ * comment that lead up to the reference are read, and a quoted argument of
+ * the command (`printf 'Do not run the old wrapper' && node hooks/x.mjs`) is
+ * not.
+ *
+ * @param {{ code: string, forbidden: boolean, fenced: boolean }} region
+ * @param {RegExp} invocation Global pattern for the file's path.
+ * @returns {boolean}
+ */
+function regionRuns(region, invocation) {
+  if (region.forbidden) return false;
+  const references = [...region.code.matchAll(invocation)];
+  if (!region.fenced) return references.length > 0;
+  const comment = /(?:^|\s)#/.exec(region.code);
+  return references.some(
+    reference =>
+      !comment ||
+      reference.index < comment.index ||
+      !FORBIDS.test(
+        currentClause(region.code.slice(comment.index, reference.index))
+      )
+  );
 }
 
 /**
@@ -280,12 +379,13 @@ function codeRegions(text) {
  * Invocation, not mention — the same standard `siblingsInvoking` holds a
  * sibling to. A skill that says "do not run nobody-calls-this.mjs" names the
  * file and runs nothing, and counting it would let any sentence exempt a dead
- * script. Two properties separate the two: the reference sits in code (a
- * fenced block or an inline span), and the basename is preceded by a path
+ * script. Three properties separate the two: the reference sits in code (a
+ * fenced block or an inline span), the basename is preceded by a path
  * separator, which is what a command writes when it runs a file
  * (`node hooks/x.mjs`, `bash "$dir/x.sh"`) and not what prose writes when it
- * cites one. A path quoted as code without being run still counts; nothing
- * short of reading the sentence tells those apart.
+ * cites one, and the words leading up to it on the same line do not forbid
+ * running it (`inlineSpans`). A path quoted as code without being run, and
+ * without one of those phrasings in front of it, still counts.
  *
  * @param {string} stackRoot Absolute path to a `plugins/src/<stack>` directory.
  * @param {string[]} hookNames Basenames to look for.
@@ -303,9 +403,12 @@ function readDocumentedInvocations(stackRoot, hookNames) {
     const code = codeRegions(fs.readFileSync(doc, "utf8"));
     for (const name of hookNames) {
       const invocation = new RegExp(
-        `/${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w.-])`
+        `/${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w.-])`,
+        "g"
       );
-      if (code.some(region => invocation.test(region))) invoked.add(name);
+      if (code.some(region => regionRuns(region, invocation))) {
+        invoked.add(name);
+      }
     }
   }
   return invoked;
