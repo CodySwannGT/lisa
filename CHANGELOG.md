@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [8.10.19](https://github.com/CodySwannGT/lisa/compare/v8.10.18...v8.10.19) (2026-11-30)
+
+
+### Bug Fixes
+
+* **hooks:** address review of the block-no-verify change ([5362d17](https://github.com/CodySwannGT/lisa/commit/5362d17d0aee251ca286fe33b39cebf0275945c3)), closes [CodySwannGT/lisa#5232](https://github.com/CodySwannGT/lisa/issues/5232) [CodySwannGT/lisa#5232](https://github.com/CodySwannGT/lisa/issues/5232)
+* **hooks:** block-no-verify refuses only a bypass it finds ([0c77b3a](https://github.com/CodySwannGT/lisa/commit/0c77b3ac1c0b4e71015d837384c9a3514bebbb8c)), closes [CodySwannGT/lisa#5232](https://github.com/CodySwannGT/lisa/issues/5232) [CodySwannGT/lisa#5232](https://github.com/CodySwannGT/lisa/issues/5232)
+* **hooks:** clear two repo-rule failures found on the combined branch ([0d5ec20](https://github.com/CodySwannGT/lisa/commit/0d5ec20680463e3baae80e4a4a9cf9019893e167)), closes [#5232](https://github.com/CodySwannGT/lisa/issues/5232) [#5231](https://github.com/CodySwannGT/lisa/issues/5231) [CodySwannGT/lisa#5227](https://github.com/CodySwannGT/lisa/issues/5227) [CodySwannGT/lisa#5227](https://github.com/CodySwannGT/lisa/issues/5227)
+* **hooks:** count a skill's command, not its mention, as running a hook ([f6dd91b](https://github.com/CodySwannGT/lisa/commit/f6dd91b15a192a846ec0c1c757260d3830db693e)), closes [CodySwannGT/lisa#5227](https://github.com/CodySwannGT/lisa/issues/5227) [CodySwannGT/lisa#5227](https://github.com/CodySwannGT/lisa/issues/5227)
+* **hooks:** exit the fallback dispatcher early when plugin guards are live ([fef0159](https://github.com/CodySwannGT/lisa/commit/fef01591fd043ce26389a97d24447aa8ecf6c784)), closes [CodySwannGT/lisa#5231](https://github.com/CodySwannGT/lisa/issues/5231) [CodySwannGT/lisa#5231](https://github.com/CodySwannGT/lisa/issues/5231)
+* **hooks:** keep GraphQL calls with unresolved option words as writes ([8cef659](https://github.com/CodySwannGT/lisa/commit/8cef659a0962742b60b5804676b8dc68239239ed)), closes [CodySwannGT/lisa#5229](https://github.com/CodySwannGT/lisa/issues/5229) [CodySwannGT/lisa#5229](https://github.com/CodySwannGT/lisa/issues/5229)
+* **hooks:** require fresh plugin evidence per guard before skipping it ([5862e54](https://github.com/CodySwannGT/lisa/commit/5862e546683dd72d47b8233802359f2e6f5555b7)), closes [CodySwannGT/lisa#5231](https://github.com/CodySwannGT/lisa/issues/5231) [CodySwannGT/lisa#5231](https://github.com/CodySwannGT/lisa/issues/5231)
+* **hooks:** stop the host-name guard refusing read-only tracker commands ([829608c](https://github.com/CodySwannGT/lisa/commit/829608ca0ebd14303a9cf0eba8998f9d5c1962c8)), closes [CodySwannGT/lisa#5229](https://github.com/CodySwannGT/lisa/issues/5229) [CodySwannGT/lisa#5229](https://github.com/CodySwannGT/lisa/issues/5229)
+
 ### [8.10.18](https://github.com/CodySwannGT/lisa/compare/v8.10.17...v8.10.18) (2026-11-30)
 
 ### [8.10.17](https://github.com/CodySwannGT/lisa/compare/v8.10.16...v8.10.17) (2026-11-30)
