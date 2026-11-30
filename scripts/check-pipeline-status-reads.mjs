@@ -667,10 +667,10 @@ export function formatReport(report) {
   lines.push(
     "",
     "Fix: capture the status before truncating —",
-    "  status=0",
-    '  cmd >"$log" 2>&1 || status=$?',
-    '  tail -n 20 "$log"; [ "$status" -eq 0 ] || exit "$status"',
-    "`|| status=$?` and not `; status=$?`: under `set -e` the `;` form exits before the assignment, so the branch that reports the failure never runs.",
+    "  rc=0",
+    '  cmd >"$log" 2>&1 || rc=$?',
+    '  tail -n 20 "$log"; [ "$rc" -eq 0 ] || exit "$rc"',
+    "`|| rc=$?` and not `; rc=$?`: under `set -e` the `;` form exits before the assignment, so the branch that reports the failure never runs.",
     "Or put `set -o pipefail` in force where the shell supports it (bash/zsh/ksh, not POSIX `sh`, and not PowerShell, which has no such option)."
   );
   return lines.join("\n");

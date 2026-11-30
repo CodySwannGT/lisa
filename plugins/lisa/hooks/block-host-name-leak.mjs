@@ -114,13 +114,6 @@ const DETECTOR_PATHS = [
   "node_modules/@codyswann/lisa/dist/core/downstream-references.js",
 ];
 
-/** Sub-commands that publish text people read. */
-const WRITE_VERBS = new Set(["create", "comment", "edit"]);
-/** The `gh` nouns whose writes carry prose. */
-const WRITE_NOUNS = new Set(["issue", "pr"]);
-/** HTTP methods that change tracker state. */
-const MUTATING_METHODS = new Set(["POST", "PATCH", "PUT"]);
-
 /**
  * Flags whose value is a path to read.
  *
@@ -130,7 +123,14 @@ const MUTATING_METHODS = new Set(["POST", "PATCH", "PUT"]);
  * guard.
  */
 const FILE_FLAGS = new Set(["--body-file", "-F", "--input"]);
-/** Flags whose value is literal text people will read. */
+/**
+ * Flags whose value is literal text people will read.
+ *
+ * `--comment`/`-c` is the comment left by `close` and `reopen` on an issue or
+ * pull request; `--subject` (and `-t`) is the merge commit's first line on
+ * `gh pr merge`. Where one of these is a switch instead (`gh pr review
+ * --comment`), the word after it is read as text and simply names nothing.
+ */
 const TEXT_FLAGS = new Set([
   "--title",
   "-t",
@@ -138,6 +138,9 @@ const TEXT_FLAGS = new Set([
   "-b",
   "--message",
   "-m",
+  "--comment",
+  "-c",
+  "--subject",
 ]);
 /** `gh api` field flags: `key=value`, or `key=@path` to read a file. */
 const FIELD_FLAGS = new Set(["-f", "-F", "--field", "--raw-field"]);
@@ -348,7 +351,7 @@ function isEndpoint(line, match) {
  * @param projectDir - The project the command runs in.
  * @returns The detector module, or undefined when it cannot be found.
  */
-async function loadDetector(projectDir) {
+export async function loadDetector(projectDir) {
   for (const candidate of DETECTOR_PATHS) {
     const resolved = path.join(projectDir, candidate);
     if (!existsSync(resolved)) continue;
@@ -363,11 +366,13 @@ async function loadDetector(projectDir) {
 
 /**
  * Every host-name violation in one text source.
+ * Shared with `scripts/check-commit-message-host-names.mjs`, so a commit
+ * message and a tracker write are judged by one matcher and one allowance list.
  * @param source - The labelled text.
  * @param detector - The loaded detector module.
  * @returns Findings, each naming its origin and line.
  */
-function findingsIn(source, detector) {
+export function findingsIn(source, detector) {
   if (source.text === "") return [];
   const lines = source.text.split("\n");
   return detector
@@ -421,6 +426,17 @@ function relativeBodyFiles(context) {
 }
 
 /**
+ * Added to a refusal of a read-only GraphQL query that was checked as a write
+ * only because a field value is unquoted (see `graphqlRead`).
+ */
+const QUOTING_HINT = `
+QUOTE THE VARIABLE: this \`gh api graphql\` query only reads, but one of its
+field values is an unquoted variable (for example -F n=$n). Unquoted, the shell
+can split it into extra options, so the call is checked like a write. Quote it
+(-F n="$n") and a read-only query is let through.
+`;
+
+/**
  * Render the refusal an agent will act on.
  * @param findings - Every violation found, each naming its write when known.
  * @returns The message body.
@@ -432,10 +448,11 @@ export function formatRefusal(findings) {
         `  ${hit.write === undefined ? "" : `${hit.write}: `}${hit.origin}:${hit.line} — "${hit.match}" (${hit.reason})`
     )
     .join("\n");
+  const quoting = findings.some(hit => hit.quotable) ? QUOTING_HINT : "";
   return `BLOCKED: this tracker write names a host project.
 
 ${located}
-
+${quoting}
 WHY: this repository is public and \`dist/\` ships to npm, so a host identity in
 an issue body is published twice — on github.com and to every consumer of the
 package. See the "Never name a downstream project" rule.
@@ -491,7 +508,7 @@ Use a literal directory and readable body file so the host-name guard can inspec
         context.noun
       )
         .flatMap(source => findingsIn(source, detector))
-        .map(hit => ({ ...hit, write }))
+        .map(hit => ({ ...hit, write, quotable: context.quotable }))
     );
   }
   if (findings.length === 0) return { code: EXIT_ALLOWED };

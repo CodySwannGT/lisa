@@ -106,25 +106,21 @@ set -euo pipefail
 
 input="$(cat)"
 
-# Evaluate once per tool call when this guard is registered on both channels.
+# Tell the repository dispatcher that the plugin is running this guard.
 #
 # Lisa reaches an agent through the repository dispatcher AND the plugin
-# manifest, and where both are live the harness runs this guard twice for one
-# tool call. `guard-dedupe.bash` short-circuits the second run ONLY when a
-# byte-identical copy already ALLOWED this exact payload on this exact tool
-# call; a differing vintage, a refusal, and a host with one channel all
-# evaluate exactly as before. Nothing is de-registered by it
-# (CodySwannGT/lisa#3814).
+# manifest. A copy of this guard that the dispatcher did not start leaves a
+# heartbeat in the session's private state directory, and the dispatcher skips
+# this guard only while that heartbeat is fresh (CodySwannGT/lisa#5231).
+# Nothing is de-registered by it.
 #
-# Absent library means no dedupe, which is the pre-existing behaviour, so an
-# older channel copy that predates it is unaffected.
+# Absent library means no heartbeat, so the dispatcher runs this guard itself.
 lisa_guard_hook_dir="${BASH_SOURCE[0]%/*}"
 lisa_guard_dedupe_lib="$lisa_guard_hook_dir/guard-dedupe.bash"
 if [ -r "$lisa_guard_dedupe_lib" ]; then
   # shellcheck source=guard-dedupe.bash
   . "$lisa_guard_dedupe_lib"
-  trap 'lisa_guard_dedupe_record $?' EXIT
-  lisa_guard_dedupe block-no-verify "$input"
+  lisa_guard_heartbeat block-no-verify "$input"
 fi
 
 # Both interpreters must be probed BEFORE they are used, and a missing one must
@@ -747,6 +743,95 @@ def env_split_string_payload(tokens, index):
     Returns:
         The one statement env will run, or None when it cannot be read.
     """
+    words = env_split_words(tokens, index)
+    if words is None:
+        return None
+    argv = words[0] + words[1]
+    argv = argv[:env_split_argument_start(argv)]
+    return " ".join(shlex.quote(word) for word in argv) if argv else None
+
+
+# Programs that run a command built from their own arguments, so a word after
+# a `;` in their argv can still be a command (`find . -exec true ; -exec git
+# ...`, `sh -c '"$@"' ';' git ...`).
+RUNS_ITS_ARGUMENTS = SHELL_PROGRAMS | {"find", "xargs"}
+
+
+def env_split_argument_start(argv):
+    """Where the words `env -S` passes on as plain arguments begin.
+
+    env has no `;`, `&&`, `||` or `|`. In the argv it runs, such a word is an
+    argument of the one program, and so is everything after it: in `env -S true
+    ';' git commit --no-verify` the last four words are arguments of `true` and
+    no git runs. Reading them as a second command refused a command that
+    commits nothing.
+
+    The words stay in view when they can still matter: when the part before
+    the separator names git (they are then git's own arguments, `--no-verify`
+    included), runs a shell, `find` or `xargs`, or cannot be resolved to a
+    program at all.
+
+    Args:
+        argv: The words env will run, quoted separators unmarked.
+
+    Returns:
+        The index of the first word that is only an argument, or len(argv).
+    """
+    for position, word in enumerate(argv):
+        if word not in COMMAND_SEPARATORS:
+            continue
+        head = argv[:position]
+        if any(item == "git" or item.endswith("/git") for item in head):
+            return len(argv)
+        program, _, opaque = command_word(head)
+        if opaque or program is None or program in RUNS_ITS_ARGUMENTS:
+            return len(argv)
+        return position
+    return len(argv)
+
+
+def env_split_argument(tokens, index):
+    """Whether a token is a plain argument behind a command-position `env -S`.
+
+    Args:
+        tokens: The full operator-aware token list.
+        index: Index of the token in question.
+
+    Returns:
+        True when env hands the token to its program as an argument that
+        follows a separator-looking word (see `env_split_argument_start`).
+    """
+    if tokens[index] in COMMAND_SEPARATORS:
+        return False
+    start = index - 1
+    while start >= 0 and tokens[start] not in COMMAND_SEPARATORS:
+        start -= 1
+    for position in range(start + 1, index):
+        if tokens[position].rsplit("/", 1)[-1] != "env":
+            continue
+        words = env_split_words(tokens, position)
+        if words is None:
+            continue
+        operand_words, rest, rest_index = words
+        if index < rest_index:
+            return False
+        argument = len(operand_words) + index - rest_index
+        return argument >= env_split_argument_start(operand_words + rest)
+    return False
+
+
+def env_split_words(tokens, index):
+    """The words a command-position `env -S` will run, and where they sit.
+
+    Args:
+        tokens: The full operator-aware token list.
+        index: Index of the candidate env executable.
+
+    Returns:
+        A triple (operand_words, rest, rest_index): the words split out of the
+        `-S` operand, the tokens after it that env passes on unchanged, and the
+        index of the first of those in `tokens`. None when it cannot be read.
+    """
     start = index - 1
     while start >= 0 and tokens[start] not in COMMAND_SEPARATORS:
         start -= 1
@@ -770,12 +855,16 @@ def env_split_string_payload(tokens, index):
                 if follow in COMMAND_SEPARATORS:
                     break
                 rest.append(follow.lstrip(chr(0)))
-            operand = attached if attached else (rest.pop(0) if rest else "")
+            rest_index = cursor + 1
+            if attached:
+                operand = attached
+            else:
+                operand = rest.pop(0) if rest else ""
+                rest_index += 1
             try:
-                argv = shlex.split(operand, posix=True) + rest
+                return (shlex.split(operand, posix=True), rest, rest_index)
             except ValueError:
                 return None
-            return " ".join(shlex.quote(word) for word in argv) if argv else None
         if kind == "ambiguous":
             return None
         if kind is None:
@@ -1881,6 +1970,8 @@ def git_skips_verification(text, depth=0):
             continue
         if printed_argument(scoped_tokens, index):
             continue
+        if env_split_argument(scoped_tokens, index):
+            continue
         # The LONG flag, scoped to this invocation's argv rather than matched
         # anywhere on the line. This replaces the unscoped token match that used
         # to live in the flat loop below.
@@ -2133,6 +2224,7 @@ def flat_tokens(text):
             token
             for index, token in enumerate(tokens)
             if not printed_argument(tokens, index)
+            and not env_split_argument(tokens, index)
         ]
     except ValueError:
         return None

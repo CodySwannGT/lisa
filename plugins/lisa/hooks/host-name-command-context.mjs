@@ -44,6 +44,53 @@ const VALUE_FLAGS = new Set([
 const FIELD_FLAGS = new Set(["-f", "-F", "--field", "--raw-field"]);
 const METHODS = new Set(["POST", "PATCH", "PUT"]);
 const SHORT_VALUES = /^(-[RbBtTmMfFXHqp])(.+)$/u;
+/** A field written `key=value`, the key spelled out. */
+const KEYED_FIELD = /^[\w.[\]-]+=/u;
+/** `gh issue` / `gh pr` sub-commands that publish text people read. */
+const WRITE_VERBS = new Set([
+  "create",
+  "comment",
+  "edit",
+  "close",
+  "reopen",
+  "merge",
+  "review",
+]);
+/**
+ * Options that mean something else on one sub-command (gh 2.103 `--help`).
+ *
+ * `--comment`/`-c` carries the comment on `close` and `reopen` and is a switch on
+ * `pr review` and `view`; `-m` is `--merge`, a switch, on `pr merge` and a
+ * message elsewhere. Read with one table for every verb, the word after such a
+ * switch — `--repo`, say — was swallowed as its value and the target was lost.
+ */
+const VERB_OPTIONS = new Map([
+  [
+    "close",
+    {
+      values: ["--comment", "-c", "--reason", "-r", "--duplicate-of"],
+      switches: [],
+    },
+  ],
+  ["reopen", { values: ["--comment", "-c"], switches: [] }],
+  [
+    "merge",
+    {
+      values: ["--subject", "--author-email", "-A", "--match-head-commit"],
+      switches: ["-m"],
+    },
+  ],
+]);
+const NO_VERB_OPTIONS = { values: [], switches: [] };
+/** Verbs whose issue or pull-request argument may be a URL naming the target. */
+const URL_SELECTOR_VERBS = new Set([
+  "comment",
+  "edit",
+  "close",
+  "reopen",
+  "merge",
+  "review",
+]);
 
 /**
  * Read literal words and command separators, retaining expansion uncertainty.
@@ -55,11 +102,15 @@ function words(command) {
   let value = "",
     quote = "",
     literal = true,
+    // An expansion the shell may split into several words: one outside double
+    // quotes, or `"$@"` / `"${list[@]}"`, which split even inside them.
+    loose = false,
     started = false;
   const flush = () => {
-    if (started) result.push({ value, literal });
+    if (started) result.push({ value, literal, loose });
     value = "";
     literal = true;
+    loose = false;
     started = false;
   };
   for (let i = 0; i < command.length; i += 1) {
@@ -77,6 +128,8 @@ function words(command) {
       else {
         value += char;
         if (quote === '"' && /[$`]/u.test(char)) literal = false;
+        if (quote === '"' && char === "@" && /[$[{]/u.test(command[i - 1]))
+          loose = true;
       }
       started = true;
     } else if (char === '"' || char === "'") {
@@ -93,7 +146,10 @@ function words(command) {
     else {
       value += char;
       started = true;
-      if (/[$`*?[\]~]/u.test(char)) literal = false;
+      if (/[$`*?[\]~]/u.test(char)) {
+        literal = false;
+        loose = true;
+      }
     }
   }
   if (quote !== "") literal = false;
@@ -112,23 +168,28 @@ function words(command) {
  * does one that mentions `mutation` anywhere. Variables beside the document
  * (`-F n=$n`) do not change what the document does.
  *
- * The only expansion allowed is the value of a field whose key is literal. Any
- * other unresolved word — `$EXTRA`, `-f $FIELD` — may become `--input`, a
- * second `query=` or another option this parser never sees, so the call stays
- * a write and its visible fields are still inspected.
+ * The only expansion allowed is the value of a field whose key is literal, and
+ * only when it is quoted so the shell keeps it one word: `-F n="$n"`,
+ * `-F "n=$n"`, `-F n="$(cmd)"`. Unquoted, `-F n=$n` can split into further
+ * words — `--input f`, a second `query=` — exactly like any other unresolved
+ * word (`$EXTRA`, `-f $FIELD`), so the call stays a write and its visible
+ * fields are still inspected. It is refused only if they name a host project.
+ * `"$@"` and `"${list[@]}"` split inside quotes and count as unquoted.
  * @param {object[]} input Every argument word of the call.
  * @param {object[]} positional Positional words; the endpoint is the second.
  * @param {Map<string, object>} flags Parsed option values.
  * @param {Array<[string, object]>} fieldOccurrences Every field, in order.
+ * @param {boolean} ifQuoted Answer as though every keyed value were quoted.
  * @returns {boolean} True only for a visible, mutation-free query.
  */
-function graphqlRead(input, positional, flags, fieldOccurrences) {
+function graphqlRead(input, positional, flags, fieldOccurrences, ifQuoted) {
   const endpoint = positional[1];
   if (endpoint?.literal !== true || endpoint.value !== "graphql") return false;
   if (flags.has("--input")) return false;
   const fields = fieldOccurrences.map(([, item]) => item);
   const keyedExpansions = fields.filter(
-    item => !item.literal && /^[\w.[\]-]+=/u.test(item.value)
+    item =>
+      !item.literal && (ifQuoted || !item.loose) && KEYED_FIELD.test(item.value)
   );
   if (input.filter(word => !word.literal).length !== keyedExpansions.length)
     return false;
@@ -142,6 +203,21 @@ function graphqlRead(input, positional, flags, fieldOccurrences) {
         !/\bmutation\b/iu.test(item.value)
     )
   );
+}
+
+/**
+ * The options one `gh issue` / `gh pr` sub-command reads its own way.
+ *
+ * Known only once the noun and verb have been read, so an option written
+ * before the verb is read with the common table.
+ * @param {object[]} positional Positional words read so far.
+ * @returns {{values: string[], switches: string[]}} That verb's own options.
+ */
+function verbOptions(positional) {
+  const [noun, verb] = positional;
+  return noun?.literal && verb?.literal && ["issue", "pr"].includes(noun.value)
+    ? (VERB_OPTIONS.get(verb.value) ?? NO_VERB_OPTIONS)
+    : NO_VERB_OPTIONS;
 }
 
 /**
@@ -166,14 +242,23 @@ function argumentsOf(input) {
     }
     const equals = word.value.indexOf("=");
     const directFlag = equals > 0 ? word.value.slice(0, equals) : word.value;
-    const attached = VALUE_FLAGS.has(directFlag)
+    const own = verbOptions(positional);
+    const takesValue = name =>
+      !own.switches.includes(name) &&
+      (VALUE_FLAGS.has(name) || own.values.includes(name));
+    // `-ctext`: a verb's own short option with its value attached.
+    const short = own.values.find(
+      name => name.length === 2 && word.value.startsWith(name)
+    );
+    const attached = takesValue(directFlag)
       ? null
-      : SHORT_VALUES.exec(word.value);
+      : (SHORT_VALUES.exec(word.value) ??
+        (short ? [word.value, short, word.value.slice(2)] : null));
     const flag =
       attached?.[1] ??
       (equals > 0 && word.value.startsWith("-") ? directFlag : word.value);
     tokens.push(flag);
-    if (VALUE_FLAGS.has(flag)) {
+    if (takesValue(flag)) {
       const value = attached
         ? { ...word, value: attached[2] }
         : equals > 0
@@ -204,16 +289,16 @@ function argumentsOf(input) {
     nounWord?.literal === false ||
     (["issue", "pr"].includes(noun) && verbWord?.literal === false);
   const method = flags.get("--method");
+  const query = [input, positional, flags, fieldOccurrences];
   const writes =
     uncertainName ||
     (noun === "api"
       ? method
         ? !method.literal || METHODS.has(method.value.toUpperCase())
-        : !graphqlRead(input, positional, flags, fieldOccurrences) &&
+        : !graphqlRead(...query, false) &&
           ([...FIELD_FLAGS].some(flag => flags.has(flag)) ||
             Boolean(flags.get("--input")?.value))
-      : ["issue", "pr"].includes(noun) &&
-        ["create", "comment", "edit"].includes(verb));
+      : ["issue", "pr"].includes(noun) && WRITE_VERBS.has(verb));
   return {
     flags,
     fieldOccurrences,
@@ -221,6 +306,10 @@ function argumentsOf(input) {
     tokens: ["gh", ...tokens],
     noun,
     writes,
+    // A read-only query that is checked as a write only because a field value
+    // is unquoted. A refusal of it says that quoting the value is enough.
+    quotable:
+      writes && noun === "api" && !method && graphqlRead(...query, true),
     certain,
   };
 }
@@ -423,14 +512,15 @@ function localRepository(context) {
 export function commandRepository(context) {
   if (!context.certain || !context.certainContext) return undefined;
   if (context.noun !== "api") {
-    // gh 2.88.1 issue comment/edit and PR finder resolve a URL selector before
-    // BaseRepo (--repo/GH_REPO/local default). Body option values are not here.
+    // gh 2.88.1 issue comment/edit/close and PR finder resolve a URL selector
+    // before BaseRepo (--repo/GH_REPO/local default). Body option values are
+    // not here.
     const selectors = context.positional.slice(2);
     const batch =
       context.noun === "issue" && context.positional[1]?.value === "edit";
     if (
       (batch && selectors.length > 1) ||
-      (["comment", "edit"].includes(context.positional[1]?.value) &&
+      (URL_SELECTOR_VERBS.has(context.positional[1]?.value) &&
         selectors.some(item => /^https?:\/\//u.test(item.value)))
     ) {
       if (!batch && selectors.length !== 1) return undefined;

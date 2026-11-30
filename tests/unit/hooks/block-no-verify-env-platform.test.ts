@@ -175,6 +175,62 @@ describe("block-no-verify.sh env option tables", () => {
     });
   });
 
+  describe("reads a separator inside env's words as an argument", () => {
+    // env has no `;`, `&&`, `||` or `|`. It runs ONE program and hands it every
+    // other word, so in each of these the words after the separator are
+    // arguments of `true` and no git runs. Checked against the real env: `env
+    // -S true ';' echo ran` and `env -S 'true ; echo ran'` both print nothing.
+    it.each([
+      ["a quoted ; after the operand", `env -S true ';' ${BYPASS}`],
+      ["a quoted && after the operand", `env -S true '&&' ${BYPASS}`],
+      ["a quoted || after the operand", `env -S true '||' ${BYPASS}`],
+      ["a quoted | after the operand", `env -S true '|' ${BYPASS}`],
+      ["an escaped ; after the operand", `env -S true \\; ${BYPASS}`],
+      ["a ; inside the operand", "env -S 'true ; git commit --no-verify'"],
+      ["a && inside the operand", "env -S 'true && git commit -n'"],
+      ["an attached operand", `env -Strue ';' ${BYPASS}`],
+      ["a wrapped env", `command env -S true ';' ${BYPASS}`],
+      [
+        "the husky switch after the separator",
+        "env -S true ';' HUSKY=0 git commit -m x",
+      ],
+    ])(ALLOWS, (_label, command) => {
+      expect(run(command)).toBe(EXIT_ALLOWED);
+    });
+
+    it.each([
+      ["a single-quoted payload", "env -S 'git commit --no-verify'"],
+      ["a double-quoted payload", 'env -S "git commit --no-verify"'],
+      ["a nested shell payload", `env -S 'sh -c "git commit --no-verify"'`],
+      ["a real ; after env's words", "env -S true; git commit --no-verify"],
+      ["a real && after env's words", "env -S true && git commit --no-verify"],
+      ["a real || after env's words", "env -S true || git commit --no-verify"],
+      ["a real | after env's words", "env -S true | git commit --no-verify"],
+      [
+        "a real separator after an argument one",
+        `env -S true ';' ls && ${BYPASS}`,
+      ],
+      // The words after the separator are still arguments, and git reads its
+      // own arguments: this one commits with the hooks off.
+      ["git ahead of the separator", "env -S git commit ';' --no-verify"],
+      [
+        "git ahead of it inside the operand",
+        "env -S 'git commit ; --no-verify'",
+      ],
+      // A program that runs its own arguments can still reach the git.
+      [
+        "a shell that runs its arguments",
+        `env -S 'bash -c "\\"\\$@\\""' ';' ${BYPASS}`,
+      ],
+      [
+        "find running a second -exec after its terminator",
+        "env -S 'find . -exec true ; -exec git commit --no-verify ;'",
+      ],
+    ])(REFUSES, (_label, command) => {
+      expect(run(command)).toBe(EXIT_BLOCKED);
+    });
+  });
+
   describe("controls", () => {
     // Without these, a BLOCKED verdict above proves nothing: a broken harness
     // blocks everything, and a dead one allows everything.

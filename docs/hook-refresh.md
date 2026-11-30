@@ -6,7 +6,7 @@ Install a genuine published Lisa release before refreshing its hook contract. Th
 lisa refresh-hooks /absolute/project --guards block-no-verify
 ```
 
-The accepted cohort name is `block-no-verify`, which selects the no-verify guard and its shared dedupe helper. It may appear once. The command lists no arbitrary paths, overrides or full-apply fallback. The retired `parity-safety-net` cohort was removed with the hook itself (CodySwannGT/lisa#4803); an apply deletes a host copy that is still byte-identical to a shipped version.
+The accepted cohort name is `block-no-verify`, which selects the no-verify guard and the shared library it sources (`guard-dedupe.bash`). It may appear once. The command lists no arbitrary paths, overrides or full-apply fallback. The retired `parity-safety-net` cohort was removed with the hook itself (CodySwannGT/lisa#4803); an apply deletes a host copy that is still byte-identical to a shipped version.
 
 All selected files are checked before writes. Host modifications, extra declared capabilities, missing or symlinked companions, hardlinked host files, unknown shipping hashes and changed preflight bytes refuse. Read-only package files may share cache inodes. The command requires native no-follow file and directory descriptors (supported on macOS and Linux); it refuses when those native facilities are unavailable.
 

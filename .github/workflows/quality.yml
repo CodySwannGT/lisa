@@ -3093,6 +3093,8 @@ jobs:
           bun run lisa-test-run -- --adapter vitest -- vitest run \
             tests/unit/hooks/block-host-name-leak.test.ts \
             tests/unit/hooks/block-host-name-launchers.test.ts \
+            tests/unit/hooks/block-host-name-leak-verbs.test.ts \
+            tests/unit/hooks/block-host-name-leak-reads.test.ts \
             tests/unit/opencode/block-host-name-leak-plugin.test.ts \
             tests/unit/opencode/hooks-installer.test.ts \
             tests/unit/opencode/host-name-emit.test.ts \

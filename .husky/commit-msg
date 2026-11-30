@@ -1,5 +1,16 @@
 # shellcheck shell=sh
 # Git runs this hook with no shebang through /bin/sh, without -e.
+
+# This repository only: refuse a commit message that names a host project.
+# Kept ABOVE the managed block on purpose. A template sync replaces only what
+# is between the markers, so this survives one and is never shipped to a host,
+# where a project naming itself is normal. It is first because the block below
+# ends early for merge and release commits.
+HOST_NAME_CHECK="scripts/check-commit-message-host-names.mjs"
+if [ -f "$HOST_NAME_CHECK" ] && command -v node >/dev/null 2>&1; then
+  node "$HOST_NAME_CHECK" "$1" || exit 1
+fi
+
 # BEGIN: AI GUARDRAILS 
 
 # --- lisa:pm-detect ---

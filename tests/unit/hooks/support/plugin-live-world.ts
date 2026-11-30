@@ -31,7 +31,7 @@ import {
 } from "../../../helpers/enforcement-fallback-fixtures.js";
 import { boundedSpawnSync } from "../../../helpers/io-latency-budget.js";
 
-/** The dedupe library, in the tree every channel's copy is generated from. */
+/** The heartbeat library, in the tree every channel's copy is generated from. */
 const LIBRARY = path.join(
   REPO_ROOT,
   "plugins",
@@ -67,8 +67,7 @@ lisa_guard_hook_dir="\${BASH_SOURCE[0]%/*}"
 lisa_guard_dedupe_lib="$lisa_guard_hook_dir/guard-dedupe.bash"
 if [ -r "$lisa_guard_dedupe_lib" ]; then
   . "$lisa_guard_dedupe_lib"
-  trap 'lisa_guard_dedupe_record $?' EXIT
-  lisa_guard_dedupe block-instruction-file-edits "$input"
+  lisa_guard_heartbeat block-instruction-file-edits "$input"
 fi
 printf '%s\\n' "$LISA_PROBE_CHANNEL" >>"$LISA_PROBE_LOG"
 exit 0
@@ -206,7 +205,6 @@ export function pluginGuards(
           TMPDIR: world.tmp,
           LISA_PROBE_CHANNEL: PLUGIN,
           LISA_PROBE_LOG: world.log,
-          LISA_GUARD_MEMO_DIR: undefined,
           LISA_GUARD_DISPATCHED: undefined,
         },
       }).status

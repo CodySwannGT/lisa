@@ -78,28 +78,28 @@ The pipe is there to keep the output short — which means the failure line is t
 Capture the status first; shorten afterwards.
 
 ```sh
-status=0
-gate >gate.log 2>&1 || status=$?
+rc=0
+gate >gate.log 2>&1 || rc=$?
 tail -n 20 gate.log
-[ "$status" -eq 0 ] || echo "FAILED ($status) — full output in gate.log"
+[ "$rc" -eq 0 ] || echo "FAILED ($rc) — full output in gate.log"
 ```
 
 The status capture must be the very next thing after the command: `$?` holds only the most recent status, and even `echo` overwrites it.
 
-##### `|| status=$?`, never `; status=$?`
+##### `|| rc=$?`, never `; rc=$?`
 
 The `;` spelling is the same class of defect one level down — a status read that cannot report a failure — reached by a different route. Under `set -e`, errexit terminates the shell on the failing command, so the assignment never runs and neither does the branch that would print `FAILED`. The bug is invisible while the gate passes and appears only in the case the code exists to handle. Measured:
 
 ```text
-sh -e -c 'status=0; false >/dev/null 2>&1; status=$?; echo "reported=$status"' -> prints nothing, exit 1
-sh -e -c 'status=0; false >/dev/null 2>&1 || status=$?; echo "reported=$status"' -> prints reported=1, exit 0
+sh -e -c 'rc=0; false >/dev/null 2>&1; rc=$?; echo "reported=$rc"' -> prints nothing, exit 1
+sh -e -c 'rc=0; false >/dev/null 2>&1 || rc=$?; echo "reported=$rc"' -> prints reported=1, exit 0
 ```
 
-The left-hand side of `||` is exempt from errexit, which is why the `||` form behaves identically with and without `set -e`. `status=0` is required for the same reason the branch is: on success nothing assigns it, and an unset `status` under `set -u` aborts at the comparison.
+The left-hand side of `||` is exempt from errexit, which is why the `||` form behaves identically with and without `set -e`. `rc=0` is required for the same reason the branch is: on success nothing assigns it, and an unset `rc` under `set -u` aborts at the comparison. The variable is named `rc` because `status` is a read-only special variable in zsh, where `cmd || status=$?` is itself an error.
 
 ##### Return the status when the block's own status is read
 
-Inside a hook, a CI step, or anything invoked with `&&`, add `exit "$status"` (`return "$status"` in a function). Without it the last command executed is the `echo`, so the block exits 0 immediately after printing `FAILED` — pager-shadowing displaced by one level, with the trailing `echo` in the role of `tail`.
+Inside a hook, a CI step, or anything invoked with `&&`, add `exit "$rc"` (`return "$rc"` in a function). Without it the last command executed is the `echo`, so the block exits 0 immediately after printing `FAILED` — pager-shadowing displaced by one level, with the trailing `echo` in the role of `tail`.
 
 #### Why this one and not the other two
 

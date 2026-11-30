@@ -251,6 +251,24 @@ describe("OpenCode block-no-verify plugin", () => {
     }
   );
 
+  // env has no `;`, `&&`, `||` or `|`: it runs `true` and hands it the rest as
+  // arguments, so no git runs.
+  it.each([
+    `env -S true ';' git commit ${LONG_FLAG}`,
+    `env -S 'true && git commit ${LONG_FLAG}'`,
+  ])("allows %s, where the git is only an argument", command => {
+    expect(invoke(command)).toBe("allow");
+  });
+
+  it.each([
+    `env -S 'git commit ${LONG_FLAG}'`,
+    `env -S "git commit ${LONG_FLAG}"`,
+    `env -S 'sh -c "git commit ${LONG_FLAG}"'`,
+    `env -S true; git commit ${LONG_FLAG}`,
+  ])("still blocks %s", command => {
+    expect(invoke(command)).toContain("deny:");
+  });
+
   it("allows the value-pattern operand of a configuration read", () => {
     expect(invoke("git config --get core.hooksPath /dev/null")).toBe("allow");
   });
