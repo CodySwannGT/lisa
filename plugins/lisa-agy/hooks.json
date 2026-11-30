@@ -38,19 +38,6 @@
       }
     ]
   },
-  "lisa-block-direct-issue-create": {
-    "PreToolUse": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$HOME/.gemini/config/plugins/lisa/hooks/block-direct-issue-create.agy.sh\""
-          }
-        ]
-      }
-    ]
-  },
   "lisa-block-blind-automerge": {
     "PreToolUse": [
       {

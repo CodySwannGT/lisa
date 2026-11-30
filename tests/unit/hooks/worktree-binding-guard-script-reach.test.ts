@@ -139,7 +139,7 @@ describe("a script that reaches into another worktree", () => {
   });
 
   it("allows READING the same reaching script", () => {
-    // The read-versus-execute split. `block-direct-issue-create.sh` had to
+    // The read-versus-execute split. The ticket-filing guard, since removed, had to
     // learn this the expensive way — a guard that opened every file a command
     // named, then judged the COMMAND by that FILE's contents, refused ordinary
     // inspection of the guards themselves. Reading a script that visits

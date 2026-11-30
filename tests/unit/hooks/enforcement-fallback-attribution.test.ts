@@ -29,7 +29,6 @@ import {
   BEHIND,
   BLOCKED,
   BLOCK_INSTRUCTION_FILES,
-  BLOCK_ISSUE_CREATE,
   BLOCK_NO_VERIFY,
   CURRENT,
   GUARDS,
@@ -120,9 +119,11 @@ const PAYLOAD_TABLE: readonly Row[] = [
     refusedBy: null,
   },
   {
+    // No guard reads a ticket creation any more (CodySwannGT/lisa#5230): the
+    // ticket-writing skills own the readiness declaration.
     label: "creating an issue directly",
     payload: bash("gh issue create --title x --body y"),
-    refusedBy: BLOCK_ISSUE_CREATE,
+    refusedBy: null,
   },
   {
     label: "writing a session-instruction file",
@@ -140,7 +141,8 @@ describe("the payload table, through the real stdin contract", () => {
     root = scratchRoot();
     hooks = path.join(root, PLUGIN_TREE);
     overrides = { LISA_PROJECT_DIR: root };
-    // A configured tracker, so the issue-create guard has a lane to enforce.
+    // A configured tracker, so a guard that reads the project's lifecycle
+    // has one to read.
     writeFileSync(
       path.join(root, ".lisa.config.json"),
       JSON.stringify({

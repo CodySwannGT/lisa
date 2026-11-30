@@ -96,7 +96,6 @@ describe("the enforcement fallback and its shipped twin stay in step", () => {
     for (const guard of [
       "block-no-verify",
       "block-instruction-file-edits",
-      "block-direct-issue-create",
       "block-managed-file-edits",
     ]) {
       expect(text).toContain(guard);
