@@ -383,7 +383,7 @@
     "all/copy-overwrite/scripts/lisa-hooks/discharge-work-item-gates.sh":
       "17e67b20a3200c283a6192493ff03391df8c7d80363d97295c3f2421f050e88b",
     "all/copy-overwrite/scripts/lisa-hooks/guard-dedupe.bash":
-      "c86555450a5d0e87dce1918ded0d894a6d9c2df5f4f8ca740d134cb018322481",
+      "53ff5a3fd0bab326b1de55bdc7973d2271c66a1d8d5b762666f38aa5716e2c57",
     "all/copy-overwrite/scripts/lisa-hooks/parity-safety-net-heredoc.py":
       "b37b843b738fd0c1c6f9639551cf64c409263064819bb820e3daa6af8c94d443",
     "all/copy-overwrite/scripts/lisa-hooks/sonar-secrets.sh":
@@ -1149,7 +1149,7 @@
     "plugins/src/base/hooks/failure-signature-index.sh":
       "08ed520f59cf97056c3d17bc342e1a4d24802e8d460d77b546017c15a4ba2c55",
     "plugins/src/base/hooks/guard-dedupe.bash":
-      "aa82809f78906811c1ca56054848e21f22a21e1d7cf70803be40a00ed25ba480",
+      "e1e21a831e3235b3ba831b780fa18ba496d8c953ebd0bb8fa795bc9a41c2a157",
     "plugins/src/base/hooks/host-name-command-context.mjs":
       "24a233afb2fdae8daa5115f36a5704551817a73e09249d3e1e8805df449afb9b",
     "plugins/src/base/hooks/inject-flow-context.sh":
@@ -13858,6 +13858,8 @@
     "tests/unit/hooks/enforcement-fallback-channel-skew.test.ts": true,
     "tests/unit/hooks/enforcement-fallback-memo-trust.test.ts": true,
     "tests/unit/hooks/enforcement-fallback-notice-rate.test.ts": true,
+    "tests/unit/hooks/enforcement-fallback-plugin-live-evidence.test.ts": true,
+    "tests/unit/hooks/enforcement-fallback-plugin-live.test.ts": true,
     "tests/unit/hooks/enforcement-fallback-staleness.test.ts": true,
     "tests/unit/hooks/enforcement-fallback-status-aggregation.test.ts": true,
     "tests/unit/hooks/enforcement-fallback-sticky-exemption.test.ts": true,
@@ -13929,6 +13931,7 @@
     "tests/unit/hooks/support/executed-script-reach.ts": true,
     "tests/unit/hooks/support/gnu-stat-shim.ts": true,
     "tests/unit/hooks/support/guard-dedupe-world.ts": true,
+    "tests/unit/hooks/support/plugin-live-world.ts": true,
     "tests/unit/hooks/support/process-group.ts": true,
     "tests/unit/hooks/support/sonar-secrets-fixtures.ts": true,
     "tests/unit/hooks/support/worktree-binding.ts": true,
