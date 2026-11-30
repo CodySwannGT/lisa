@@ -1593,7 +1593,7 @@
       "children": []
     },
     "lisa-gates.mjs": {
-      "sha256": "ccaf231ea474ebd991959e9a0573d136416ca7679fd1b372a6624a59ce851a09",
+      "sha256": "d0fc329cfce25b5f72a6a005d26d5455ca520662c47031c8bcf1af10fadb320d",
       "staticImports": [
         "lib/gate-pass-cache.mjs",
         "lib/invoked-as-script.mjs",
