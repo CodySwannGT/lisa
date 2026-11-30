@@ -202,7 +202,7 @@ const policyPayload = (script: string): string => {
   const lines = readFileSync(path.join(process.cwd(), script), "utf8").split(
     "\n"
   );
-  const start = lines.findIndex(line => line.trimEnd().endsWith("<<'PY'"));
+  const start = lines.findIndex(line => line.includes("python3 - <<'PY'"));
   const end = lines.findIndex(
     (line, index) => index > start && line.trim() === "PY"
   );

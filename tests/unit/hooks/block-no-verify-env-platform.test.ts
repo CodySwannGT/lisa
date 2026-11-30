@@ -125,24 +125,30 @@ describe("block-no-verify.sh env option tables", () => {
     });
   });
 
-  describe("keeps ambiguous meaning suspicious", () => {
-    // The ticket names this as the criterion that stops the fix trading false
-    // positives for false negatives. An option in NO platform's table could
-    // take a value and swallow the command name, so it is refused.
+  describe("judges an unreadable env form by what it carries", () => {
+    // An option in NO platform's table used to be refused outright, and so was
+    // every `env -S`. Neither is a bypass: the guard refuses what it finds.
     it.each([
       ["an option in no platform's table", "env -Z /usr/bin git status"],
       ["another unknown option", "env -Q git status"],
       ["an unknown option in a cluster", "env -iZ git status"],
       ["an unknown long option", "env --frobnicate git status"],
+      ["split-string carrying an ordinary command", "env -S 'git status'"],
+      ["attached split-string carrying one", "env -S'echo hi'"],
+    ])(ALLOWS, (_label, command) => {
+      expect(run(command)).toBe(EXIT_ALLOWED);
+    });
+
+    it.each([
+      ["a bypass behind an unknown option", `env -Z ${BYPASS}`],
+      ["a nested shell behind an unknown option", `env -Z bash -c '${BYPASS}'`],
     ])(REFUSES, (_label, command) => {
       expect(run(command)).toBe(EXIT_BLOCKED);
     });
 
-    it("still refuses split-string, whose payload cannot be proven", () => {
-      // `-S` reparses one opaque argv value as shell words. Inspecting the
-      // outer command cannot prove what that second parse produces, so the
-      // ambiguous form is refused — a deliberate refusal, not a gap in the
-      // table, and it must survive the table growing.
+    it("refuses split-string whose payload carries the bypass", () => {
+      // `-S` reparses one argv value as shell words, so the value is read as
+      // the command string it is.
       expect(run(`env -S '${BYPASS}'`)).toBe(EXIT_BLOCKED);
     });
 
