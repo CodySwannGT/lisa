@@ -1151,7 +1151,7 @@
     "plugins/src/base/hooks/guard-dedupe.bash":
       "b8f7c0a215d144f42e579d08c90edd159620e94c250aa27a1a8ca6206f1e9993",
     "plugins/src/base/hooks/host-name-command-context.mjs":
-      "6eb5bb8503a40addc574898c4422bf4d48925a18b79219ef4dc8e150d3d40019",
+      "0f1dc59d2fad20fbcface66ffa1841c34b6bcca5d163e98c560466bceb3252f4",
     "plugins/src/base/hooks/inject-flow-context.sh":
       "f4ab07065762d592c0fc36be2e4918e767b293aaa4094b9d85d69010576c6dbf",
     "plugins/src/base/hooks/inject-resolved-config.mjs":

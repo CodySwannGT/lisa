@@ -145,6 +145,16 @@ describe("it does not treat a read as a write (#5229)", () => {
       "a write whose verb is an expansion",
       `gh issue $verb 1 --repo CodySwannGT/lisa --body "${FIXTURE_NAME}"`,
     ],
+    [
+      // The word may expand to `--input=<file>` or any other option.
+      "a GraphQL call with an unresolved option word beside a literal query",
+      `gh api graphql $EXTRA -f query='{viewer{login}}' -f body=${FIXTURE_NAME}`,
+    ],
+    [
+      // The whole field may expand to a second `query=` document.
+      "a GraphQL call with an unresolved field beside a literal query",
+      `gh api graphql -f query='{viewer{login}}' -f $FIELD -f body=${FIXTURE_NAME}`,
+    ],
   ])("still inspects %s", (_label, command) => {
     expect(runHook(command).status).toBe(EXIT_BLOCKED);
   });
