@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [8.10.20](https://github.com/CodySwannGT/lisa/compare/v8.10.19...v8.10.20) (2026-11-30)
+
+
+### Bug Fixes
+
+* **hooks:** answer the eight review findings on the leftovers change ([4e5564d](https://github.com/CodySwannGT/lisa/commit/4e5564da8776cd34cafd23ff0e3bb3b47ff7aee1)), closes [CodySwannGT/lisa#5238](https://github.com/CodySwannGT/lisa/issues/5238) [CodySwannGT/lisa#5238](https://github.com/CodySwannGT/lisa/issues/5238)
+
 ### [8.10.19](https://github.com/CodySwannGT/lisa/compare/v8.10.18...v8.10.19) (2026-11-30)
 
 
