@@ -129,10 +129,15 @@ describe("memo directory trust", () => {
   });
 });
 
+/** A command the worktree wrapper hands to its classifier. */
+const REACHES_CLASSIFIER = "rg commit";
+
 describe("complete verdict source identity", () => {
   it.each([0, 2])(
     "the real worktree wrapper hashes its classifier (verdict %i)",
     verdict => {
+      // The wrapper starts its classifier only for a command that may commit
+      // or push (CodySwannGT/lisa#5228), so the payload has to be one.
       const world = makeWorld();
       const dispatcher = installChannel(world, DISPATCHER);
       const plugin = installChannel(world, PLUGIN);
@@ -150,12 +155,12 @@ process.exit(${channel === dispatcher ? 0 : verdict});
 `
         );
       }
-      run(world, dispatcher, HARMLESS);
-      run(world, plugin, HARMLESS);
+      run(world, dispatcher, REACHES_CLASSIFIER);
+      run(world, plugin, REACHES_CLASSIFIER);
       nextToolCall(world);
       drainEvaluations(world);
-      expect(run(world, dispatcher, HARMLESS)).toBe(0);
-      expect(run(world, plugin, HARMLESS)).toBe(verdict);
+      expect(run(world, dispatcher, REACHES_CLASSIFIER)).toBe(0);
+      expect(run(world, plugin, REACHES_CLASSIFIER)).toBe(verdict);
       expect(drainEvaluations(world)).toEqual(
         verdict === 0 ? [DISPATCHER] : [DISPATCHER, PLUGIN]
       );

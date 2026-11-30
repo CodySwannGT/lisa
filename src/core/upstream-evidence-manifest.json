@@ -389,9 +389,9 @@
     "all/copy-overwrite/scripts/lisa-hooks/sonar-secrets.sh":
       "18e1d963d4416ccd247158e6a4bfcf43234f47faeb3a4654b5a6c78001ab8ef5",
     "all/copy-overwrite/scripts/lisa-hooks/worktree-binding-guard.mjs":
-      "56eab2a3784720d0c84effe617ef78453b61c613f103e090dbcc57933e47cdd0",
+      "879b03cfdbab95144cf642f888d3d60eea93c01cb2fc100cd65f3e8c6bb272b0",
     "all/copy-overwrite/scripts/lisa-hooks/worktree-binding-guard.sh":
-      "2fe0a765030bd2b47122021ba3505fbbea1f60002c4e1ed9f0fc4f5b2f786253",
+      "57981a18f7e4f96c52d3778bf7548cf3d5c986da110375ae4e341f10b091f0c9",
     "all/copy-overwrite/scripts/lisa-lint-staged-preflight.mjs":
       "f97dec544a99a2db7ea9d7f7eff183ac9276490eb4cf29b5271d4b3180c63abf",
     "all/copy-overwrite/scripts/lisa-npm-updater.mjs":
@@ -1197,9 +1197,9 @@
     "plugins/src/base/hooks/withdrawn-rulings.sh":
       "cedc3887ab6858bd23d5f10c81707f942bc1d1c731b4df8591836e39ecccd2ce",
     "plugins/src/base/hooks/worktree-binding-guard.mjs":
-      "976e7f2801aed9beb7c67f0170b9eedd6a039d1c78dcf44921a455d51b3f1e31",
+      "77a7e36675d836d94309ee8b52196fb65f02fab5ec1923a7522f0459897450d6",
     "plugins/src/base/hooks/worktree-binding-guard.sh":
-      "9ff49d44190075b773670e6bd038cb7cac1048a5680d37570b0e7397ed20253c",
+      "a8b9d230d153cd26a8bd53b29b32ceaa96b18ea753b4346ad3bc9fc2b379625f",
     "plugins/src/base/rules/eager/00-rule-index.md":
       "95e8935ea0f7edbbcd0b626d67a252e01543073d4db0f006356edacf6fd7873f",
     "plugins/src/base/rules/eager/base-rules.md":
@@ -13950,6 +13950,7 @@
     "tests/unit/hooks/worktree-binding-first-call.test.ts": true,
     "tests/unit/hooks/worktree-binding-first-write-race.test.ts": true,
     "tests/unit/hooks/worktree-binding-guard-script-reach.test.ts": true,
+    "tests/unit/hooks/worktree-binding-guard-wiring.test.ts": true,
     "tests/unit/hooks/worktree-binding-guard-wrapper.test.ts": true,
     "tests/unit/hooks/worktree-binding-guard.test.ts": true,
     "tests/unit/hooks/worktree-binding-inert-source-data.test.ts": true,

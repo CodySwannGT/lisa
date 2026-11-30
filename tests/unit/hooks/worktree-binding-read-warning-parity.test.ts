@@ -35,6 +35,12 @@ const GUARD = "worktree-binding-guard";
 /** The marker the read warning carries and no refusal does. */
 const READ_WARNING = "allowed a READ-ONLY command";
 
+/** Reaches the classifier through the wrapper: it may commit. */
+const COMMIT = "git commit -m x";
+
+/** A provable read the wrapper still hands over, because it names a commit. */
+const READ_NAMING_COMMIT = "rg commit";
+
 /** The dispatcher a host project runs every guard through. */
 const DISPATCHER = "lisa-enforcement-fallback.sh";
 
@@ -189,10 +195,10 @@ describe("worktree-binding read warning through the repository dispatcher", () =
     const fixture = buildFixture();
     const host = hostProject();
     const claude = { CLAUDECODE: "1" };
-    expect(
-      dispatch(host, fixture, fixture.a, WRITE_COMMAND, claude).status
-    ).toBe(ALLOWED);
-    const read = dispatch(host, fixture, fixture.b, "rg foo", claude);
+    expect(dispatch(host, fixture, fixture.a, COMMIT, claude).status).toBe(
+      ALLOWED
+    );
+    const read = dispatch(host, fixture, fixture.b, READ_NAMING_COMMIT, claude);
     expect(read.status).toBe(ALLOWED);
     const context = JSON.parse(read.stdout).hookSpecificOutput
       .additionalContext;
@@ -205,15 +211,25 @@ describe("worktree-binding read warning through the repository dispatcher", () =
   it("allows the read with no context JSON where the runtime is not Claude Code", () => {
     const fixture = buildFixture();
     const host = hostProject();
-    expect(dispatch(host, fixture, fixture.a, WRITE_COMMAND).status).toBe(
-      ALLOWED
-    );
-    const read = dispatch(host, fixture, fixture.b, "git status");
+    expect(dispatch(host, fixture, fixture.a, COMMIT).status).toBe(ALLOWED);
+    const read = dispatch(host, fixture, fixture.b, READ_NAMING_COMMIT);
     expect(read.status).toBe(ALLOWED);
     expect(read.stdout).toBe("");
     expect(read.stderr).toContain(READ_WARNING);
-    expect(dispatch(host, fixture, fixture.b, "bun install").status).toBe(
-      BLOCKED
-    );
+    expect(dispatch(host, fixture, fixture.b, "git push").status).toBe(BLOCKED);
+  });
+
+  it("no longer checks a command that neither commits nor pushes", () => {
+    // CodySwannGT/lisa#5228: the wrapper the dispatcher runs exits before the
+    // classifier, so a mismatched tree draws neither a refusal nor a warning.
+    const fixture = buildFixture();
+    const host = hostProject();
+    expect(dispatch(host, fixture, fixture.a, COMMIT).status).toBe(ALLOWED);
+    for (const command of ["git status", WRITE_COMMAND, "bun install"]) {
+      const result = dispatch(host, fixture, fixture.b, command);
+      expect(result.status, command).toBe(ALLOWED);
+      expect(result.stderr, command).not.toContain(GUARD);
+    }
+    expect(dispatch(host, fixture, fixture.b, COMMIT).status).toBe(BLOCKED);
   });
 });
