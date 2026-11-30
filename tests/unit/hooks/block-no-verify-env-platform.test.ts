@@ -135,11 +135,25 @@ describe("block-no-verify.sh env option tables", () => {
       ["an unknown long option", "env --frobnicate git status"],
       ["split-string carrying an ordinary command", "env -S 'git status'"],
       ["attached split-string carrying one", "env -S'echo hi'"],
+      // env splits only the -S operand and has no `;`: the last argument goes
+      // to printf unchanged, so the git inside it never runs.
+      [
+        "split-string followed by an argument that only mentions a bypass",
+        `env -S 'printf %s' 'example ; ${BYPASS}'`,
+      ],
     ])(ALLOWS, (_label, command) => {
       expect(run(command)).toBe(EXIT_ALLOWED);
     });
 
     it.each([
+      [
+        "split-string running a nested shell",
+        "env -S 'bash -c \"git commit -n\"'",
+      ],
+      [
+        "split-string with the bypass in later arguments",
+        "env -S git commit --no-verify -m x",
+      ],
       ["a bypass behind an unknown option", `env -Z ${BYPASS}`],
       ["a nested shell behind an unknown option", `env -Z bash -c '${BYPASS}'`],
     ])(REFUSES, (_label, command) => {

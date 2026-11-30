@@ -381,7 +381,7 @@
     "all/copy-overwrite/scripts/lisa-hooks/block-managed-file-edits.sh":
       "c74174b2a0893338dc63636ed2905bc2c9aff393f4bb3036acf512f62a41fbe1",
     "all/copy-overwrite/scripts/lisa-hooks/block-no-verify.sh":
-      "17e0e6165beb0a00908aba240b1f85b0dab34004e9170d81c6a3ae99e18696ed",
+      "531ff96f0249ded44d04130496d81f2cf68df5045ef3d84da872dce3b8f115a7",
     "all/copy-overwrite/scripts/lisa-hooks/discharge-work-item-gates.sh":
       "17e67b20a3200c283a6192493ff03391df8c7d80363d97295c3f2421f050e88b",
     "all/copy-overwrite/scripts/lisa-hooks/guard-dedupe.bash":
@@ -1135,9 +1135,9 @@
     "plugins/src/base/hooks/block-masked-exit-status.sh":
       "41116910e14f276f52dce6238d2213cc0eb47d5dfaa730938d75bc512138cd5a",
     "plugins/src/base/hooks/block-no-verify.agy.sh":
-      "41a5b8404c112736b20722e70b0a50f17f708e97e86081ac98b20a62b03fe9cd",
+      "ca3f4e0dcb93144868fb667535a9a9200477d32d8fd6ca6f04713117cbdb9510",
     "plugins/src/base/hooks/block-no-verify.sh":
-      "357ac6fc64c004e475005c947e5b9f7bc2c954b20329b230b1ca9c4dbba9bd0c",
+      "5cc9fd4a69ad329e43f0f70fe23de4ca05208cd752bb6823a8503906bd491b05",
     "plugins/src/base/hooks/cleanup-stale-worktrees.sh":
       "1dc1aa62e5873acba5471195710e2a5594091b94dc36287875ace14e0e2cd2d3",
     "plugins/src/base/hooks/debug-hook.sh":

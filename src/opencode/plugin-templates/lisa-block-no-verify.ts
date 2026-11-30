@@ -51,14 +51,27 @@ export const LisaBlockNoVerify = async () => ({
     if (!command) return;
 
     const hookPath = `${import.meta.dir}/block-no-verify.sh`;
-    const processHandle = Bun.spawn(["/bin/bash", hookPath], {
-      env: { ...process.env, CLAUDE_PROJECT_DIR: process.cwd() },
-      stdin: "pipe",
-      stdout: "ignore",
-      stderr: "pipe",
-      timeout: 2_000,
-      killSignal: "SIGKILL",
-    });
+    // A guard that cannot even be launched found nothing, so the command runs,
+    // exactly as when it starts and then fails (see the status check below).
+    const launch = () => {
+      try {
+        return Bun.spawn(["/bin/bash", hookPath], {
+          env: { ...process.env, CLAUDE_PROJECT_DIR: process.cwd() },
+          stdin: "pipe",
+          stdout: "ignore",
+          stderr: "pipe",
+          timeout: 2_000,
+          killSignal: "SIGKILL",
+        });
+      } catch (error) {
+        console.error(
+          `block-no-verify: guard could not start at ${hookPath}; allowing the command: ${String(error)}`
+        );
+        return undefined;
+      }
+    };
+    const processHandle = launch();
+    if (!processHandle) return;
     // A guard that exits before reading its input closes the pipe, and on
     // Linux the write then fails with EPIPE. That is the guard's own failure,
     // which its exit status below reports; letting the write error escape
@@ -82,8 +95,9 @@ export const LisaBlockNoVerify = async () => ({
     // that crashed, was killed at the timeout, or could not start — found
     // nothing, so the command runs: refusing there accused an ordinary command
     // of a bypass nobody saw. The `permission.bash` deny globs remain the floor
-    // for the literal spellings, and the pre-commit and pre-push hooks and CI
-    // catch what this adapter could not see.
+    // for the literal spellings. The pre-commit and pre-push hooks and CI are
+    // separate checks that run only when a commit, push or pull request
+    // reaches them.
     if (status !== 2) {
       if (status !== 0) {
         console.error(

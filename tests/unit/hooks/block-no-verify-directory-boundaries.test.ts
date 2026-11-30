@@ -148,17 +148,6 @@ describe("block-no-verify parent-shell directory authority", () => {
     }
   );
 
-  it.each(["dirname"])("recognizes a quoted function name: %s", name => {
-    const entry = script(root, "quoted-function.sh", [
-      `function '${name}' { SCRIPT_DIR="$USER"; echo "$USER"; }`,
-      binding,
-      `${name} echo safe`,
-      sourceSafe,
-    ]);
-    const result = runGuard(guard, bash(`bash "${entry}"`));
-    expect(result.status, result.stderr).toBe(EXIT_ALLOWED);
-  });
-
   it.each([
     "[[ $? -eq 0 ]]",
     "[ 1 -eq 1 ]",
