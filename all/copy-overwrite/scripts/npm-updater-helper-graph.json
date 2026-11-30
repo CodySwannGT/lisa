@@ -20,11 +20,10 @@
   },
   "members": {
     "check-threshold-ratchet.mjs": {
-      "sha256": "62add29cbcca6ac6b2346120393d41e219267f74d7ea6c66dc1482c5dbdb118a",
+      "sha256": "b400cf6a2d12025d5f3f9ea6bb55e2d34b1a206bb5c38073e8e723a78cfe7f52",
       "staticImports": [
         "node:child_process",
         "node:fs",
-        "node:path",
         "node:url",
         "threshold-ratchet-compare.mjs",
         "threshold-ratchet-families.mjs"
@@ -1778,7 +1777,7 @@
       "children": []
     },
     "threshold-ratchet-families.mjs": {
-      "sha256": "b9e64446a177616c365d04f21f3c3a1488975843be828fd72d9c9f5d331a22e3",
+      "sha256": "047dfe787956047d48e2cb52124e646246b7c987933a9f1cd61d0e44146ba528",
       "staticImports": [],
       "dynamicImports": [],
       "children": []

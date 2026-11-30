@@ -1,6 +1,6 @@
 /**
- * Tests for the threshold ratchet's enforcement-layer wiring: the plugin
- * hook manifest registration, husky/lefthook pre-commit backstops, the CI
+ * Tests for the threshold ratchet's enforcement-layer wiring: the
+ * husky/lefthook pre-commit backstops, the push gate's entry point, the CI
  * gate in both reusable quality workflows, and byte-identical parity
  * between the canonical modules and their stack-template copies.
  * Comparator behavior lives in threshold-ratchet.test.ts (Tier 1) and
@@ -80,21 +80,6 @@ describe("threshold-ratchet wiring", () => {
     }
   });
 
-  it("registers the PostToolUse hook in the base plugin manifest", () => {
-    const manifest = JSON.parse(
-      read("plugins/src/base/.claude-plugin/plugin.json")
-    );
-    const postToolUse: Array<{
-      matcher?: string;
-      hooks: Array<{ command: string }>;
-    }> = manifest.hooks.PostToolUse;
-    const entry = postToolUse.find(e =>
-      e.hooks.some(h => h.command.includes("threshold-ratchet.sh"))
-    );
-    expect(entry).toBeDefined();
-    expect(entry?.matcher).toBe("Edit|Write|NotebookEdit|Bash");
-  });
-
   it("wires the husky pre-commit backstop", () => {
     const preCommit = read("typescript/copy-contents/.husky/pre-commit");
     expect(preCommit).toContain(ENTRY_TEMPLATE_NAME);
@@ -144,9 +129,22 @@ describe("threshold-ratchet wiring", () => {
     }
   });
 
-  it("ships the hook wrapper alongside the comparator in the base plugin", () => {
-    expect(
-      fs.existsSync(path.join(REPO_ROOT, HOOKS_REL, "threshold-ratchet.sh"))
-    ).toBe(true);
+  it("keeps the comparator where the push gate runs it", () => {
+    // `check:thresholds` is what the `threshold-monotonicity` gate runs at
+    // push. The agent-time wrapper beside it was removed (#5227); its absence
+    // is pinned in tests/unit/hooks/threshold-ratchet-no-agent-layer.test.ts.
+    const scripts = JSON.parse(read("package.json")).scripts as Record<
+      string,
+      string
+    >;
+    expect(scripts["check:thresholds"]).toBe(
+      `node ${HOOKS_REL}/threshold-ratchet.mjs --base HEAD^`
+    );
+    for (const module of ["threshold-ratchet.mjs", ...RATCHET_MODULES]) {
+      expect(
+        fs.existsSync(path.join(REPO_ROOT, HOOKS_REL, module)),
+        module
+      ).toBe(true);
+    }
   });
 });

@@ -377,13 +377,60 @@ function findingsIn(source, detector) {
 }
 
 /**
+ * Name one write the way the agent typed it, so a refusal inside a loop or a
+ * chain of reads says which command it is about (#5229).
+ * @param context - One parsed gh call.
+ * @returns For example `gh issue comment` or `gh api graphql`.
+ */
+function describeWrite(context) {
+  return ["gh", ...context.positional.slice(0, 2).map(word => word.value)].join(
+    " "
+  );
+}
+
+/**
+ * The relative files a write would publish, which cannot be read honestly when
+ * the command's working directory is unknown.
+ *
+ * On `gh api`, `-F` is a field: `key=value` is a value and only a prose
+ * `key=@path` is a file. Read as a bare path, a plain variable such as
+ * `-F n=$n` inside a loop was refused as an unreadable body file (#5229).
+ * @param context - One parsed gh call.
+ * @returns Relative paths, empty when every input is absolute or inline.
+ */
+function relativeBodyFiles(context) {
+  const fieldsApply = context.noun === "api" || context.noun === undefined;
+  return [...context.flags, ...(fieldsApply ? context.fieldOccurrences : [])]
+    .flatMap(([flag, item]) => {
+      const field =
+        fieldsApply && FIELD_FLAGS.has(flag)
+          ? /^([^=]+)=@(.+)$/u.exec(item.value)
+          : null;
+      const plainApiField =
+        context.noun === "api" &&
+        FIELD_FLAGS.has(flag) &&
+        /^[\w.[\]-]+=/u.test(item.value);
+      return [
+        field !== null && PROSE_FIELDS.has(field[1]) ? field[2] : undefined,
+        FILE_FLAGS.has(flag) && !plainApiField
+          ? item.value.replace(/^@/, "")
+          : undefined,
+      ];
+    })
+    .filter(file => file !== undefined && !path.isAbsolute(file));
+}
+
+/**
  * Render the refusal an agent will act on.
- * @param findings - Every violation found.
+ * @param findings - Every violation found, each naming its write when known.
  * @returns The message body.
  */
 export function formatRefusal(findings) {
   const located = findings
-    .map(hit => `  ${hit.origin}:${hit.line} — "${hit.match}" (${hit.reason})`)
+    .map(
+      hit =>
+        `  ${hit.write === undefined ? "" : `${hit.write}: `}${hit.origin}:${hit.line} — "${hit.match}" (${hit.reason})`
+    )
     .join("\n");
   return `BLOCKED: this tracker write names a host project.
 
@@ -423,34 +470,18 @@ export async function evaluate(command, projectDir) {
           "block-host-name-leak: host-name denylist not found (no built dist/ or installed package); host-identity enforcement is NOT active",
       };
     }
+    const write = describeWrite(context);
     // Without a known cwd a relative file cannot be inspected honestly. Keep
     // protection, and name the unread input instead of claiming the text clean.
-    if (
-      context.cwd === undefined &&
-      [
-        ...context.flags,
-        ...(context.noun === "api" || context.noun === undefined
-          ? context.fieldOccurrences
-          : []),
-      ].some(([flag, item]) => {
-        const field =
-          (context.noun === "api" || context.noun === undefined) &&
-          FIELD_FLAGS.has(flag)
-            ? /^([^=]+)=@(.+)$/u.exec(item.value)
-            : null;
-        const files = [
-          field !== null && PROSE_FIELDS.has(field[1]) ? field[2] : undefined,
-          FILE_FLAGS.has(flag) && (context.noun !== "api" || field === null)
-            ? item.value.replace(/^@/, "")
-            : undefined,
-        ];
-        return files.some(file => file !== undefined && !path.isAbsolute(file));
-      })
-    ) {
+    const unread = context.cwd === undefined ? relativeBodyFiles(context) : [];
+    if (unread.length > 0) {
       return {
         code: EXIT_BLOCKED,
-        message:
-          "BLOCKED: the working directory for this tracker write's body file could not be resolved. Use a literal directory and readable body file so the host-name guard can inspect it.",
+        message: `BLOCKED: the working directory for this tracker write's body file could not be resolved.
+
+  ${write}: cannot read ${unread.map(file => `"${file}"`).join(", ")}
+
+Use a literal directory and readable body file so the host-name guard can inspect it.`,
       };
     }
     findings.push(
@@ -458,7 +489,9 @@ export async function evaluate(command, projectDir) {
         context.tokens,
         context.cwd ?? projectDir,
         context.noun
-      ).flatMap(source => findingsIn(source, detector))
+      )
+        .flatMap(source => findingsIn(source, detector))
+        .map(hit => ({ ...hit, write }))
     );
   }
   if (findings.length === 0) return { code: EXIT_ALLOWED };

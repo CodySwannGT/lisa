@@ -5,12 +5,16 @@
 /**
  * Threshold ratchet gate — quality thresholds may tighten, never weaken.
  *
- * Deterministic comparator shared by three enforcement layers:
- *   1. Agent-time soft block: PostToolUse hook via threshold-ratchet.sh
- *      (`--hook`, exit 2 on weakening so the agent gets actionable feedback).
- *   2. Pre-commit backstop: husky / lefthook (`--staged`, exit 1).
- *   3. CI gate: reusable quality workflows (`--base <ref>`, exit 1),
- *      comparing against the merge-base so nothing weakened lands in a PR.
+ * Deterministic comparator shared by the layers where a loosened threshold
+ * becomes durable:
+ *   1. Commit: husky / lefthook (`--staged`, exit 1).
+ *   2. Push and CI: the `threshold-monotonicity` gate and the reusable quality
+ *      workflows (`--base <ref>`, exit 1), comparing against the merge-base so
+ *      nothing weakened lands in a PR.
+ *
+ * There is no agent-time layer. One ran after every edit and shell command
+ * until CodySwannGT/lisa#5227 removed it: a loosened threshold does no harm
+ * until it is committed, and every moment from there on is covered above.
  *
  * Tier 1 — designed tunables: vitest/jest/simplecov/e2e thresholds
  * (minimums) and eslint/rubocop thresholds (maximums). Tier 2 — stryker's
@@ -46,8 +50,8 @@
  * that a person approved. See `settleAddedExceptions`.
  *
  * "Merged" has to mean the same thing at commit as it does in a pull request.
- * `--staged` and `--hook` baseline against HEAD, which is whatever the branch
- * last committed, so there an entry counts only when a protected branch
+ * `--staged` baselines against HEAD, which is whatever the branch last
+ * committed, so there an entry counts only when a protected branch
  * (the remote's default branch, or a `deploy.branches` branch) also holds it
  * as the remote last reported it. See `protectedBranchRefs`. `key: "*"`
  * allows every key in the file, and reports as file-wide so it is not mistaken
@@ -76,7 +80,6 @@
  */
 import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
-import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   extractAllowEntries,
@@ -151,10 +154,10 @@ const NO_RENAMES = "--no-renames";
  * DEADLINE and nothing else.
  *
  * The deadline is written inline rather than imported. This file is
- * materialized from `plugins/src/base/hooks/` into two stack lanes AND runs as
- * an agent-time hook inside a plugin payload, which has no `./lib/` to import
- * from — the same accommodation `preflight-secrets.mjs` makes, and the same one
- * the entry guard below is written out for.
+ * materialized from `plugins/src/base/hooks/` into the stack lanes AND ships
+ * inside a plugin payload, which has no `./lib/` to import from — the same
+ * accommodation `preflight-secrets.mjs` makes, and the same one the entry
+ * guard below is written out for.
  * @param {string[]} args Git arguments
  * @param {string} [cwd] Working directory
  * @returns {string | null} Captured stdout, or null when git failed
@@ -180,15 +183,13 @@ function git(args, cwd) {
 
 /**
  * Resolve mode-specific candidate files and content readers.
- * @param {"hook"|"staged"|"base"} mode Comparison mode
+ * @param {"staged"|"base"} mode Comparison mode
  * @param {string} root Repo root
  * @param {string | undefined} baseRef Base ref (base mode only)
- * @param {string[] | undefined} onlyFiles Restrict to these repo-relative
- *   paths (hook mode with a known edited file)
  * @returns {{ files: string[], baselineRef: string, readCurrent: (f: string) => string | null } | null}
  *   The comparison plan, or null when git state can't support the mode
  */
-function resolvePlan(mode, root, baseRef, onlyFiles) {
+function resolvePlan(mode, root, baseRef) {
   if (mode === "staged") {
     const diff = git(["diff", "--cached", NAME_ONLY, NO_RENAMES], root);
     if (diff === null) return null;
@@ -198,41 +199,15 @@ function resolvePlan(mode, root, baseRef, onlyFiles) {
       readCurrent: f => git(["show", `:${f}`], root),
     };
   }
-  if (mode === "base") {
-    if (!baseRef) return null;
-    const mergeBase = git(["merge-base", baseRef, "HEAD"], root)?.trim();
-    if (!mergeBase) return null;
-    const diff = git(["diff", NAME_ONLY, NO_RENAMES, mergeBase, "HEAD"], root);
-    if (diff === null) return null;
-    return {
-      files: diff.split("\n").filter(Boolean),
-      baselineRef: mergeBase,
-      readCurrent: f => git(["show", `HEAD:${f}`], root),
-    };
-  }
-  const diff = git(["diff", NAME_ONLY, NO_RENAMES, "HEAD"], root);
+  if (!baseRef) return null;
+  const mergeBase = git(["merge-base", baseRef, "HEAD"], root)?.trim();
+  if (!mergeBase) return null;
+  const diff = git(["diff", NAME_ONLY, NO_RENAMES, mergeBase, "HEAD"], root);
   if (diff === null) return null;
   return {
-    files: onlyFiles ?? diff.split("\n").filter(Boolean),
-    baselineRef: "HEAD",
-    readCurrent: f => {
-      try {
-        // Inside the repository only, by REAL location: the name can come
-        // from an allow entry, and a `..` segment or a symlink must not make
-        // this read a file somewhere else and print what it holds.
-        const home = fs.realpathSync(root);
-        const target = fs.realpathSync(path.resolve(root, f));
-        if (!target.startsWith(home + path.sep)) return null;
-        // Regular files only. Reading a named pipe would block for ever, and
-        // a hook that hangs wedges the agent session it is advising.
-        if (!fs.statSync(target).isFile()) return null;
-        return fs.readFileSync(target, "utf-8");
-      } catch {
-        // probe-direction: fail-closed — an unreadable current file compares as
-        // absent against the baseline, which is the strict side of the ratchet.
-        return null;
-      }
-    },
+    files: diff.split("\n").filter(Boolean),
+    baselineRef: mergeBase,
+    readCurrent: f => git(["show", `HEAD:${f}`], root),
   };
 }
 
@@ -319,11 +294,11 @@ function isPromotion(root, baselineConfig, baseRef, headRef) {
  * Resolve the allow list and say where it came from.
  * @param {string} root Repo root
  * @param {string} baselineRef Ref the comparison baselines against
- * @param {"hook"|"staged"|"base"} mode Comparison mode
+ * @param {"staged"|"base"} mode Comparison mode
  * @param {string | undefined} baseRef Base ref (base mode only)
  * @param {string | undefined} headRef Head ref (base mode only)
  * @returns {{ entries: object[], unmerged: object[], protectedRefs: string[], promotion: boolean, note: string | null, humanGateMode: string }}
- *   Entries to honour, entries only this branch holds (local modes), the
+ *   Entries to honour, entries only this branch holds (staged mode), the
  *   protected refs consulted for that, whether this is a promotion, an audit
  *   line to print when the entries came from anywhere but the baseline, and
  *   the baseline's `humanGate.mode`
@@ -436,7 +411,7 @@ function originWasFetched(root) {
 }
 
 /**
- * The allow list for the local modes (`--staged`, `--hook`).
+ * The allow list for the local mode (`--staged`).
  *
  * HEAD's entries, minus those no protected branch holds yet. Two cases have
  * no protected branch to ask, and they are opposite:
@@ -513,14 +488,10 @@ function partitionCarriedEntries(findings, promotion) {
 /**
  * Decide the exit code when the ratchet cannot determine what changed.
  *
- * `staged` and `base` are enforcement gates — pre-commit and CI. A gate that
+ * Both modes are enforcement gates — pre-commit, and push and CI. A gate that
  * cannot see the change set has not found the change set clean, and returning 0
  * reports exactly that. It fails closed, loudly.
- *
- * `hook` is advisory feedback to an agent mid-edit, fires on every tool call,
- * and blocks nothing downstream. Failing it closed on a transient git hiccup
- * would turn a hint into an outage, so it stays permissive — but still says so.
- * @param {"hook"|"staged"|"base"} mode Comparison mode
+ * @param {"staged"|"base"} mode Comparison mode
  * @param {string} reason What could not be determined
  * @returns {number} Process exit code
  */
@@ -528,7 +499,6 @@ function undeterminable(mode, reason) {
   process.stderr.write(
     `threshold-ratchet: ${reason}; the ratchet could not run in ${mode} mode\n`
   );
-  if (mode === "hook") return 0;
   process.stderr.write(
     "threshold-ratchet: failing closed — an enforcement gate that cannot read the change set has not verified it\n"
   );
@@ -537,17 +507,16 @@ function undeterminable(mode, reason) {
 
 /**
  * Run the ratchet for a mode, print the report, and return the exit code.
- * @param {"hook"|"staged"|"base"} mode Comparison mode
+ * @param {"staged"|"base"} mode Comparison mode
  * @param {string | undefined} [baseRef] Base ref (base mode only)
- * @param {string[] | undefined} [onlyFiles] Restrict to these paths (hook mode)
  * @param {string | undefined} [headRef] Head ref (base mode only), used solely
  *   to recognise a promotion between deploy-chain branches
- * @returns {number} Process exit code (2 for hook mode, 1 otherwise; 0 clean)
+ * @returns {number} Process exit code (1 on a refusal, 0 clean)
  */
-function run(mode, baseRef, onlyFiles, headRef) {
+function run(mode, baseRef, headRef) {
   const root = git(["rev-parse", "--show-toplevel"])?.trim();
   if (!root) return undeterminable(mode, "not a git repository");
-  const plan = resolvePlan(mode, root, baseRef, onlyFiles);
+  const plan = resolvePlan(mode, root, baseRef);
   if (!plan) return undeterminable(mode, "could not resolve the changed files");
 
   const watched = plan.files.filter(f => familyFor(f));
@@ -599,7 +568,7 @@ function run(mode, baseRef, onlyFiles, headRef) {
     reportAllowList(allow.entries);
     return 0;
   }
-  return reportFindings(findings, allow, mode, plan.readCurrent);
+  return reportFindings(findings, allow, plan.readCurrent);
 }
 
 /**
@@ -627,49 +596,15 @@ function reportAllowList(entries) {
 }
 
 /**
- * Write a passing run's lines where their reader will see them.
- *
- * At commit and in CI that is stdout. An agent-time hook that exits 0 is a
- * different matter: the runtime shows the agent nothing from stdout unless it
- * is the hook reply object, so a notice printed as plain text there reaches
- * nobody. When the run recorded a new exception, hook mode therefore answers
- * with the reply object and puts every line in `additionalContext`. Without a
- * notice it prints plain lines exactly as it always has.
- *
- * Parity: the reply object is the Claude Code and Codex hook contract. A
- * runtime that does not read it shows the JSON text or nothing; the commit and
- * pull-request layers print the same notice in plain text there.
- * @param {string[]} lines Lines to deliver
- * @param {boolean} asHookReply Whether to wrap them in the hook reply object
- * @returns {void}
- */
-function deliver(lines, asHookReply) {
-  if (lines.length === 0) return;
-  if (!asHookReply) {
-    process.stdout.write(`${lines.join("\n")}\n`);
-    return;
-  }
-  process.stdout.write(
-    `${JSON.stringify({
-      hookSpecificOutput: {
-        hookEventName: "PostToolUse",
-        additionalContext: lines.join("\n"),
-      },
-    })}\n`
-  );
-}
-
-/**
  * Print the verdict for a change that produced findings.
  * @param {object[]} findings Findings from every watched file
  * @param {{ entries: object[], unmerged: object[], protectedRefs: string[], promotion: boolean, note: string | null, humanGateMode: string }} allow
  *   The resolved allow list, its provenance and the baseline's mode
- * @param {"hook"|"staged"|"base"} mode Comparison mode
  * @param {(file: string) => string | null} readCurrent Reads a repository
  *   file as the change has it
- * @returns {number} Process exit code (2 for hook mode, 1 otherwise; 0 clean)
+ * @returns {number} Process exit code (1 on a refusal, 0 clean)
  */
-function reportFindings(findings, allow, mode, readCurrent) {
+function reportFindings(findings, allow, readCurrent) {
   const split = partitionCarriedEntries(findings, allow.promotion);
   const settled = settleAddedExceptions(
     split.rest,
@@ -699,7 +634,7 @@ function reportFindings(findings, allow, mode, readCurrent) {
     ),
     ...recorded.map(item => `threshold-ratchet: ${item.message}`),
   ];
-  deliver(lines, mode === "hook" && recorded.length > 0);
+  if (lines.length > 0) process.stdout.write(`${lines.join("\n")}\n`);
   for (const item of expired) {
     process.stderr.write(`threshold-ratchet: refused — ${item.message}\n`);
   }
@@ -718,36 +653,7 @@ function reportFindings(findings, allow, mode, readCurrent) {
   }
   if (passed) return 0;
   process.stderr.write(`${formatReport(refused, allow.humanGateMode)}\n`);
-  return mode === "hook" ? 2 : 1;
-}
-
-/**
- * Handle `--hook` mode: parse the tool-use event from stdin and scope the
- * check to the edited file (Edit/Write/NotebookEdit) or every changed
- * watched file (Bash).
- * @returns {number} Process exit code
- */
-function runHookMode() {
-  const state = { stdin: "" };
-  try {
-    state.stdin = fs.readFileSync(0, "utf-8");
-  } catch {
-    return 0;
-  }
-  const input = parseJson(state.stdin);
-  if (!input || typeof input !== "object") return 0;
-  if (input.tool_name === "Bash") return run("hook");
-  if (!["Edit", "Write", "NotebookEdit"].includes(input.tool_name)) return 0;
-  const filePath = input.tool_input?.file_path;
-  if (typeof filePath !== "string") return 0;
-  const root = git(["rev-parse", "--show-toplevel"])?.trim();
-  if (!root) return 0;
-  const rel = path
-    .relative(root, path.resolve(filePath))
-    .split(path.sep)
-    .join("/");
-  if (rel.startsWith("..") || !familyFor(rel)) return 0;
-  return run("hook", undefined, [rel]);
+  return 1;
 }
 
 /**
@@ -762,10 +668,9 @@ function main() {
   // `--head` is optional and additive: a caller that omits it gets exactly the
   // behavior that shipped before promotions were recognised, so an older
   // workflow driving a newer script stays strict rather than silently relaxing.
-  if (args[0] === "--base") return run("base", args[1], undefined, headRef);
-  if (args[0] === "--hook") return runHookMode();
+  if (args[0] === "--base") return run("base", args[1], headRef);
   process.stderr.write(
-    "usage: threshold-ratchet.mjs --hook | --staged | --base <ref> [--head <ref>]\n"
+    "usage: threshold-ratchet.mjs --staged | --base <ref> [--head <ref>]\n"
   );
   return 2;
 }
@@ -775,8 +680,8 @@ function main() {
  *
  * The one implementation of this lives at `scripts/lib/invoked-as-script.mjs`,
  * and every other shipped entry point imports it. This file cannot: it is
- * materialized from `plugins/src/base/hooks/`, where it also runs as an
- * agent-time hook, and a plugin payload has no `./lib/` to import from. So the
+ * materialized from `plugins/src/base/hooks/`, where it also ships inside a
+ * plugin payload, and a plugin payload has no `./lib/` to import from. So the
  * rule is written out here rather than pointed at — the same accommodation
  * `preflight-secrets.mjs` makes, for the same reason.
  *

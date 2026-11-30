@@ -238,7 +238,7 @@ describe("the shipped threshold check in a repository on no supported stack", ()
     expect(result.stderr).toContain(LOWERED);
   });
 
-  it("tells the coding agent as soon as it lowers the floor", () => {
+  it("no longer judges an edit as it happens: the agent-time mode is gone", () => {
     const repoPath = host(declaring(60));
     edit(repoPath, declaring(55));
 
@@ -252,7 +252,7 @@ describe("the shipped threshold check in a repository on no supported stack", ()
     );
 
     expect(result.status).toBe(2);
-    expect(result.stderr).toContain(LOWERED);
+    expect(result.stderr).not.toContain(LOWERED);
   });
 });
 

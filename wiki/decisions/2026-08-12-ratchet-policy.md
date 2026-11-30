@@ -28,9 +28,12 @@ This conflicts with shipped Lisa behavior. Lisa ships several ratchet families:
   thresholds, direction `min`).
 - Stryker `thresholds.break` and the mutate-list.
 - The `check-threshold-ratchet.mjs` mechanism itself — "thresholds may tighten, never
-  weaken" — enforced across three layers (PostToolUse hook exit 2, pre-commit, CI vs
+  weaken" — enforced across three layers (pre-commit, the push gate, CI vs
   merge-base), with lowering permitted only via a `thresholdRatchet.allow` entry
-  merged from the baseline side.
+  merged from the baseline side. *Amended 2026-11-29 (#5227):* a fourth,
+  agent-time layer (a PostToolUse hook, exit 2) ran after every edit and shell
+  command and was removed under the proportion principle (#5219); a loosened
+  threshold is caught at commit, at push and in CI.
 
   *Amended 2026-08-13 (#2531):* "from the baseline side" deadlocked the promotion lane.
   On a `dev` → `staging` promotion the baseline is the branch that is behind, so an

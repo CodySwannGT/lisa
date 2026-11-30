@@ -702,16 +702,14 @@ interface Run {
  * Run the ratchet in a fixture repository.
  * @param dir - Repository directory
  * @param args - Mode arguments
- * @param input - Text for stdin (hook mode)
  * @returns Exit status and both streams
  */
-function ratchet(dir: string, args: readonly string[], input?: string): Run {
+function ratchet(dir: string, args: readonly string[]): Run {
   const result = boundedSpawnSync({
     label: `the threshold ratchet ${args.join(" ")}`,
     command: process.execPath,
     args: [path.join(dir, ENTRY), ...args],
     cwd: dir,
-    ...(input === undefined ? {} : { input }),
   });
   return {
     status: result.status,
@@ -751,24 +749,6 @@ describe("an exception that is committed but not merged (#5099)", () => {
     expect(before.stdout).not.toContain(ALLOWED_BY);
     expect(after.status).toBe(0);
     expect(after.stdout).toContain(`allowed by ${SCOPE}`);
-  });
-
-  it("exempts nothing at edit either", () => {
-    const dir = baselineRepo();
-    remoteMainAt(dir, "HEAD");
-    recordThenStageWeakening(dir, configText([liveEntry()]));
-
-    const result = ratchet(
-      dir,
-      ["--hook"],
-      JSON.stringify({
-        tool_name: "Edit",
-        tool_input: { file_path: path.join(dir, ESLINT_FILE) },
-      })
-    );
-
-    expect(result.status).toBe(2);
-    expect(result.stderr).toContain(`${NOT_MERGED} origin/main`);
   });
 
   it("counts an entry held by a deploy branch the default branch declares", () => {
@@ -854,7 +834,6 @@ describe("an exception that is committed but not merged (#5099)", () => {
 
     expect(result.status).toBe(0);
     expect(result.stdout).toContain(`allowed by ${SCOPE}`);
-    expect(result.stdout).not.toContain("hookSpecificOutput");
   });
 
   it("refuses both commits together in a pull request", () => {
@@ -923,7 +902,7 @@ describe("what the check says about a change it refuses (#5099)", () => {
     );
   });
 
-  it("does not read a file outside the repository through a link at edit", () => {
+  it("does not read a file outside the repository through a link at commit", () => {
     const dir = baselineRepo();
     const outside = fs.realpathSync(
       fs.mkdtempSync(path.join(os.tmpdir(), "lisa-ratchet-outside-"))
@@ -936,15 +915,9 @@ describe("what the check says about a change it refuses (#5099)", () => {
       LISA_CONFIG,
       configText([liveEntry({ file: `linked/${ESLINT_FILE}`, key: WRONG_KEY })])
     );
+    git(dir, "add", "-A");
 
-    const result = ratchet(
-      dir,
-      ["--hook"],
-      JSON.stringify({
-        tool_name: "Edit",
-        tool_input: { file_path: path.join(dir, LISA_CONFIG) },
-      })
-    );
+    const result = ratchet(dir, ["--staged"]);
 
     expect(result.status).toBe(0);
     expect(result.stdout).toContain(RECORDED);
@@ -981,22 +954,15 @@ describe("what the check says about a change it refuses (#5099)", () => {
     expect(result.stderr).toContain(COVER_RULE);
   });
 
-  it("answers a passing edit in plain text when nothing was recorded", () => {
+  it("answers a passing commit in plain text when nothing was recorded", () => {
     const dir = baselineRepo(configText([liveEntry()]));
     ceiling(dir, 25);
+    git(dir, "add", "-A");
 
-    const result = ratchet(
-      dir,
-      ["--hook"],
-      JSON.stringify({
-        tool_name: "Edit",
-        tool_input: { file_path: path.join(dir, ESLINT_FILE) },
-      })
-    );
+    const result = ratchet(dir, ["--staged"]);
 
     expect(result.status).toBe(0);
     expect(result.stdout).toContain(`threshold-ratchet: allowed by ${SCOPE}`);
-    expect(result.stdout).not.toContain("hookSpecificOutput");
   });
 });
 

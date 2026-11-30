@@ -21,8 +21,9 @@
 # which is project-blind, enablement-blind and session-blind — hooks load at
 # session start, the record is rewritten on any install. A stand-down keyed on
 # that record switched enforcement off in sessions where the plugin hooks were
-# not loaded, and did it silently. So the dispatcher runs unconditionally and
-# always will.
+# not loaded, and did it silently. So the dispatcher never consults that record.
+# It stands down only on the execution heartbeat written below, and runs in
+# full whenever that heartbeat is absent, stale or unverifiable.
 #
 # What IS observable is EXECUTION. A guard that has already run in this session
 # from a different directory is proof — not inference — that a second channel is
@@ -240,6 +241,46 @@ lisa_guard_dedupe() {
   local self_script="${BASH_SOURCE[1]:-$0}"
   local self_dir="."
   case "$self_script" in */*) self_dir="${self_script%/*}" ;; esac
+
+  # Evidence for the repository dispatcher (CodySwannGT/lisa#5231), per tool and
+  # per guard, so it can stand down instead of repeating a roster that another
+  # channel is already running.
+  #
+  # A guard anything but the dispatcher started is a second channel running
+  # right now, and writes a heartbeat: how many calls the dispatcher's tally
+  # held when this guard looked, so a heartbeat that stops being rewritten goes
+  # stale within two calls, and the directory this guard ran from, so the
+  # dispatcher can refuse evidence from its own trees. The heartbeat speaks for
+  # THIS guard only; the dispatcher runs every guard whose own heartbeat is not
+  # fresh. A guard the dispatcher started carries its marker and writes
+  # nothing, so the fallback cannot vouch for itself. Builtins only — this is
+  # on every guard's path.
+  local live_tool=""
+  local live_tool_pattern="\"tool_name\"[[:space:]]*:[[:space:]]*\"([^\"]+)\""
+  if [[ "$payload" =~ $live_tool_pattern ]]; then
+    live_tool="${BASH_REMATCH[1]}"
+  fi
+  case "$live_tool" in *[!A-Za-z0-9_-]*) live_tool="" ;; esac
+  case "$guard_name" in *[!A-Za-z0-9_-]*) live_tool="" ;; esac
+  if [ -n "$live_tool" ] && [ -z "${LISA_GUARD_DISPATCHED:-}" ]; then
+    local live_heartbeat="$session_dir/plugin-live.$live_tool.$guard_name"
+    # The tally is one mark per dispatcher call; its length is the count.
+    local live_marks=""
+    if [ -f "$session_dir/dispatcher-calls.$live_tool" ]; then
+      IFS= read -r live_marks <"$session_dir/dispatcher-calls.$live_tool" \
+        2>/dev/null || true
+    fi
+    case "$live_marks" in *[!x]*) live_marks="" ;; esac
+    local live_calls="${#live_marks}"
+    case "$self_dir" in
+      /*)
+        if [ ! -L "$live_heartbeat" ]; then
+          { printf '%s\t%s\n' "$live_calls" "$self_dir" >"$live_heartbeat"; } \
+            2>/dev/null || true
+        fi
+        ;;
+    esac
+  fi
 
   local channels_file="$session_dir/channels"
   local seen_self=0

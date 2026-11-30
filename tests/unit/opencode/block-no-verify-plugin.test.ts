@@ -170,18 +170,56 @@ describe("OpenCode block-no-verify plugin", () => {
     ).toContain("deny:");
   });
 
-  it("reports a broken policy process as an environment failure", async () => {
+  // A guard that could not run found nothing, so the command is allowed: only
+  // exit 2 — a bypass the guard actually saw — is a refusal. This used to deny
+  // `git status` with "guard environment failure".
+  it("allows the command when the policy process is broken", async () => {
     await fs.writeFile(
       path.join(tempDir, SCRIPT_FILENAME),
       "#!/bin/bash\necho policy unavailable >&2\nexit 127\n"
     );
 
-    const verdict = invoke("git status");
-    expect(verdict).toContain(
-      "deny:block-no-verify: guard environment failure"
+    expect(invoke("git status")).toBe("allow");
+  });
+
+  it("allows the command when the guard cannot be launched at all", () => {
+    // A synchronous launch failure used to escape as a rejection, which
+    // cancelled the call although nothing had been found.
+    const program = `
+      const imported = await import("file://" + process.env.PLUGIN_PATH);
+      const plugin = await imported.LisaBlockNoVerify();
+      Bun.spawn = () => { throw new Error("launch refused"); };
+      try {
+        await plugin["tool.execute.before"](
+          { tool: "bash" },
+          { args: { command: "git status" } }
+        );
+        console.log("allow");
+      } catch (error) {
+        console.log("deny:" + String(error?.message ?? error));
+      }
+    `;
+    const result = boundedSpawnSync({
+      label: "bun invoking the block-no-verify plugin with a failing launch",
+      command: BUN_PATH,
+      args: ["-e", program],
+      baseMs: 30_000,
+      cwd: tempDir,
+      env: { ...process.env, PLUGIN_PATH: pluginPath },
+    });
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout.trim()).toBe("allow");
+    expect(result.stderr).toContain("guard could not start");
+    expect(result.stderr).toContain("launch refused");
+  });
+
+  it("still refuses when the policy process reports a bypass it found", async () => {
+    await fs.writeFile(
+      path.join(tempDir, SCRIPT_FILENAME),
+      "#!/bin/bash\necho 'block-no-verify: found it' >&2\nexit 2\n"
     );
-    expect(verdict).toContain("status 127");
-    expect(verdict).toContain(path.join(tempDir, SCRIPT_FILENAME));
+
+    expect(invoke("git status")).toBe("deny:block-no-verify: found it");
   });
 
   // THE FLAKE, MADE DETERMINISTIC. The case above passed or failed on a race:
@@ -189,18 +227,13 @@ describe("OpenCode block-no-verify plugin", () => {
   // adapter's write hit a closed pipe and published "EPIPE: broken pipe" as
   // the verdict. Closing stdin up front and writing more than a pipe buffer
   // (64 KiB on Linux) makes that write fail every time on the platform CI runs.
-  it("reports a policy process that never reads its input as an environment failure", async () => {
+  it("allows the command when the policy process never reads its input", async () => {
     await fs.writeFile(
       path.join(tempDir, SCRIPT_FILENAME),
       "#!/bin/bash\nexec 0<&-\necho policy unavailable >&2\nexit 127\n"
     );
 
-    const verdict = invoke(`git status ${"x".repeat(100_000)}`);
-    expect(verdict).toContain(
-      "deny:block-no-verify: guard environment failure"
-    );
-    expect(verdict).toContain("status 127");
-    expect(verdict).not.toContain("EPIPE");
+    expect(invoke(`git status ${"x".repeat(100_000)}`)).toBe("allow");
   });
 
   // NEGATIVE CONTROLS. A guard that refuses these is not precise, it is broken —

@@ -183,10 +183,13 @@ if [ -f "$ROOT_DIR/scripts/lib/rails-hooks.mjs" ] && \
 fi
 
 # Threshold-ratchet comparator: the canonical implementation lives in the base
-# plugin's hooks/ (agent-time layer). The pre-commit (husky/lefthook) and CI
-# layers in downstream projects run the same file as scripts/
-# check-threshold-ratchet.mjs, delivered via the stack templates. Sync the
-# copies here so they can never drift; a unit test asserts byte-equality.
+# plugin's hooks/. Nothing registers it as an agent hook (the agent-time layer
+# was removed in #5227); the directory is kept because the push gate, the
+# mutation target list and the sync-down skill name these files by this path.
+# The pre-commit (husky/lefthook) and CI layers in downstream projects run the
+# same file as scripts/check-threshold-ratchet.mjs, delivered via the stack
+# templates. Sync the copies here so they can never drift; a unit test asserts
+# byte-equality.
 if [ -f "$SRC_DIR/base/hooks/threshold-ratchet.mjs" ]; then
   for ratchet_scripts_dir in \
     "$ROOT_DIR/all/copy-overwrite/scripts" \

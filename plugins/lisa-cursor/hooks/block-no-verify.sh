@@ -18,14 +18,29 @@
 #      into a short-option cluster such as `-nm "msg"`;
 #   8. a nested shell carrying any of the above as its `-c` command string,
 #      including behind long shell options such as `bash --norc -c`;
-#   9. `env --split-string` in EVERY abbreviation GNU accepts (`--s` upward,
-#      with or without an attached `=value`);
+#   9. any of the above inside the string `env --split-string` reparses, in
+#      EVERY abbreviation GNU accepts (`--s` upward, with or without an
+#      attached `=value`);
 #  10. those forms behind a wrapper that does not change what runs —
 #      `command`, `exec`, `builtin`, `nohup`, `setsid`, and nested `env`, and
 #      wrappers with an operand of their own (`nice -n 5`, `timeout 5`, `sudo`);
 #  11. any of the above inside a script the command EXECUTES — `bash nv.sh`,
 #      `source`, `.`, `bash < nv.sh`, and an interpreter a `find -exec` or
 #      `xargs` puts at a command position.
+#
+# ## It refuses what it FINDS, never what it cannot read
+#
+# Every refusal names a bypass this guard saw and where it saw it: in the
+# command, in a command string the command hands to a shell, or in a script it
+# could open. It does NOT refuse because a script path is held in a variable,
+# the file does not exist, the working directory is unknown, a nesting or
+# file-count cap was reached, an `env` option is unfamiliar, or its own
+# analysis failed. Those all used to be refusals, and they were the defect:
+# ordinary commands with no git and no bypass token were turned away with a
+# message that read as if one had been found. The pre-commit and pre-push
+# hooks and CI are separate checks, each of which runs only when a commit, a
+# push or a pull request reaches it. None of them is promised to catch a bypass
+# this guard could not read.
 #
 # NOT vector 11: `bash -n nv.sh`. `-n` is noexec — the shell reads and parses
 # the file, then exits without running a line — so a syntax check is the one
@@ -150,9 +165,11 @@ if [ -z "$command_str" ]; then
   exit 0
 fi
 
-if ! BLOCK_NO_VERIFY_COMMAND="$command_str" python3 - <<'PY'
+analysis_status=0
+BLOCK_NO_VERIFY_COMMAND="$command_str" python3 - <<'PY' || analysis_status=$?
 import os
 import io
+import json
 import re
 import shlex
 import sys
@@ -345,10 +362,11 @@ ENV_LONG_SEPARATE_VALUE = {"--argv0", "--chdir", "--split-string", "--unset"}
 #
 #     allowed   -0  -i  -v  -u NAME  -C DIR     already covered
 #     BLOCKED   -P altpath                      the defect, and the ONLY one
-#     BLOCKED   -S string                       correct: split-string reparses
-#                                               an opaque payload, so what it
-#                                               runs cannot be proven here
-#     BLOCKED   -Z  -Q                          correct: unknown stays suspicious
+#     BLOCKED   -S string                       then; now its payload is READ
+#                                               and refused only when it shows
+#                                               a bypass
+#     BLOCKED   -Z  -Q                          then; an unknown option is no
+#                                               longer a reason to refuse
 #
 # So the population is one letter, not a class. The two platforms' short
 # options coincide everywhere else, which is why "detect the platform and
@@ -599,8 +617,8 @@ def env_option_kind(token):
         resolved = resolve_env_long_option(name)
         if not resolved:
             # Either unknown to this parser or an abbreviation naming several
-            # options. Neither can be reasoned about, so say so and let the
-            # caller fail closed rather than read past it.
+            # options. Neither can be reasoned about, so say so; the caller
+            # stops reading this invocation rather than guessing.
             return "ambiguous"
         if resolved == "--split-string":
             return "split-string"
@@ -639,7 +657,7 @@ def strip_command_prefix(prefix):
         between the separator and the candidate — empty means the candidate is
         in command position. "operand" means the candidate is a wrapper
         option's value rather than a command. "ambiguous" means a wrapper
-        option could not be classified and the caller must fail closed.
+        option could not be classified.
     """
     cursor = 0
     while cursor < len(prefix):
@@ -696,7 +714,8 @@ def shell_starts_command(tokens, index):
     status, remainder = strip_command_prefix(tokens[start + 1:index])
     if status == "ambiguous":
         # A prefix option this parser cannot classify may still be launching
-        # the shell. Fail closed rather than trusting the wrapper.
+        # the shell, so its `-c` payload is still READ. Reading more is not
+        # refusing: the payload is refused only if it shows a bypass.
         return True
     return status == "ok" and not remainder
 
@@ -710,50 +729,69 @@ def printed_argument(tokens, index):
     return not opaque and program in {"echo", "printf"}
 
 
-def env_uses_split_string(tokens, index):
-    """Whether a command-position env invocation uses split-string parsing.
+def env_split_string_payload(tokens, index):
+    """The text a command-position `env -S` will reparse as a command.
 
-    `env -S` reparses one opaque argv value as shell-like words. Inspecting the
-    outer command cannot prove what executable or nested shell that second
-    parse will produce, so the verification guard refuses the ambiguous form.
+    `env -S` splits one argv value into words and runs the result, so the value
+    is read rather than refused. The form itself is not a bypass, and an env
+    option this parser cannot name is not one either: both are allowed unless
+    what they run shows a bypass.
+
+    env splits ONLY the `-S` operand, and only into words: it has no `;`, no
+    `|` and no `&&`. Every argument after the operand is passed on unchanged.
+    So the result is ONE argv, and it is rendered back as one quoted statement.
+    Joining the raw text instead read `env -S 'printf %s' 'a ; git commit
+    --no-verify'` as two statements and refused a `git` that never runs.
 
     Args:
         tokens: The full operator-aware token list.
         index: Index of the candidate env executable.
 
     Returns:
-        True when env will reparse a split-string payload.
+        The one statement env will run, or None when it cannot be read.
     """
     start = index - 1
     while start >= 0 and tokens[start] not in COMMAND_SEPARATORS:
         start -= 1
     status, remainder = strip_command_prefix(tokens[start + 1:index])
     if status != "ok" or remainder:
-        return False
+        return None
 
     cursor = index + 1
     while cursor < len(tokens):
         token = tokens[cursor]
         if token in COMMAND_SEPARATORS or token == "--":
-            return False
+            return None
         kind = env_option_kind(token)
         if kind == "split-string":
-            return True
+            if token.startswith("--"):
+                attached = token.split("=", 1)[1] if "=" in token else ""
+            else:
+                attached = token[token.index("S", 1) + 1:]
+            rest = []
+            for follow in tokens[cursor + 1:]:
+                if follow in COMMAND_SEPARATORS:
+                    break
+                rest.append(follow.lstrip(chr(0)))
+            operand = attached if attached else (rest.pop(0) if rest else "")
+            try:
+                argv = shlex.split(operand, posix=True) + rest
+            except ValueError:
+                return None
+            return " ".join(shlex.quote(word) for word in argv) if argv else None
         if kind == "ambiguous":
-            # An option env accepts but this parser cannot name makes the rest
-            # of the invocation unreadable; refuse instead of reading past it.
-            return True
+            return None
         if kind is None:
             if "=" in token and not token.startswith(("=", "-")):
                 cursor += 1
                 continue
-            return False
+            return None
         cursor += 2 if kind == "separate-value" else 1
-    return False
+    return None
 
 
 def nested_shell_payload(tokens, index):
-    """Return a shell `-c` payload, or True when option parsing is ambiguous."""
+    """Return a shell `-c` payload, or None when there is none to read."""
     cursor = index + 1
     opaque_option_seen = False
     while cursor < len(tokens):
@@ -771,7 +809,7 @@ def nested_shell_payload(tokens, index):
             continue
         if option in SHELL_OPTIONS_SEPARATE_VALUE:
             if cursor + 1 >= len(tokens) or tokens[cursor + 1] in COMMAND_SEPARATORS:
-                return True
+                return None
             cursor += 2
             continue
         if option.startswith(SHELL_OPTIONS_INLINE_VALUE):
@@ -789,7 +827,7 @@ def nested_shell_payload(tokens, index):
             continue
         if "c" in option[1:]:
             if cursor + 1 >= len(tokens) or tokens[cursor + 1] in COMMAND_SEPARATORS:
-                return True
+                return None
             return tokens[cursor + 1]
         cursor += 1
     return None
@@ -813,6 +851,17 @@ def nested_shell_payload(tokens, index):
 # Non-shell interpreters (`python3 x.py`, `node x.mjs`) are deliberately NOT
 # followed. These matchers are git and shell syntax; running them over a Python
 # or JS file buys mis-attribution, not coverage.
+#
+# REACH FINDS, IT DOES NOT GATE. A script that cannot be resolved or read — a
+# path held in a variable, a file that does not exist yet, a working directory
+# this guard cannot prove, a chain deeper than the caps below — is simply not
+# followed, and the command is ALLOWED unless a bypass is visible somewhere the
+# guard could read. Refusing those was the defect: `bash "$HOOK"` in a test
+# script, with no git and no bypass token anywhere, was refused with a message
+# that read as if a bypass had been found. This guard reports what it SAW. The
+# pre-commit and pre-push hooks and CI are separate checks, each of which runs
+# only when a commit, a push or a pull request reaches it; none of them is
+# promised to catch what this guard could not read.
 #
 # Reach was not safe to add until the bare-token match was narrowed to a git
 # argv — see `git_argv_disables_verification`. With the old unscoped matcher
@@ -863,7 +912,7 @@ FOLLOW_WRAPPERS = {
 FIND_EXEC_FLAGS = {"-exec", "-execdir"}
 
 # A value the SHELL computes. This guard sees the command before expansion, so
-# it cannot prove which file such a token will name.
+# it cannot prove which file such a token will name, and does not follow it.
 COMPUTED_VALUE = re.compile(r"[$`]")
 
 
@@ -954,8 +1003,7 @@ def command_word(statement):
 
     Returns:
         A triple (program, args, opaque). `opaque` is True when a wrapper's
-        option grammar could not be read, which the caller must treat as an
-        execution it cannot follow rather than as an ordinary command.
+        option grammar could not be read, so no program can be named.
     """
     index = 0
     while index < len(statement):
@@ -1088,13 +1136,12 @@ def resolve_script(token):
         token: The operand an interpreter will run.
 
     Returns:
-        A pair (path, reason). Exactly one is set. `reason` names why the
-        execution could not be followed, which the caller fails CLOSED on:
-        silence about a command that is definitely running something the guard
-        cannot read is the fail-open this change exists to close.
+        The path, or None when there is no file this guard can read: a path
+        the shell computes, stdin, or a file that does not exist. An unreadable
+        script is not followed and is not a reason to refuse.
     """
     if COMPUTED_VALUE.search(token):
-        return (None, "a computed path the guard cannot resolve before the shell does")
+        return None
     # A quoted separator carries a NUL marker from shell_tokens; the path the
     # shell passes is the argument without it.
     if token.startswith(chr(0)):
@@ -1102,7 +1149,7 @@ def resolve_script(token):
     text = os.path.expanduser(token.strip().strip("'\""))
     # `bash -` and a bare `-` read the script from stdin; there is no file.
     if not text or text == "-":
-        return (None, None)
+        return None
     candidates = [text]
     if not os.path.isabs(text):
         project = os.environ.get("CLAUDE_PROJECT_DIR", "")
@@ -1111,14 +1158,11 @@ def resolve_script(token):
             candidates.append(os.path.join(project, text))
     for candidate in candidates:
         try:
-            if not os.path.isfile(candidate):
-                continue
-            if os.path.getsize(candidate) > FOLLOW_MAX_BYTES:
-                return (None, "a script larger than the inspection cap")
+            if os.path.isfile(candidate):
+                return candidate
         except OSError:
             continue
-        return (candidate, None)
-    return (None, "a script that does not exist or cannot be read")
+    return None
 
 
 SHELL_COMMAND_STRING = object()
@@ -1181,33 +1225,27 @@ def shell_execution_operand(args):
 
 
 def executed_scripts(tokens):
-    """The files a command line will RUN, and the executions it cannot follow.
+    """The files a command line will RUN that this guard can read.
 
     Args:
         tokens: The full operator-aware token list.
 
     Returns:
-        A pair (paths, reasons). `reasons` is non-empty when a command position
-        clearly runs a script the guard cannot read.
+        Pairs of (path, mode). An execution that cannot be resolved to a
+        readable file is left out rather than reported.
     """
     paths = []
-    reasons = []
     previous_shell_awaiting_stdin = False
     for separator, statement in statement_slices(tokens):
         if separator == "<" and previous_shell_awaiting_stdin and statement:
             # `bash < nv.sh`: the redirect target is the script.
-            path, reason = resolve_script(statement[0])
-            if reason:
-                reasons.append((reason, statement[0]))
-            elif path:
+            path = resolve_script(statement[0])
+            if path:
                 paths.append((path, "stdin"))
         previous_shell_awaiting_stdin = False
         if not statement:
             continue
-        program, args, opaque = command_word(statement)
-        if opaque:
-            reasons.append(("an invocation whose wrapper options cannot be read", ""))
-            continue
+        program, args, _ = command_word(statement)
         if program is None:
             continue
         for name, arguments in [(program, args)] + dispatched_commands(program, args):
@@ -1221,19 +1259,16 @@ def executed_scripts(tokens):
                 if operand is SHELL_COMMAND_STRING:
                     continue
                 if operand is SHELL_NOEXEC:
-                    # Nothing runs, so there is nothing to follow and nothing
-                    # to fail closed about.
+                    # Nothing runs, so there is nothing to follow.
                     continue
             else:
                 continue
             if operand is None:
                 continue
-            path, reason = resolve_script(operand)
-            if reason:
-                reasons.append((reason, operand))
-            elif path:
+            path = resolve_script(operand)
+            if path:
                 paths.append((path, "source" if name in SOURCE_BUILTINS else "execute"))
-    return paths, reasons
+    return paths
 
 
 def read_script(path):
@@ -1483,14 +1518,19 @@ def directory_reach(text, context, inspect, inspect_payload):
     Assignments inside control flow, functions or subshells never authorize a
     later source. Possible writes invalidate facts, including writes in a
     library inspected immediately before its caller continues.
+
+    A path that cannot be proven is not followed. Returns True only when a
+    followed script or payload was found to bypass verification.
     """
     try:
         statements = raw_reach_statements(text)
     except ValueError:
-        paths, reasons = executed_scripts(shell_tokens(text))
         if context is not None:
             context["bindings"].clear()
-        return paths, reasons
+        return any(
+            inspect(path, mode, context)
+            for path, mode in executed_scripts(shell_tokens(text))
+        )
     bindings = context["bindings"] if context is not None else {}
     definition_headers = set()
     definition_bodies = {}
@@ -1567,7 +1607,8 @@ def directory_reach(text, context, inspect, inspect_payload):
                 head = raw_words[0]
         if statement_index in definition_bodies and context is not None:
             if len(function_frames) >= FOLLOW_MAX_DEPTH:
-                return [], [("an unproved function body beyond the inspection cap", head)]
+                # Past the cap nothing more is followed from this text.
+                return False
             function_frames.append((brace_scope, context, enclosing_control, enclosing_parens))
             # A definition does not execute its body. Inspect potential file
             # executions without borrowing directory facts from the defining
@@ -1729,24 +1770,23 @@ def directory_reach(text, context, inspect, inspect_payload):
                     if mutation:
                         bindings.pop(mutation[1], None)
         tokens = (["bash", "<"] if separator == "<" and previous_stdin else []) + command_words
-        paths, reasons = executed_scripts(tokens)
-        if reasons:
-            return [], reasons
+        paths = executed_scripts(tokens)
         if program in SHELL_PROGRAMS:
             payload = nested_shell_payload([program, *args], 0)
             if isinstance(payload, str) and inspect_payload(payload, "execute", invocation_context):
-                return [], [("a nested shell command bypasses git's verification hooks", program)]
+                return True
         elif program == "eval":
             for payload in eval_payloads(command_words):
                 if inspect_payload(payload, "source", eval_context):
-                    return [], [("an evaluated command bypasses git's verification hooks", program)]
+                    return True
         previous_stdin = program in SHELL_PROGRAMS and shell_execution_operand(args) is SHELL_STDIN
         for path, mode in paths:
             if context is not None and not context["cwd_known"] and not os.path.isabs(path):
-                return [], [("a computed path after an unproved working-directory change", path)]
+                # Which file a relative path names is unknown here; not followed.
+                continue
             before = bindings.copy()
             if inspect(path, mode, invocation_context):
-                return [], [("a followed script bypasses git's verification hooks", path)]
+                return True
             if mode == "source" and (scope or separator in {"&&", "||", "|", "&"}):
                 for variable, value in list(bindings.items()):
                     if variable not in before or before[variable] != value:
@@ -1767,7 +1807,7 @@ def directory_reach(text, context, inspect, inspect_payload):
                     parent_context["functions"] |= context["functions"]
             context = parent_context
             bindings = context["bindings"] if context is not None else {}
-    return [], []
+    return False
 
 
 def git_argv_disables_verification(argv):
@@ -1804,25 +1844,39 @@ def git_argv_disables_verification(argv):
     return False
 
 
+def shown(tokens):
+    """Render the tokens of one statement for a refusal message.
+
+    Args:
+        tokens: Tokens starting at the offending word.
+
+    Returns:
+        The statement up to its separator, in backticks, cut to a readable
+        length.
+    """
+    words = []
+    for token in tokens:
+        if token in COMMAND_SEPARATORS:
+            break
+        words.append(token.lstrip(chr(0)))
+    text = " ".join(words).replace("`", "'")
+    return "`" + (text if len(text) <= 120 else text[:117] + "...") + "`"
+
+
 def git_skips_verification(text, depth=0):
-    """Whether the command runs a git invocation that skips verification.
+    """The git invocation in this text that skips verification, if any.
 
     Args:
         text: The command line, heredoc payloads already stripped.
         depth: Number of recognized shell payloads already traversed.
 
     Returns:
-        True if any `git commit` invocation on the line skips verification.
+        A description of the offending invocation, or "" when there is none.
     """
     try:
         scoped_tokens = shell_tokens(text)
     except ValueError:
-        return False
-    for index, token in enumerate(scoped_tokens):
-        if token.rsplit("/", 1)[-1] == "env" and env_uses_split_string(
-            scoped_tokens, index
-        ):
-            return True
+        return ""
     for index, token in enumerate(scoped_tokens):
         # `/usr/bin/git` and a bare `git` are the same program; an env prefix
         # (`HUSKY=1 git commit -n`) simply sits in an earlier token.
@@ -1834,12 +1888,16 @@ def git_skips_verification(text, depth=0):
         # anywhere on the line. This replaces the unscoped token match that used
         # to live in the flat loop below.
         if git_argv_disables_verification(scoped_tokens[index + 1 :]):
-            return True
+            return shown(scoped_tokens[index:]) + ", which carries --no-verify"
         found = subcommand_after_git(scoped_tokens, index + 1)
         if found and found[0] == "commit" and commit_bypasses_verification(found[1]):
-            return True
+            return (
+                shown(scoped_tokens[index:])
+                + ", whose -n is the short form of --no-verify"
+            )
     if depth >= MAX_SHELL_NESTING:
-        return True
+        # Deeper than this is not read. Nothing was found, so nothing is refused.
+        return ""
     for index, token in enumerate(scoped_tokens):
         program = token.rsplit("/", 1)[-1]
         if program not in SHELL_PROGRAMS or not shell_starts_command(
@@ -1847,11 +1905,11 @@ def git_skips_verification(text, depth=0):
         ):
             continue
         payload = nested_shell_payload(scoped_tokens, index)
-        if payload is True:
-            return True
-        if isinstance(payload, str) and git_skips_verification(payload, depth + 1):
-            return True
-    return False
+        if isinstance(payload, str):
+            nested = git_skips_verification(payload, depth + 1)
+            if nested:
+                return nested + f" (inside a `{program} -c` command string)"
+    return ""
 
 
 def git_config_reads_key(tokens, index):
@@ -1919,11 +1977,11 @@ def token_bypass(tokens):
         tokens: Operator-aware tokens of one command or script.
 
     Returns:
-        True when a token disables verification.
+        A description of the token that disables verification, or "".
     """
     for i, token in enumerate(tokens):
         if token == "HUSKY=0" or token.startswith("HUSKY_SKIP_HOOKS="):
-            return True
+            return shown([token]) + ", which turns husky's git hooks off"
         # Allowlist the destinations, do not denylist the disabling ones.
         #
         # This used to block only "" and /dev/null. But hooks are disabled just
@@ -1941,12 +1999,18 @@ def token_bypass(tokens):
         lowered = token.lower()
         if lowered.startswith("core.hookspath="):
             if not is_permitted_hooks_path(token.split("=", 1)[1]):
-                return True
+                return (
+                    shown([token])
+                    + ", which points git's hooks away from the repository's own"
+                )
         if (lowered == "core.hookspath" and i + 1 < len(tokens)
                 and tokens[i + 1] not in COMMAND_SEPARATORS
                 and not git_config_reads_key(tokens, i)):
             if not is_permitted_hooks_path(tokens[i + 1]):
-                return True
+                return (
+                    shown(tokens[i:i + 2])
+                    + ", which points git's hooks away from the repository's own"
+                )
         # `git --config-env=core.hooksPath=SOMEVAR` sets the same config, reading
         # the value out of the named environment variable. The path therefore is
         # not in the command at all, so there is nothing to allowlist against —
@@ -1955,7 +2019,10 @@ def token_bypass(tokens):
         if lowered.startswith("--config-env="):
             spec = token.split("=", 1)[1]
             if spec.split("=", 1)[0].strip().lower() == "core.hookspath":
-                return True
+                return (
+                    shown([token])
+                    + ", which sets core.hooksPath from an environment variable"
+                )
         # git accepts `--config-env <name>=<envvar>` as TWO tokens as well as
         # one, and guarding only the `=` spelling was worse than missing the
         # separate form outright: the trailing `core.hooksPath=.husky` then fell
@@ -1970,7 +2037,10 @@ def token_bypass(tokens):
         if lowered == "--config-env" and i + 1 < len(tokens):
             spec = tokens[i + 1]
             if spec.split("=", 1)[0].strip().strip("'\"").lower() == "core.hookspath":
-                return True
+                return (
+                    shown(tokens[i:i + 2])
+                    + ", which sets core.hooksPath from an environment variable"
+                )
         # `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath
         # GIT_CONFIG_VALUE_0=/dev/null git commit` sets command-scope config the
         # same way `-c core.hooksPath=...` does — env-var-style assignments ahead
@@ -1987,7 +2057,7 @@ def token_bypass(tokens):
         # allowlist against.
         key_match = re.match(r"git_config_key_\d+=(.*)$", lowered, re.DOTALL)
         if key_match and key_match.group(1).strip().strip("'\"") == "core.hookspath":
-            return True
+            return shown([token]) + ", which sets core.hooksPath through git's environment"
         # `git -c` propagates command-scope config through GIT_CONFIG_PARAMETERS.
         # Parsing the value as Git's shell-quoted parameter list distinguishes
         # the key from an unrelated value that merely contains the same text.
@@ -1995,10 +2065,17 @@ def token_bypass(tokens):
             parameters = token.split("=", 1)[1]
             # The guard sees the command before the shell expands assignments. A
             # variable or command substitution can therefore hide hooksPath from
-            # this parser and reveal it only to Git. Refuse unresolved values;
-            # the guard cannot safely prove what configuration they will become.
+            # this parser and reveal it only to Git. This one stays refused, and
+            # it is the single place a computed value is: GIT_CONFIG_PARAMETERS
+            # is git's own channel for command-scope config, so setting it from
+            # a computed value IS the construct — unlike `bash "$SCRIPT"`, which
+            # is an everyday shape and is allowed. The message names it.
             if "$" in parameters or "`" in parameters:
-                return True
+                return (
+                    shown([token])
+                    + ", which injects git config from a value the shell computes"
+                    " (it can carry core.hooksPath)"
+                )
             try:
                 configured = shlex.split(parameters, posix=True)
             except ValueError:
@@ -2007,8 +2084,8 @@ def token_bypass(tokens):
                 parameter.split("=", 1)[0].strip().lower() == "core.hookspath"
                 for parameter in configured
             ):
-                return True
-    return False
+                return shown([token]) + ", which sets core.hooksPath through git's environment"
+    return ""
 
 
 class OperatorStream(io.StringIO):
@@ -2123,21 +2200,47 @@ def initial_directory_context(startup_unknown=False):
     }
 
 
-def verdict(text, depth=0, followed=None, context=None, follow_scripts=True):
+FINDINGS = []
+
+
+def report(what, where):
+    """Record what was found and where, and answer True for the caller.
+
+    Args:
+        what: The offending token or invocation, already rendered.
+        where: The text it was found in.
+
+    Returns:
+        True.
+    """
+    FINDINGS.append(f"{what}. Found in {where}.")
+    return True
+
+
+def verdict(text, depth=0, followed=None, context=None, follow_scripts=True,
+            where="the command itself"):
     """Whether this text, or a script it runs, bypasses verification.
+
+    True means a bypass was FOUND, and `report` has recorded what and where.
+    Text that cannot be lexed, a script that cannot be read and a chain deeper
+    than the caps are not findings: they return False and the command runs.
 
     Args:
         text: A command line or a followed script's contents.
         depth: Number of scripts already followed.
         followed: Shared inspection count, including repeats and nested payloads.
+        context: Directory facts proven so far for the text being read.
+        follow_scripts: Whether to follow the scripts this text runs.
+        where: How to name this text in a refusal message.
 
     Returns:
         True when the command must be refused.
     """
     if followed is None:
         followed = []
-    if git_skips_verification(text):
-        return True
+    git_finding = git_skips_verification(text)
+    if git_finding:
+        return report(git_finding, where)
     # RECURSION, NOT A TWELFTH SPELLING (#3531). `eval` is the builtin that takes
     # a command string, and it was absent from both recursion sets: it is not a
     # SHELL_PROGRAM (no `-c` payload) and, unlike `builtin`, not a prefix wrapper
@@ -2153,16 +2256,16 @@ def verdict(text, depth=0, followed=None, context=None, follow_scripts=True):
     # suggested patch would have missed, because it recursed into the git half
     # only and `HUSKY=0` and `core.hooksPath` live in `token_bypass`.
     #
-    # Bounded by the same budget as a followed script: unbounded recursion on
-    # adversarial input is itself a denial of the guard, and a Python traceback
-    # exits non-zero, which the wrapper turns into a spurious block.
+    # Bounded by the same budget as a followed script. Past the bound the
+    # payload is not read, and an unread payload is not a finding.
     if depth < FOLLOW_MAX_DEPTH:
         try:
             eval_scoped = shell_tokens(text)
         except ValueError:
             eval_scoped = []
         for payload in eval_payloads(eval_scoped):
-            if verdict(payload, depth + 1, followed, follow_scripts=False):
+            if verdict(payload, depth + 1, followed, follow_scripts=False,
+                       where=f"an `eval` command string in {where}"):
                 return True
         # AND INSIDE A NESTED SHELL. `git_skips_verification` already recurses
         # into a `bash -c` payload, but only into ITSELF — so it carries the git
@@ -2172,21 +2275,34 @@ def verdict(text, depth=0, followed=None, context=None, follow_scripts=True):
         # rather than by reasoning about it. Recursing the payload through
         # `verdict` gives every level the whole analysis.
         for index, token in enumerate(eval_scoped):
-            if token.rsplit("/", 1)[-1] not in SHELL_PROGRAMS:
+            program = token.rsplit("/", 1)[-1]
+            # `env -S 'git commit -n'` is a command string too. The FORM used
+            # to be refused outright; now its payload is read like any other.
+            if program == "env":
+                split = env_split_string_payload(eval_scoped, index)
+                if split and verdict(split, depth + 1, followed,
+                                     where=f"an `env -S` command string in {where}"):
+                    return True
+                continue
+            if program not in SHELL_PROGRAMS:
                 continue
             if not shell_starts_command(eval_scoped, index):
                 continue
             nested = nested_shell_payload(eval_scoped, index)
-            if isinstance(nested, str) and verdict(nested, depth + 1, followed, follow_scripts=False):
+            if isinstance(nested, str) and verdict(
+                nested, depth + 1, followed, follow_scripts=False,
+                where=f"a `{program} -c` command string in {where}",
+            ):
                 return True
 
     tokens = flat_tokens(text)
-    if tokens is not None and token_bypass(tokens):
-        return True
+    token_finding = token_bypass(tokens) if tokens is not None else ""
+    if token_finding:
+        return report(token_finding, where)
     if not follow_scripts:
         return False
     try:
-        scoped_tokens = shell_tokens(text)
+        shell_tokens(text)
     except ValueError:
         # Text this parser cannot lex is left to the checks above, which is the
         # same accepted fail-open the header records for an unlexable command.
@@ -2196,11 +2312,9 @@ def verdict(text, depth=0, followed=None, context=None, follow_scripts=True):
         key = os.path.realpath(path)
         sourced = mode == "source"
         if len(followed) >= FOLLOW_MAX_FILES or depth >= FOLLOW_MAX_DEPTH:
-            print(
-                "block-no-verify: refusing at the script-following cap rather "
-                f"than skipping past it ({path})", file=sys.stderr,
-            )
-            return True
+            # The budget bounds the guard's own cost. A script past it is not
+            # read, and an unread script is not a finding.
+            return False
         # Count inspections rather than unique names: a repeated source must
         # be read under its current bindings, and still consumes the budget.
         followed.append(key)
@@ -2220,7 +2334,10 @@ def verdict(text, depth=0, followed=None, context=None, follow_scripts=True):
             "assignment_types_unknown": parent_context["assignment_types_unknown"] if inherited else parent_context["startup_unknown"],
             "startup_unknown": parent_context["startup_unknown"],
         }
-        refused = verdict(read_script(path), depth + 1, followed, child)
+        refused = verdict(
+            read_script(path), depth + 1, followed, child,
+            where=f"{path}, a script run by {where}",
+        )
         if inherited:
             for fact in ("cwd_known", "cdpath", "shadowed", "ifs_default", "assignment_types_unknown", "startup_unknown", "functions", "file", "zero"):
                 if fact == "file":
@@ -2228,11 +2345,6 @@ def verdict(text, depth=0, followed=None, context=None, follow_scripts=True):
                         parent_context[fact] = None
                     continue
                 parent_context[fact] = child[fact]
-        if refused:
-            print(
-                f"block-no-verify: {path} — a script this command runs — "
-                "bypasses git's verification hooks.", file=sys.stderr,
-            )
         return refused
 
     if context is None:
@@ -2240,8 +2352,7 @@ def verdict(text, depth=0, followed=None, context=None, follow_scripts=True):
 
     def inspect_payload(payload, mode, parent_context):
         if depth >= FOLLOW_MAX_DEPTH:
-            print("block-no-verify: refusing at the script-following cap for a nested payload", file=sys.stderr)
-            return True
+            return False
         child = parent_context
         if mode == "execute":
             child = {
@@ -2249,29 +2360,51 @@ def verdict(text, depth=0, followed=None, context=None, follow_scripts=True):
                 "ifs_default": True,
                 "assignment_types_unknown": parent_context["startup_unknown"],
             }
-        return verdict(payload, depth + 1, followed, child)
-
-    paths, reasons = directory_reach(text, context, inspect, inspect_payload)
-    if reasons:
-        reason, operand = reasons[0]
-        print(
-            f"block-no-verify: refusing an execution it cannot inspect — {reason}"
-            + (f" ({operand})" if operand else ""),
-            file=sys.stderr,
+        return verdict(
+            payload, depth + 1, followed, child,
+            where=f"a command string in {where}",
         )
-        return True
-    for path, mode in paths:
-        if inspect(path, mode, context):
-            return True
-    return False
+
+    return directory_reach(text, context, inspect, inspect_payload)
 
 
-if verdict(strip_heredocs(command)):
-    sys.exit(1)
+# Exit 10 means a bypass was FOUND, and stderr says what and where. Every other
+# status is an allow, including a crash of this analysis: the wrapper refuses on
+# 10 alone, so a traceback can no longer read as a bypass.
+try:
+    refused = verdict(strip_heredocs(command))
+except Exception as error:  # any analysis failure allows
+    print(
+        "block-no-verify: could not analyse this command "
+        f"({type(error).__name__}); allowing it. The pre-commit and pre-push "
+        "hooks and CI are separate checks that run only when reached.",
+        file=sys.stderr,
+    )
+    sys.exit(0)
+
+if refused:
+    finding = (
+        "block-no-verify: "
+        + (FINDINGS[0] if FINDINGS else "a hook bypass. Found in the command.")
+    )
+    print(finding, file=sys.stderr)
+    # Agents that read a JSON decision instead of stderr get the same finding
+    # inside the reason: the wrapper hands over its decision document with a
+    # placeholder where the reason goes.
+    template = os.environ.get("BLOCK_NO_VERIFY_DENY_TEMPLATE", "")
+    if template:
+        advice = os.environ.get("BLOCK_NO_VERIFY_ADVICE", "")
+        print(template.replace('"__REASON__"', json.dumps(f"{finding} {advice}".strip())))
+    sys.exit(10)
 
 sys.exit(0)
 PY
-then
+
+# Only status 10 is a refusal: the analysis FOUND a bypass and has said what and
+# where. Any other status means it found nothing — including when it could not
+# finish — and the command runs. The pre-commit and pre-push hooks and CI are
+# separate checks that run only when reached.
+if [ "$analysis_status" -eq 10 ]; then
   cat >&2 <<'EOF'
 Blocked: this command bypasses pre-commit/pre-push hooks (--no-verify or its
 short form -n, HUSKY=0, or core.hooksPath disabling). `git commit -n` and a
@@ -2283,6 +2416,10 @@ reason and an expiry (under humanGate.mode strict, ask the user to make that
 decision instead); never bypass the hook.
 EOF
   exit 2
+fi
+if [ "$analysis_status" -ne 0 ]; then
+  printf 'block-no-verify: the analysis stopped (status %s) without finding a bypass; allowing the command\n' \
+    "$analysis_status" >&2
 fi
 
 exit 0

@@ -25,13 +25,8 @@ import { describe, expect, it } from "vitest";
 
 import { boundedSpawnSync } from "../../helpers/io-latency-budget.js";
 
-const SCRIPT = path.join(
-  process.cwd(),
-  "src",
-  "codex",
-  "scripts",
-  "block-no-verify.sh"
-);
+const HOOK_NAME = "block-no-verify.sh";
+const SCRIPT = path.join(process.cwd(), "src", "codex", "scripts", HOOK_NAME);
 
 const BASH_PATH = "/bin/bash";
 
@@ -44,7 +39,7 @@ const BASH_PATH = "/bin/bash";
  */
 const decide = (command: string): string => {
   const result = boundedSpawnSync({
-    label: "block-no-verify.sh",
+    label: HOOK_NAME,
     command: BASH_PATH,
     args: [SCRIPT],
     input: JSON.stringify({
@@ -233,4 +228,35 @@ describe("block-no-verify.sh (Codex variant)", () => {
       expect(decide(command)).toBe("allow");
     }
   );
+
+  // Parity with the Claude variant: the guard refuses what it FINDS. A script
+  // it cannot resolve or read is not a finding, and used to be denied.
+  it.each([
+    'bash "$HOOK"',
+    "bash /nonexistent/lisa-absent.sh",
+    "env -Z git status",
+    "env -S 'git status'",
+  ])("allows %s, which shows no bypass", command => {
+    expect(decide(command)).toBe("allow");
+  });
+
+  it("names what it found and where in the deny reason", () => {
+    const result = boundedSpawnSync({
+      label: HOOK_NAME,
+      command: BASH_PATH,
+      args: [SCRIPT],
+      input: JSON.stringify({
+        tool_name: "Bash",
+        tool_input: { command: "git commit -nm wip" },
+      }),
+    });
+    const reason = (
+      JSON.parse(result.stdout) as {
+        hookSpecificOutput: { permissionDecisionReason: string };
+      }
+    ).hookSpecificOutput.permissionDecisionReason;
+    expect(reason).toContain("`git commit -nm wip`");
+    expect(reason).toContain("Found in the command itself");
+    expect(reason).toContain("Fix the underlying issue");
+  });
 });

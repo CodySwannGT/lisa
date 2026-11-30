@@ -95,7 +95,7 @@ function output(result: SpawnSyncReturns<string>): string {
 describe("threshold ratchet reached through a symlink", () => {
   useIoLatencyBudget();
 
-  it.each(["--staged", "--hook"])(
+  it.each(["--staged"])(
     "actually compares both tightening and weakening through %s",
     mode => {
       const cwd = realpathSync(
@@ -146,13 +146,10 @@ describe("threshold ratchet reached through a symlink", () => {
           command: process.execPath,
           args: [path.resolve(HOOK_SOURCE, HOOK_SCRIPT), mode],
           cwd,
-          ...(mode === "--hook"
-            ? { input: JSON.stringify({ tool_name: "Bash" }) }
-            : {}),
         });
         expect(result.error).toBeUndefined();
         expect(result.signal).toBeNull();
-        expect(result.status).toBe(value === 5 ? 0 : mode === "--hook" ? 2 : 1);
+        expect(result.status).toBe(value === 5 ? 0 : 1);
         if (value === 20)
           expect(output(result)).toContain("Quality gate weakened");
       }
@@ -162,6 +159,9 @@ describe("threshold ratchet reached through a symlink", () => {
   it.each([
     { args: [], status: 2 },
     { args: ["--stage"], status: 2 },
+    // The agent-time mode was removed (CodySwannGT/lisa#5227). It is refused
+    // as an unknown argument, never accepted as a pass.
+    { args: ["--hook"], status: 2 },
     { args: ["--base"], status: 1 },
   ])("refuses invalid CLI arguments $args", ({ args, status }) => {
     const result = boundedSpawnSync({

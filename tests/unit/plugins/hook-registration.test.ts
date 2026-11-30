@@ -292,6 +292,8 @@ describe("hook registration audit", () => {
       for (const hook of [
         "block-host-name-leak.mjs",
         "inject-resolved-config.mjs",
+        // Run by the sync-down skill, the push gate and CI; no hook wraps it.
+        "threshold-ratchet.mjs",
         "parity-safety-net-heredoc.py",
         "lisa-edit-gate.sh",
       ]) {

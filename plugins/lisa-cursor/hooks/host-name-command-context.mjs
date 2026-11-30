@@ -102,6 +102,49 @@ function words(command) {
 }
 
 /**
+ * Whether a `gh api graphql` call is a read: every `query` document is written
+ * literally on the command line and none is a mutation.
+ *
+ * gh sends GraphQL as a POST with fields, which is the shape of a write, so a
+ * lookup such as `-f query='query($n:Int!){…}' -F n=$n` was refused as a
+ * "tracker write" (#5229). A read publishes nothing. A document the guard
+ * cannot see — `query=@file`, a shell expansion, `--input` — stays a write, as
+ * does one that mentions `mutation` anywhere. Variables beside the document
+ * (`-F n=$n`) do not change what the document does.
+ *
+ * The only expansion allowed is the value of a field whose key is literal. Any
+ * other unresolved word — `$EXTRA`, `-f $FIELD` — may become `--input`, a
+ * second `query=` or another option this parser never sees, so the call stays
+ * a write and its visible fields are still inspected.
+ * @param {object[]} input Every argument word of the call.
+ * @param {object[]} positional Positional words; the endpoint is the second.
+ * @param {Map<string, object>} flags Parsed option values.
+ * @param {Array<[string, object]>} fieldOccurrences Every field, in order.
+ * @returns {boolean} True only for a visible, mutation-free query.
+ */
+function graphqlRead(input, positional, flags, fieldOccurrences) {
+  const endpoint = positional[1];
+  if (endpoint?.literal !== true || endpoint.value !== "graphql") return false;
+  if (flags.has("--input")) return false;
+  const fields = fieldOccurrences.map(([, item]) => item);
+  const keyedExpansions = fields.filter(
+    item => !item.literal && /^[\w.[\]-]+=/u.test(item.value)
+  );
+  if (input.filter(word => !word.literal).length !== keyedExpansions.length)
+    return false;
+  const documents = fields.filter(item => item.value.startsWith("query="));
+  return (
+    documents.length > 0 &&
+    documents.every(
+      item =>
+        item.literal &&
+        !item.value.startsWith("query=@") &&
+        !/\bmutation\b/iu.test(item.value)
+    )
+  );
+}
+
+/**
  * Split option values without treating body text as a second option/endpoint.
  * @param {object[]} input Active gh arguments only.
  * @returns {object} Parsed flags, positional words and normalized tokens.
@@ -166,8 +209,9 @@ function argumentsOf(input) {
     (noun === "api"
       ? method
         ? !method.literal || METHODS.has(method.value.toUpperCase())
-        : [...FIELD_FLAGS].some(flag => flags.has(flag)) ||
-          Boolean(flags.get("--input")?.value)
+        : !graphqlRead(input, positional, flags, fieldOccurrences) &&
+          ([...FIELD_FLAGS].some(flag => flags.has(flag)) ||
+            Boolean(flags.get("--input")?.value))
       : ["issue", "pr"].includes(noun) &&
         ["create", "comment", "edit"].includes(verb));
   return {

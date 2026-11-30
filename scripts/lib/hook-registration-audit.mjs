@@ -22,8 +22,10 @@
  *                    and deliberately absent from every other manifest.
  *   - SUPPORT      — anything that is not `.sh` (`.mjs`, `.py`). Exempt from
  *                    registration, but the exemption is not free: it must be
- *                    referenced by a sibling in the same directory, so a dead
- *                    support file cannot hide behind its extension.
+ *                    invoked by a sibling in the same directory, or be a
+ *                    script a shipped skill or command tells the agent to
+ *                    run (channel 3 below), so a dead support file cannot
+ *                    hide behind its extension.
  *
  * An entry point may be reached by any of three declared channels, all read
  * from the artifact that does the reaching rather than restated here:
@@ -249,7 +251,41 @@ export function readDispatcherGuards(repoRoot) {
 }
 
 /**
+ * The parts of a markdown document written as code: the lines inside fenced
+ * blocks, and the inline spans between backticks everywhere else.
+ *
+ * @param {string} text Markdown source.
+ * @returns {string[]}
+ */
+function codeRegions(text) {
+  const regions = [];
+  let fenced = false;
+  for (const line of text.split("\n")) {
+    if (/^\s*(?:```|~~~)/.test(line)) {
+      fenced = !fenced;
+      continue;
+    }
+    if (fenced) {
+      regions.push(line);
+      continue;
+    }
+    for (const span of line.matchAll(/`([^`]+)`/g)) regions.push(span[1]);
+  }
+  return regions;
+}
+
+/**
  * Hook basenames a shipped skill or command instructs an agent to run.
+ *
+ * Invocation, not mention — the same standard `siblingsInvoking` holds a
+ * sibling to. A skill that says "do not run nobody-calls-this.mjs" names the
+ * file and runs nothing, and counting it would let any sentence exempt a dead
+ * script. Two properties separate the two: the reference sits in code (a
+ * fenced block or an inline span), and the basename is preceded by a path
+ * separator, which is what a command writes when it runs a file
+ * (`node hooks/x.mjs`, `bash "$dir/x.sh"`) and not what prose writes when it
+ * cites one. A path quoted as code without being run still counts; nothing
+ * short of reading the sentence tells those apart.
  *
  * @param {string} stackRoot Absolute path to a `plugins/src/<stack>` directory.
  * @param {string[]} hookNames Basenames to look for.
@@ -264,9 +300,12 @@ function readDocumentedInvocations(stackRoot, hookNames) {
   ];
   const invoked = new Set();
   for (const doc of docs) {
-    const text = fs.readFileSync(doc, "utf8");
+    const code = codeRegions(fs.readFileSync(doc, "utf8"));
     for (const name of hookNames) {
-      if (text.includes(name)) invoked.add(name);
+      const invocation = new RegExp(
+        `/${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w.-])`
+      );
+      if (code.some(region => invocation.test(region))) invoked.add(name);
     }
   }
   return invoked;
@@ -449,16 +488,20 @@ export function auditHookRegistration(repoRoot = REPO_ROOT) {
 
       if (kind === "support") {
         counts.supportModules += 1;
-        // The extension exempts it from registration; a sibling that invokes it
+        // The extension exempts it from registration; something that runs it
         // is what earns the exemption, so a dead support file cannot hide
-        // behind its extension.
+        // behind its extension. That is a sibling that invokes it, or a
+        // shipped skill or command that tells the agent to run it — the
+        // threshold comparator lost its wrapper with the agent-time layer
+        // (#5227) and is still run by the sync-down skill, the push gate and
+        // CI.
         const invokedBy = siblingsInvoking(stack.hooksDir, file, files);
-        if (invokedBy.length === 0) {
+        if (invokedBy.length === 0 && !documented.has(file)) {
           violations.push({
             kind: "support-module-orphan",
             hook: file,
             surface: `plugins/src/${stack.stack}`,
-            detail: `${file} is exempt from manifest registration as a support module, but no sibling in plugins/src/${stack.stack}/hooks invokes it — nothing runs it on any surface.`,
+            detail: `${file} is exempt from manifest registration as a support module, but no sibling in plugins/src/${stack.stack}/hooks invokes it and no shipped skill or command tells an agent to run it — nothing runs it on any surface.`,
           });
         }
         continue;

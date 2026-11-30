@@ -46,40 +46,213 @@ fi
 # and is the one case that still stands down.
 [ -n "$repo_root" ] || exit 0
 
-# There is deliberately no skip here, and that is the whole point.
+# ---------------------------------------------------------------------------
+# Stand down when the plugin's guards are live in this session
 #
-# This used to stand down when `installed_plugins.json` mentioned `lisa@lisa`,
-# to avoid running every guard twice on a developer machine. The question that
-# has to be answered is "are the plugin's guards running in this session?" and
-# the file being consulted answers "has this plugin ever been installed, for any
-# project, on this machine?". Those come apart three ways, and in each one both
-# layers were off:
+# Everything below this block exists for a session that has no plugin. In a
+# session that does, the plugin manifest runs the same guards on the same tool
+# call, and repeating them here measured 707 ms on a plain `ls`
+# (CodySwannGT/lisa#5231). So the dispatcher leaves early — but only on proof
+# that the plugin's guards are RUNNING, never on a record that they were
+# installed.
 #
-#   - Project-blind. The registry is keyed by plugin with an array of per-project
-#     entries, so the grep matched the key. One project installing Lisa disabled
-#     the fallback for every other project on the machine.
-#   - Enablement-blind. `enabledPlugins` can set a plugin to false without
-#     removing its registry entry, so the plugin guards were off while this file
-#     believed they were on.
-#   - Session-blind. Hooks load at session start; the registry is written on any
-#     install or update. A plugin updated four minutes into a session leaves the
-#     registry saying "installed" for the rest of it, with no plugin hooks
-#     loaded. That is the one that was caught in the wild: a write to AGENTS.md
-#     went through in a session where both guard copies exit 2 for that exact
-#     payload.
+# That distinction is the whole design, because the previous stand-down got it
+# wrong. It keyed on `installed_plugins.json` mentioning `lisa@lisa`, which
+# answers "has this plugin ever been installed, for any project, on this
+# machine?". It was project-blind (the registry is keyed by plugin),
+# enablement-blind (`enabledPlugins` can switch a plugin off and leave its
+# entry), and session-blind (hooks load at session start; the registry is
+# rewritten on any install). In each case both layers were off, and one was
+# caught in the wild: a write to AGENTS.md went through in a session where both
+# guard copies exit 2 for that exact payload. Nothing on disk distinguishes
+# "registered" from "loaded into this session", so nothing here reads that
+# file.
 #
-# The first two are fixable with a better lookup. The third is not: plugin-hook
-# liveness is not observable from a repository hook. CLAUDE_PLUGIN_ROOT is set
-# only for plugin hooks, and nothing on disk distinguishes "registered" from
-# "loaded into this session". Any check against a file answers a different
-# question and will drift from the real one again.
+# What IS observable is execution, and two records in the session's private
+# state directory carry it, per tool and per guard:
 #
-# So the guards run unconditionally. On a machine where the plugin hooks are also
-# live that costs a duplicated sweep (~170ms) and a refusal printed twice, and
-# that is the correct trade against enforcement silently switching itself off.
-# Recovering it belongs in the guards — a marker keyed on session and payload, so
-# whichever layer fires first does the work — not in a liveness guess here.
+#   - the dispatch loop at the bottom of this file leaves a `dispatched` marker
+#     for every guard it starts, so the roster this dispatcher enforces for a
+#     tool is on record whether or not a guard found anything to do;
+#   - every dual-channel guard sources `guard-dedupe.bash`, and a guard that was
+#     NOT started by this dispatcher writes a `plugin-live` heartbeat there: the
+#     value of the call tally kept below, and the directory it ran from.
+#
+# The rule is PER GUARD, and it is the whole rule: a guard on the roster is
+# skipped only when its own heartbeat for this tool was written during this
+# call or the one before it. Every other guard on the roster runs right here,
+# from this checkout. One guard's fresh heartbeat never covers another: a
+# plugin that stops running `block-no-verify` while its other guards keep
+# firing gets `block-no-verify` from this dispatcher on the very next call
+# that falls outside the window (CodySwannGT/lisa#5237 review).
+#
+# That also settles the guard that only acts on some calls. A guard that leaves
+# in shell before it reaches the library — the worktree-binding guard on
+# anything but a commit or push — writes no heartbeat, so it runs here, and
+# costs what it was written to cost: one short shell process.
+#
+# The full fallback below, with its notices and attribution, still runs on any
+# of these:
+#
+#   - the payload names no session or tool that is a plain identifier;
+#   - the state directory or its session child is not a real directory owned by
+#     this user and writable by nobody else, so another account could plant
+#     evidence;
+#   - the tally cannot be read back after this call is added to it;
+#   - no guard is on record for this tool, or NOT ONE has a fresh heartbeat —
+#     no proof the plugin is alive at all. A plugin that is disabled, unloaded,
+#     or absent from a resumed session stops moving every heartbeat, so the
+#     full fallback is back within two calls of that tool. A session with no
+#     plugin never has a heartbeat, and one left by an earlier session carries
+#     another session id;
+#   - a guard run from here exits non-zero. The full pass then runs it again
+#     and reports the refusal with its attribution.
+#
+# A heartbeat counts only if it names an absolute directory that still holds
+# the guards and is neither of this dispatcher's own guard trees, so the guards
+# run from this checkout can never vouch for themselves.
+#
+# The tally is one byte appended per call, and its length is the count. An
+# append cannot lose an update the way read-increment-write can when parallel
+# subagents share a session, and it needs no lock to release.
+#
+# The first calls of a session take the slow path: the harness starts this
+# dispatcher and the plugin's guards together, so there is no evidence yet.
+# That is also what keeps the once-per-session notice below.
+#
+# What is given up, deliberately: for a guard the plugin is running, an agent
+# sees the plugin's verdict alone rather than the union of two vintages, so a
+# tightening that exists only in this checkout waits for the plugin to update.
+#
+# Cost: shell builtins, one `stat`, and one process per guard the plugin is not
+# running for this tool. No Node. The names here are prefixed `live_`; the
+# dispatch loop reads `live_state_dir` to write its markers and nothing else
+# below reads any of them. The export marks the guards this dispatcher starts,
+# which is what stops them writing a heartbeat.
+export LISA_GUARD_DISPATCHED=1
 
+# Count of the heartbeat last read by live_read_heartbeat.
+live_seen=""
+
+# Read one heartbeat file into live_seen. Succeeds only for a regular file
+# holding a well-formed line whose directory still holds the guards and is not
+# one of this dispatcher's own trees.
+live_read_heartbeat() {
+  local channel=""
+  live_seen=""
+  if [ ! -f "$1" ] || [ -L "$1" ]; then
+    return 1
+  fi
+  IFS=$'\t' read -r live_seen channel <"$1" 2>/dev/null || return 1
+  case "$live_seen" in "" | 0?* | *[!0-9]* | ??????????*) return 1 ;; esac
+  case "$channel" in /*) ;; *) return 1 ;; esac
+  [ -f "$channel/guard-dedupe.bash" ] &&
+    [ ! "$channel" -ef "$repo_root/scripts/lisa-hooks" ] &&
+    [ ! "$channel" -ef "$repo_root/plugins/lisa/hooks" ]
+}
+
+# Session state directory the dispatch loop may write roster markers into.
+# Empty until the checks below have shown it private to this user.
+live_state_dir=""
+live_session=""
+live_tool=""
+live_pattern="\"session_id\"[[:space:]]*:[[:space:]]*\"([^\"]+)\""
+if [[ "$payload" =~ $live_pattern ]]; then
+  live_session="${BASH_REMATCH[1]}"
+fi
+live_pattern="\"tool_name\"[[:space:]]*:[[:space:]]*\"([^\"]+)\""
+if [[ "$payload" =~ $live_pattern ]]; then
+  live_tool="${BASH_REMATCH[1]}"
+fi
+# Both become path components, so anything but a plain identifier is dropped.
+case "$live_session" in *[!A-Za-z0-9._-]* | .*) live_session="" ;; esac
+case "$live_tool" in *[!A-Za-z0-9_-]*) live_tool="" ;; esac
+if [ -n "$live_session" ] && [ -n "$live_tool" ]; then
+  live_base="${TMPDIR:-/tmp}"
+  live_base="${live_base%/}/lisa-guard-memo-$EUID"
+  live_dir="$live_base/$live_session"
+  live_tally="$live_dir/dispatcher-calls.$live_tool"
+  live_modes=""
+  if [ -d "$live_dir" ] && [ ! -L "$live_dir" ] && [ -O "$live_dir" ] &&
+    [ ! -L "$live_base" ] && [ -O "$live_base" ] && [ ! -L "$live_tally" ]; then
+    # One fork for both directories. BSD and GNU `stat` reject each other's
+    # format flag, so the platform picks which spelling is tried first.
+    case "${OSTYPE-}" in
+      darwin* | *bsd*)
+        live_modes="$(stat -f '%p' "$live_base" "$live_dir" 2>/dev/null)" ||
+          live_modes="$(stat -c '%a' "$live_base" "$live_dir" 2>/dev/null)" ||
+          live_modes=""
+        ;;
+      *)
+        live_modes="$(stat -c '%a' "$live_base" "$live_dir" 2>/dev/null)" ||
+          live_modes="$(stat -f '%p' "$live_base" "$live_dir" 2>/dev/null)" ||
+          live_modes=""
+        ;;
+    esac
+  fi
+  live_base_mode="${live_modes%%$'\n'*}"
+  live_dir_mode="${live_modes#*$'\n'}"
+  case "$live_modes" in *$'\n'*) ;; *) live_base_mode="" ;; esac
+  case "$live_base_mode:$live_dir_mode" in
+    *[!0-7:]* | :* | *:) ;;
+    *)
+      if [ $((8#$live_base_mode & 8#0022)) -eq 0 ] &&
+        [ $((8#$live_dir_mode & 8#0022)) -eq 0 ]; then
+        live_state_dir="$live_dir"
+        # Add this call to the tally, then read the tally back. A tally that
+        # holds anything but its own marks is emptied and proves nothing.
+        live_marks=""
+        live_calls=0
+        if { printf 'x' >>"$live_tally"; } 2>/dev/null; then
+          IFS= read -r live_marks <"$live_tally" 2>/dev/null || true
+          case "$live_marks" in
+            "" | *[!x]*) { : >"$live_tally"; } 2>/dev/null || true ;;
+            *) live_calls="${#live_marks}" ;;
+          esac
+        fi
+        # A tally of one is this call alone: nothing can have answered it yet.
+        if [ "$live_calls" -gt 1 ]; then
+          live_proven=0
+          live_unproven=()
+          # An unmatched pattern stays literal and fails the `-f` test, which
+          # leaves nothing proven.
+          for live_marker in "$live_dir/dispatched.$live_tool".*; do
+            [ -f "$live_marker" ] || continue
+            live_guard="${live_marker##*/dispatched."$live_tool".}"
+            # First tree wins, exactly as in the resolution below. A guard in
+            # neither tree is no longer on the roster.
+            live_script="$repo_root/scripts/lisa-hooks/$live_guard.sh"
+            [ -f "$live_script" ] ||
+              live_script="$repo_root/plugins/lisa/hooks/$live_guard.sh"
+            [ -f "$live_script" ] || continue
+            # Fresh is this call or the one before it: a guard that answered
+            # the previous call saw a tally two short of this one at most, and
+            # none can have seen more than the tally read back above.
+            if live_read_heartbeat "$live_dir/plugin-live.$live_tool.$live_guard" &&
+              [ "$live_seen" -le "$live_calls" ] &&
+              [ "$live_seen" -ge "$((live_calls - 2))" ]; then
+              live_proven=1
+            else
+              live_unproven+=("$live_script")
+            fi
+          done
+          if [ "$live_proven" -eq 1 ]; then
+            # The memo is switched off for these runs: its other half is the
+            # plugin copy that did not run.
+            for live_script in ${live_unproven[@]+"${live_unproven[@]}"}; do
+              if ! printf '%s' "$payload" |
+                LISA_GUARD_DEDUPE_DISABLE=1 bash "$live_script" >/dev/null 2>&1; then
+                live_proven=0
+                break
+              fi
+            done
+            [ "$live_proven" -eq 0 ] || exit 0
+          fi
+        fi
+      fi
+      ;;
+  esac
+fi
 
 # Where the guards live depends on which repository this is.
 #
@@ -976,6 +1149,14 @@ while [ "$index" -lt "$guard_count" ]; do
   # where `$?` is the negation and every refusal read as success: the guard
   # printed its objection and the command ran anyway, which is the same
   # fail-open this file exists to close.
+  #
+  # The marker puts this guard on the roster the stand-down check at the top
+  # reads. It is written here rather than by the guard so that a guard which
+  # leaves before reaching its library is on the roster all the same.
+  if [ -n "$live_state_dir" ]; then
+    { : >"$live_state_dir/dispatched.$live_tool.${guard_names[$index]}"; } \
+      2>/dev/null || true
+  fi
   printf '%s' "$payload" | bash "$script"
   guard_status=$?
   # Attribution, printed immediately after the guard's own objection so the two
