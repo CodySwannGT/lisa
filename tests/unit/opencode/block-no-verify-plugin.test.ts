@@ -182,6 +182,37 @@ describe("OpenCode block-no-verify plugin", () => {
     expect(invoke("git status")).toBe("allow");
   });
 
+  it("allows the command when the guard cannot be launched at all", () => {
+    // A synchronous launch failure used to escape as a rejection, which
+    // cancelled the call although nothing had been found.
+    const program = `
+      const imported = await import("file://" + process.env.PLUGIN_PATH);
+      const plugin = await imported.LisaBlockNoVerify();
+      Bun.spawn = () => { throw new Error("launch refused"); };
+      try {
+        await plugin["tool.execute.before"](
+          { tool: "bash" },
+          { args: { command: "git status" } }
+        );
+        console.log("allow");
+      } catch (error) {
+        console.log("deny:" + String(error?.message ?? error));
+      }
+    `;
+    const result = boundedSpawnSync({
+      label: "bun invoking the block-no-verify plugin with a failing launch",
+      command: BUN_PATH,
+      args: ["-e", program],
+      baseMs: 30_000,
+      cwd: tempDir,
+      env: { ...process.env, PLUGIN_PATH: pluginPath },
+    });
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout.trim()).toBe("allow");
+    expect(result.stderr).toContain("guard could not start");
+    expect(result.stderr).toContain("launch refused");
+  });
+
   it("still refuses when the policy process reports a bypass it found", async () => {
     await fs.writeFile(
       path.join(tempDir, SCRIPT_FILENAME),

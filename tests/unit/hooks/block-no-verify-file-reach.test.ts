@@ -235,7 +235,7 @@ describe("block-no-verify.sh reach", () => {
     // The guard refuses what it FINDS. A script it cannot resolve or read is
     // not a finding: refusing these turned away ordinary commands with a
     // message that read as if a bypass had been seen. The pre-commit and
-    // pre-push hooks themselves, and CI, catch a bypass hidden behind one.
+    // pre-push hooks and CI are separate checks that run only when reached.
     it.each([
       ["a computed target", 'bash "$SCRIPT"'],
       ["a target that does not exist", "bash /nonexistent/smguards-absent.sh"],

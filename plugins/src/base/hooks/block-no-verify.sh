@@ -34,9 +34,10 @@
 # file-count cap was reached, an `env` option is unfamiliar, or its own
 # analysis failed. Those all used to be refusals, and they were the defect:
 # ordinary commands with no git and no bypass token were turned away with a
-# message that read as if one had been found. A bypass that hides behind
-# something unreadable is caught where it becomes durable — by the pre-commit
-# and pre-push hooks themselves, and by CI.
+# message that read as if one had been found. The pre-commit and pre-push
+# hooks and CI are separate checks, each of which runs only when a commit, a
+# push or a pull request reaches it. None of them is promised to catch a bypass
+# this guard could not read.
 #
 # NOT vector 11: `bash -n nv.sh`. `-n` is noexec — the shell reads and parses
 # the file, then exits without running a line — so a syntax check is the one
@@ -729,17 +730,22 @@ def env_split_string_payload(tokens, index):
     """The text a command-position `env -S` will reparse as a command.
 
     `env -S` splits one argv value into words and runs the result, so the value
-    is a command string exactly as an `eval` or `bash -c` operand is. It is
-    handed back to `verdict` and judged by what it contains. The form itself is
-    not a bypass, and an env option this parser cannot name is not one either:
-    both are allowed unless the text they carry shows a bypass.
+    is read rather than refused. The form itself is not a bypass, and an env
+    option this parser cannot name is not one either: both are allowed unless
+    what they run shows a bypass.
+
+    env splits ONLY the `-S` operand, and only into words: it has no `;`, no
+    `|` and no `&&`. Every argument after the operand is passed on unchanged.
+    So the result is ONE argv, and it is rendered back as one quoted statement.
+    Joining the raw text instead read `env -S 'printf %s' 'a ; git commit
+    --no-verify'` as two statements and refused a `git` that never runs.
 
     Args:
         tokens: The full operator-aware token list.
         index: Index of the candidate env executable.
 
     Returns:
-        The payload text, or None when env reparses nothing readable.
+        The one statement env will run, or None when it cannot be read.
     """
     start = index - 1
     while start >= 0 and tokens[start] not in COMMAND_SEPARATORS:
@@ -759,12 +765,17 @@ def env_split_string_payload(tokens, index):
                 attached = token.split("=", 1)[1] if "=" in token else ""
             else:
                 attached = token[token.index("S", 1) + 1:]
-            words = [attached] if attached else []
+            rest = []
             for follow in tokens[cursor + 1:]:
                 if follow in COMMAND_SEPARATORS:
                     break
-                words.append(follow)
-            return " ".join(words) if words else None
+                rest.append(follow.lstrip(chr(0)))
+            operand = attached if attached else (rest.pop(0) if rest else "")
+            try:
+                argv = shlex.split(operand, posix=True) + rest
+            except ValueError:
+                return None
+            return " ".join(shlex.quote(word) for word in argv) if argv else None
         if kind == "ambiguous":
             return None
         if kind is None:
@@ -844,9 +855,10 @@ def nested_shell_payload(tokens, index):
 # followed, and the command is ALLOWED unless a bypass is visible somewhere the
 # guard could read. Refusing those was the defect: `bash "$HOOK"` in a test
 # script, with no git and no bypass token anywhere, was refused with a message
-# that read as if a bypass had been found. The pre-commit and pre-push hooks
-# themselves, and CI, are the backstop for a bypass hidden behind an unreadable
-# script; this guard reports what it SAW.
+# that read as if a bypass had been found. This guard reports what it SAW. The
+# pre-commit and pre-push hooks and CI are separate checks, each of which runs
+# only when a commit, a push or a pull request reaches it; none of them is
+# promised to catch what this guard could not read.
 #
 # Reach was not safe to add until the bare-token match was narrowed to a git
 # argv — see `git_argv_disables_verification`. With the old unscoped matcher
@@ -2362,7 +2374,7 @@ except Exception as error:  # any analysis failure allows
     print(
         "block-no-verify: could not analyse this command "
         f"({type(error).__name__}); allowing it. The pre-commit and pre-push "
-        "hooks and CI still apply.",
+        "hooks and CI are separate checks that run only when reached.",
         file=sys.stderr,
     )
     sys.exit(0)
@@ -2387,8 +2399,8 @@ PY
 
 # Only status 10 is a refusal: the analysis FOUND a bypass and has said what and
 # where. Any other status means it found nothing — including when it could not
-# finish — and the command runs. The pre-commit and pre-push hooks themselves,
-# and CI, are what catch a bypass this guard could not see.
+# finish — and the command runs. The pre-commit and pre-push hooks and CI are
+# separate checks that run only when reached.
 if [ "$analysis_status" -eq 10 ]; then
   cat >&2 <<'EOF'
 Blocked: this command bypasses pre-commit/pre-push hooks (--no-verify or its
