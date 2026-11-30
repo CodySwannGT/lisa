@@ -66,11 +66,15 @@
  * ## Which half of the reporting gap this closes
  *
  * `--session-start` reaches every session and subagent that starts AFTER the
- * declaration — the half a fan-out structurally cannot serve. `--hook` runs as
- * a PostToolUse hook and announces, on the next tool result, a hazard declared
- * or lifted SINCE this session started — which is the only thing that reaches
- * a session already running. Surfaces with no PostToolUse runtime get the
- * first half and `--list`.
+ * declaration — the half a fan-out structurally cannot serve. `--list` is the
+ * same read on demand, and `--check` is the push gate that refuses a ledger a
+ * reader would drop an entry from, or hold one in forever.
+ *
+ * Nothing polls the ledger after each tool call. That re-check was removed in
+ * CodySwannGT/lisa#5226: it started two processes after nearly every tool call
+ * in every session to catch a hazard declared or lifted mid-session, which is
+ * rare. So a session already running when a hazard changes learns of it when
+ * it starts a subagent or runs `--list` — not on its own.
  * @module operational-hazards
  */
 import * as fs from "node:fs";
@@ -128,27 +132,6 @@ export function repoRoot() {
  */
 export function ledgerPaths(root) {
   return [path.join(root, REPO_LEDGER), path.join(stateHome(), MACHINE_LEDGER)];
-}
-
-/**
- * A cheap identity for the ledger pair: size and mtime, no parsing.
- *
- * Two `stat` calls is the entire cost of the common case, and `--hook` fires
- * on every tool call in every session, so anything expensive multiplies.
- * @param {readonly string[]} paths Ledger paths.
- * @returns {string} A fingerprint that changes whenever either file changes.
- */
-export function fingerprint(paths) {
-  return paths
-    .map(file => {
-      try {
-        const stat = fs.statSync(file);
-        return `${stat.size}:${stat.mtimeMs}`;
-      } catch {
-        return "-";
-      }
-    })
-    .join("|");
 }
 
 /**
@@ -344,30 +327,6 @@ export function formatNotice(live, unchecked, headline) {
 }
 
 /**
- * Where this session's delivery mark lives.
- * @param {string} sessionId The harness-supplied session id.
- * @returns {string} An absolute file path.
- */
-export function markPath(sessionId) {
-  return path.join(
-    stateHome(),
-    "hazard-marks",
-    `${sessionId.replace(/[^\w.-]/g, "_")}.json`
-  );
-}
-
-/**
- * Write a JSON file, creating parents.
- * @param {string} file Absolute path.
- * @param {object} value Serialisable value.
- * @returns {void}
- */
-export function writeJson(file, value) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, `${JSON.stringify(value)}\n`);
-}
-
-/**
  * Emit a hook result on stdout, and the same text on stderr for humans.
  * @param {string} event The hook event name.
  * @param {string} notice Notice text.
@@ -385,129 +344,24 @@ export function emit(event, notice) {
 }
 
 /**
- * Read the hook payload's session id.
- * @param {string} raw Raw stdin.
- * @returns {string} The session id, or the empty string.
- */
-export function sessionIdOf(raw) {
-  try {
-    const payload = JSON.parse(raw);
-    return typeof payload?.session_id === "string" ? payload.session_id : "";
-  } catch {
-    return "";
-  }
-}
-
-/**
- * SessionStart / SubagentStart: deliver every applying hazard and record what
- * this session was born knowing.
+ * SessionStart / SubagentStart: deliver every applying hazard.
  *
  * This is the half a fan-out structurally cannot serve — a session that starts
  * 18 minutes after the warning reads it here.
- * @param {string} raw Raw stdin.
  * @param {string} root Repository root.
  * @param {number} now Epoch milliseconds.
  * @returns {number} An exit code.
  */
-export function runSessionStart(raw, root, now) {
-  const sessionId = sessionIdOf(raw);
-  if (sessionId === "") return 0;
+export function runSessionStart(root, now) {
   const { live, unchecked } = partition(root, now);
-  const applying = [...live, ...unchecked];
-  writeJson(markPath(sessionId), {
-    delivered: applying.map(entry => entry.id),
-    fingerprint: fingerprint(ledgerPaths(root)),
-  });
   return emit(
     "SessionStart",
     formatNotice(
       live,
       unchecked,
-      `Lisa: ${applying.length} short-lived operational hazard(s) apply to this project right now.`
+      `Lisa: ${live.length + unchecked.length} short-lived operational hazard(s) apply to this project right now.`
     )
   );
-}
-
-/**
- * PostToolUse: announce what changed AFTER this session started.
- *
- * Two directions, because both were measured. A hazard declared while this
- * session runs is the collision it is about to cause; a LIFT of a hazard this
- * session was told about is the hold it is still paying for after everyone
- * else stopped — the provenance of CodySwannGT/lisa#3681 is a session sent a
- * lift for a hold it had never received.
- * @param {string} raw Raw stdin.
- * @param {string} root Repository root.
- * @param {number} now Epoch milliseconds.
- * @returns {number} An exit code.
- */
-export function runHook(raw, root, now) {
-  const sessionId = sessionIdOf(raw);
-  if (sessionId === "") return 0;
-  const mark = readMark(markPath(sessionId));
-  if (mark === null) return 0;
-  const current = fingerprint(ledgerPaths(root));
-  if (current === mark.fingerprint) return 0;
-  const { live, unchecked } = partition(root, now);
-  const applying = [...live, ...unchecked];
-  const known = new Set(mark.delivered);
-  const applyingIds = new Set(applying.map(entry => entry.id));
-  const dropped = [...known].filter(id => !applyingIds.has(id));
-  writeJson(markPath(sessionId), {
-    delivered: applying.map(entry => entry.id),
-    fingerprint: current,
-  });
-  const fresh = applying.filter(entry => !known.has(entry.id));
-  return emit("PostToolUse", changeNotice(fresh, dropped));
-}
-
-/**
- * Read a session mark, treating any unreadable mark as absent.
- *
- * A missing mark is deliberately silent: a session whose starting knowledge is
- * unknown would otherwise be told every historical hazard, which degrades the
- * mechanism into distrusting everything.
- * @param {string} file Absolute mark path.
- * @returns {{ delivered: string[], fingerprint: string } | null} The mark.
- */
-export function readMark(file) {
-  try {
-    const mark = JSON.parse(fs.readFileSync(file, "utf-8"));
-    return {
-      delivered: Array.isArray(mark?.delivered) ? mark.delivered : [],
-      fingerprint: String(mark?.fingerprint ?? ""),
-    };
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Render the mid-session change notice for a running session.
- * @param {readonly object[]} fresh Hazards that began applying since the mark.
- * @param {readonly string[]} dropped Ids that stopped applying since the mark.
- * @returns {string} Notice text, empty when nothing changed.
- */
-export function changeNotice(fresh, dropped) {
-  const parts = [];
-  if (fresh.length > 0)
-    parts.push(
-      formatNotice(
-        fresh.filter(entry => expiryMs(entry.until) !== null),
-        fresh.filter(entry => expiryMs(entry.until) === null),
-        "Lisa: an operational hazard was declared AFTER this session started."
-      )
-    );
-  if (dropped.length > 0)
-    parts.push(
-      [
-        "Lisa: an operational hazard you were told about no longer applies —",
-        "it was lifted or its expiry passed. Stop working around it.",
-        "",
-        ...dropped.map(id => `- ${id}`),
-      ].join("\n")
-    );
-  return parts.join("\n\n");
 }
 
 /**
@@ -613,8 +467,9 @@ export function runLift(argv, root) {
 }
 
 /**
- * `--list`: the surface for harnesses with no hook runtime, and for anyone
- * asking what is currently in force.
+ * `--list`: what is currently in force, read on demand. This is how a running
+ * session learns of a change, and the only surface for harnesses with no
+ * session-start hook.
  * @param {string} root Repository root.
  * @param {number} now Epoch milliseconds.
  * @returns {number} An exit code.
@@ -680,14 +535,12 @@ export function runCheck(root, now) {
 /**
  * Dispatch on the requested mode.
  * @param {readonly string[]} argv Command-line arguments.
- * @param {string} raw Piped stdin, when the mode needs it.
  * @param {string} root Repository root.
  * @param {number} now Epoch milliseconds.
  * @returns {number} An exit code.
  */
-export function main(argv, raw, root, now = Date.now()) {
-  if (argv.includes("--session-start")) return runSessionStart(raw, root, now);
-  if (argv.includes("--hook")) return runHook(raw, root, now);
+export function main(argv, root, now = Date.now()) {
+  if (argv.includes("--session-start")) return runSessionStart(root, now);
   if (argv.includes("--declare")) return runDeclare(argv, root);
   if (argv.includes("--lift")) return runLift(argv, root);
   if (argv.includes("--list")) return runList(root, now);
@@ -716,21 +569,6 @@ export function invokedAsScript(moduleUrl, argv1 = process.argv[1]) {
   }
 }
 
-/**
- * Read all of stdin.
- * @returns {Promise<string>} The piped text.
- */
-export async function readStdin() {
-  if (process.stdin.isTTY) return "";
-  const chunks = [];
-  for await (const chunk of process.stdin) chunks.push(chunk);
-  return Buffer.concat(chunks).toString("utf-8");
-}
-
 if (invokedAsScript(import.meta.url)) {
-  const argv = process.argv.slice(2);
-  const needsStdin =
-    argv.includes("--hook") || argv.includes("--session-start");
-  const raw = needsStdin ? await readStdin() : "";
-  process.exitCode = main(argv, raw, repoRoot());
+  process.exitCode = main(process.argv.slice(2), repoRoot());
 }

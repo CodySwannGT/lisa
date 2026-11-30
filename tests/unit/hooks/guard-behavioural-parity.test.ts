@@ -30,8 +30,9 @@
  * So each copy is classified by what it DOES: a copy that hands the command to
  * the canonical guard is a delegate and inherits every arm automatically; a
  * copy that decides for itself must carry them. Only one shipped copy was ever
- * a genuine gap — `lisa-block-direct-issue-create.ts`, a real port with its own
- * file-following.
+ * a genuine gap: the OpenCode port of the ticket-filing guard, a real port with
+ * its own file-following. That guard and its port were removed in
+ * CodySwannGT/lisa#5230; the rule still holds for the guard that remains.
  *
  * A count would have said 8. The question "which of these actually adjudicate?"
  * says 1, and sends the fix to the only place it belongs.
@@ -40,8 +41,8 @@
  *
  * It is a SOURCE-level parity assertion: it proves an arm is present in every
  * copy that needs one, not that the arm behaves. Behaviour is proved for the
- * canonical guard by `block-direct-issue-create-noexec.test.ts`, which drives a
- * real shell against a real fixture. That split is forced rather than chosen —
+ * canonical guard by `block-managed-file-edits-file-reach.test.ts`, which
+ * drives a real shell against a real fixture. That split is forced rather than chosen —
  * Stryker has no shell parser, so a `.sh` copy can never be mutation-tested and
  * a driving test is the only evidence available for it.
  *
@@ -61,8 +62,11 @@ import { boundedExecFileSync } from "../../helpers/io-latency-budget.js";
 /** This repository's root, three levels above this suite. */
 const REPO_ROOT = path.resolve(__dirname, "..", "..", "..");
 
-/** The guards CodySwannGT/lisa#3781 taught about syntax checks. */
-const GUARDS = ["block-direct-issue-create", "block-managed-file-edits"];
+/**
+ * The guards CodySwannGT/lisa#3781 taught about syntax checks. There were two;
+ * `block-direct-issue-create` was removed in CodySwannGT/lisa#5230.
+ */
+const GUARDS = ["block-managed-file-edits"];
 
 /**
  * The token every classifying copy must carry.
@@ -76,11 +80,11 @@ const ARM = "noexec";
 /**
  * How many shipped copies must exist before this test believes its own glob.
  *
- * 20 were counted on the merged tree. A lower number means the enumeration
+ * 11 were counted on the merged tree. A lower number means the enumeration
  * stopped seeing surfaces, which is the failure this file is about, so it is
  * asserted rather than trusted.
  */
-const MIN_COPIES = 20;
+const MIN_COPIES = 11;
 
 /**
  * Every tracked file that is a shipped copy of one of the guards.
@@ -110,9 +114,9 @@ const shippedCopies = (): readonly string[] =>
  * A copy's source with its comments removed.
  *
  * Load-bearing, and the first draft of this file got it wrong. Delegation was
- * detected by asking whether the canonical script is NAMED anywhere, which is
- * true of `lisa-block-direct-issue-create.ts` — its header opens "Port of Lisa's
- * canonical hook `block-direct-issue-create.sh`". That is prose about what the
+ * detected by asking whether the canonical script is NAMED anywhere, which was
+ * true of the OpenCode port of the ticket-filing guard: its header opened "Port
+ * of Lisa's canonical hook" and named the script. That is prose about what the
  * file is, not a call to it, and reading it as delegation would have excused
  * the one copy that genuinely needed the arm. Prose is exactly where a file
  * describes what it does NOT do.
@@ -179,7 +183,7 @@ describe("the enumeration can see what it claims to see", () => {
     expect(COPIES.length).toBeGreaterThanOrEqual(MIN_COPIES);
   });
 
-  it("finds copies of both guards, not two copies of one", () => {
+  it("finds copies of every listed guard", () => {
     for (const guard of GUARDS) {
       expect(COPIES.filter(copy => copy.file.includes(guard))).not.toEqual([]);
     }

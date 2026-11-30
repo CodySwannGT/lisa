@@ -98,24 +98,6 @@ describe("worktree-binding-guard", () => {
     expect(result.stderr).toContain("wt-a");
   });
 
-  it("refuses a Write taken on the strength of that false success", () => {
-    const fixture = buildFixture();
-    bindTo(fixture, fixture.a);
-    runGuard({
-      cwd: fixture.a,
-      state: fixture.state,
-      tool: "EnterWorktree",
-      input: { path: fixture.b },
-    });
-    const result = runGuard({
-      cwd: fixture.a,
-      state: fixture.state,
-      tool: "Write",
-      input: { file_path: path.join(fixture.b, "new.txt"), content: "x" },
-    });
-    expect(result.status).toBe(BLOCKED);
-  });
-
   it("allows the next call when the switch really did take effect", () => {
     const fixture = buildFixture();
     bindTo(fixture, fixture.a);

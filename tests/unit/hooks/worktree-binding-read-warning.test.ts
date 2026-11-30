@@ -13,7 +13,6 @@
  * @module tests/unit/hooks/worktree-binding-read-warning
  */
 import { realpathSync } from "node:fs";
-import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
@@ -138,24 +137,6 @@ describe("worktree-binding-guard on a mismatched worktree", () => {
     expect(result.stderr).not.toContain(READ_WARNING);
     expect(result.stdout).toBe("");
   });
-
-  it.each(["Write", "Edit", "MultiEdit"])(
-    "still refuses a %s into the mismatched tree",
-    tool => {
-      const fixture = buildFixture();
-      bindTo(fixture, fixture.a);
-      const result = runGuard({
-        cwd: fixture.b,
-        state: fixture.state,
-        tool,
-        input: { file_path: path.join(fixture.b, "seed.txt"), content: "x" },
-        runtime: CLAUDE,
-      });
-      expect(result.status).toBe(BLOCKED);
-      expect(result.stderr).toContain(DISPLACED);
-      expect(result.stdout).toBe("");
-    }
-  );
 
   it.each([
     ["command substitution", "cat $(git ls-files)"],

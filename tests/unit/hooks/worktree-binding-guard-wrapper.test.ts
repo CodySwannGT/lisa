@@ -10,12 +10,19 @@
  * the allow would pass against a wrapper that is a no-op.
  *
  * Kept apart from the classifier's own suite because it is a different subject
- * — what the wrapper contributes is exit-code passthrough and the announced
- * degradation when its interpreter or its classifier is not there, none of
- * which the `.mjs` can be asked about.
+ * — what the wrapper contributes is the decision that a call can matter at all
+ * (only a shell command that may commit or push does, CodySwannGT/lisa#5228),
+ * exit-code passthrough, and the announced degradation when its interpreter or
+ * its classifier is not there, none of which the `.mjs` can be asked about.
  * @module tests/unit/hooks/worktree-binding-guard-wrapper
  */
-import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -101,38 +108,76 @@ function buildFixture(): Fixture {
   return { main, a, b, state };
 }
 
+/** A command the wrapper hands to the classifier: it may commit. */
+const COMMIT = "git commit -m change";
+
+/** What one wrapper run is told about the call. */
+interface WrapperCall {
+  /** Wrapper to execute. */
+  readonly script?: string;
+  /** Directory the session is acting from. */
+  readonly cwd: string;
+  /** Guard state home. */
+  readonly state: string;
+  /** Tool being called; Bash unless stated. */
+  readonly tool?: string;
+  /** The tool's input; a commit unless stated. */
+  readonly input?: Readonly<Record<string, unknown>>;
+  /** Extra environment, e.g. a PATH without node. */
+  readonly env?: Readonly<Record<string, string>>;
+}
+
 /**
  * Run the wrapper the way a hook runs it.
- * @param script - Wrapper to execute
- * @param cwd - Directory the session is acting from
- * @param state - Guard state home
+ * @param call - The tool call and where it is made from
  * @returns The completed spawn result
  */
-function runWrapper(script: string, cwd: string, state: string) {
+function runWrapper(call: WrapperCall) {
   return boundedSpawnSync({
     label: WRAPPER_NAME,
     command: "/bin/bash",
-    args: [script],
-    cwd,
-    env: { ...cleanGitEnv(), LISA_STATE_HOME: state },
+    args: [call.script ?? WRAPPER_PATH],
+    cwd: call.cwd,
+    env: { ...cleanGitEnv(), LISA_STATE_HOME: call.state, ...call.env },
     input: JSON.stringify({
       session_id: SESSION,
-      cwd,
-      tool_name: "Bash",
-      // A write: since CodySwannGT/lisa#4816 a provable read in a displaced
-      // tree is allowed with a warning, so a read would not exercise refusal.
-      tool_input: { command: "touch guarded-write.txt" },
+      cwd: call.cwd,
+      hook_event_name: "PreToolUse",
+      tool_name: call.tool ?? "Bash",
+      tool_input: call.input ?? { command: COMMIT },
     }),
   });
+}
+
+/**
+ * Bind the session to worktree A with a commit-time call from it.
+ * @param fixture - Repository under test
+ */
+function bindToA(fixture: Fixture): void {
+  expect(runWrapper({ cwd: fixture.a, state: fixture.state }).status).toBe(
+    ALLOWED
+  );
+}
+
+/**
+ * A PATH holding the wrapper's own tools and no `node`. Without the classifier
+ * the wrapper prints "node not found", so silence here proves it never tried.
+ * @returns Directory to use as the whole PATH
+ */
+function pathWithoutNode(): string {
+  const bin = mkdtempSync(path.join(tmpdir(), "lisa-wtbw-bin-"));
+  tempDirs.push(bin);
+  writeFileSync(path.join(bin, "cat"), '#!/bin/sh\nexec /bin/cat "$@"\n', {
+    mode: 0o755,
+  });
+  return bin;
 }
 
 describe(WRAPPER_NAME, () => {
   it("allows the bound worktree and refuses the displaced one", () => {
     const fixture = buildFixture();
-    expect(runWrapper(WRAPPER_PATH, fixture.a, fixture.state).status).toBe(
-      ALLOWED
-    );
-    const result = runWrapper(WRAPPER_PATH, fixture.b, fixture.state);
+    bindToA(fixture);
+    const result = runWrapper({ cwd: fixture.b, state: fixture.state });
     expect(result.status).toBe(BLOCKED);
     expect(result.stderr).toContain("wt-b");
   });
@@ -141,11 +186,147 @@ describe(WRAPPER_NAME, () => {
     const fixture = buildFixture();
     const orphan = path.join(fixture.main, WRAPPER_NAME);
     copyFileSync(WRAPPER_PATH, orphan);
-    expect(runWrapper(WRAPPER_PATH, fixture.a, fixture.state).status).toBe(
-      ALLOWED
-    );
-    const result = runWrapper(orphan, fixture.b, fixture.state);
+    bindToA(fixture);
+    const result = runWrapper({
+      script: orphan,
+      cwd: fixture.b,
+      state: fixture.state,
+    });
     expect(result.status).toBe(ALLOWED);
     expect(result.stderr).toContain("NOT active");
+  });
+});
+
+describe(`${WRAPPER_NAME} at commit time (CodySwannGT/lisa#5228)`, () => {
+  it.each([
+    ["git commit", "git commit -m change"],
+    ["git push", "git push origin HEAD"],
+    ["git -C <dir> commit", "git -C . commit -m change"],
+    ["a commit after &&", "cd . && git commit -m change"],
+    ["a commit after ;", "true; git commit -m change"],
+    ["a push in a subshell", "(git push)"],
+    ["a commit behind env", "env GIT_AUTHOR_NAME=x git commit -m change"],
+    ["a commit behind an assignment", "HUSKY=1 git commit -m change"],
+  ])("still refuses %s in a mismatched worktree", (_label, command) => {
+    const fixture = buildFixture();
+    bindToA(fixture);
+    const result = runWrapper({
+      cwd: fixture.b,
+      state: fixture.state,
+      input: { command },
+    });
+    expect(result.status).toBe(BLOCKED);
+    expect(result.stderr).toContain("changed underneath it");
+  });
+
+  it.each([
+    ["a listing", "ls -la"],
+    ["a file write", "touch guarded-write.txt"],
+    ["an install", "bun install"],
+    ["another git command", "git status"],
+  ])("lets %s through without starting the classifier", (_label, command) => {
+    const fixture = buildFixture();
+    bindToA(fixture);
+    const result = runWrapper({
+      cwd: fixture.b,
+      state: fixture.state,
+      input: { command },
+      env: { PATH: pathWithoutNode() },
+    });
+    expect(result.status).toBe(ALLOWED);
+    expect(result.stderr).toBe("");
+  });
+
+  it.each(["Write", "Edit", "MultiEdit"])(
+    "lets a %s through without starting the classifier",
+    tool => {
+      const fixture = buildFixture();
+      bindToA(fixture);
+      const result = runWrapper({
+        cwd: fixture.b,
+        state: fixture.state,
+        tool,
+        // The content mentions a commit; only a shell command's text counts.
+        input: { file_path: path.join(fixture.b, "x.txt"), content: COMMIT },
+        env: { PATH: pathWithoutNode() },
+      });
+      expect(result.status).toBe(ALLOWED);
+      expect(result.stderr).toBe("");
+    }
+  );
+
+  it("reaches for the classifier on a commit, the control for the cases above", () => {
+    const fixture = buildFixture();
+    const result = runWrapper({
+      cwd: fixture.b,
+      state: fixture.state,
+      env: { PATH: pathWithoutNode() },
+    });
+    expect(result.status).toBe(ALLOWED);
+    expect(result.stderr).toContain("node not found");
+  });
+
+  it("does not send every call to the classifier from a path that says push", () => {
+    const fixture = buildFixture();
+    const pushy = path.join(fixture.main, "push-commit");
+    mkdirSync(pushy);
+    const result = runWrapper({
+      cwd: pushy,
+      state: fixture.state,
+      input: { command: "ls" },
+      env: { PATH: pathWithoutNode() },
+    });
+    expect(result.status).toBe(ALLOWED);
+    expect(result.stderr).toBe("");
+  });
+
+  it("runs the classifier when it cannot read which tool is called", () => {
+    const fixture = buildFixture();
+    const result = boundedSpawnSync({
+      label: WRAPPER_NAME,
+      command: "/bin/bash",
+      args: [WRAPPER_PATH],
+      cwd: fixture.a,
+      env: { ...cleanGitEnv(), PATH: pathWithoutNode() },
+      input: JSON.stringify({ session_id: SESSION, cwd: fixture.a }),
+    });
+    expect(result.stderr).toContain("node not found");
+  });
+
+  it("passes the acknowledgement through, so a refusal can be cleared", () => {
+    const fixture = buildFixture();
+    bindToA(fixture);
+    const refused = runWrapper({ cwd: fixture.b, state: fixture.state });
+    expect(refused.status).toBe(BLOCKED);
+    const line = /echo '(lisa-worktree-binding: accept [^']+)'/u.exec(
+      refused.stderr
+    );
+    expect(line).not.toBeNull();
+    expect(
+      runWrapper({
+        cwd: fixture.b,
+        state: fixture.state,
+        input: { command: `echo '${line?.[1]}'` },
+      }).status
+    ).toBe(ALLOWED);
+    expect(runWrapper({ cwd: fixture.b, state: fixture.state }).status).toBe(
+      ALLOWED
+    );
+  });
+
+  it("records an EnterWorktree claim and refuses the commit after a false one", () => {
+    const fixture = buildFixture();
+    bindToA(fixture);
+    expect(
+      runWrapper({
+        cwd: fixture.a,
+        state: fixture.state,
+        tool: "EnterWorktree",
+        input: { path: fixture.b },
+      }).status
+    ).toBe(ALLOWED);
+    const result = runWrapper({ cwd: fixture.a, state: fixture.state });
+    expect(result.status).toBe(BLOCKED);
+    expect(result.stderr).toContain("EnterWorktree reported success");
   });
 });

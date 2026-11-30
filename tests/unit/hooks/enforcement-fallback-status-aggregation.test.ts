@@ -40,11 +40,7 @@ const FALLBACK = path.join(
 const BLOCKED = 2;
 
 /** The guards the fallback replays a payload to. */
-const GUARDS = [
-  "block-no-verify",
-  "block-instruction-file-edits",
-  "block-direct-issue-create",
-] as const;
+const GUARDS = ["block-no-verify", "block-instruction-file-edits"] as const;
 
 /** Throwaway project roots to remove after each case. */
 const projectRoots: string[] = [];

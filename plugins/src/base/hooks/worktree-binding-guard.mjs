@@ -26,6 +26,15 @@
  * `EnterWorktree` to fail is met one tool call later, by the guard, not by the
  * tool.
  *
+ * WHERE THE CHECK SITS (CodySwannGT/lisa#5228). The shell wrapper starts this
+ * file before a Bash command only when its text mentions `commit` or `push`,
+ * or carries the acknowledgement line. Work in the wrong worktree becomes hard
+ * to undo at a commit or a push, so that is where the refusal is; every other
+ * shell command, and every file write, no longer pays for a check that found
+ * nothing. Throughout this file "the first action" and "guarded call" mean
+ * such a command. Everything this file decides about a command it is handed
+ * is unchanged.
+ *
  * WHY BLOCKING AND NOT A WARNING — FOR WRITES. The failure mode is that nothing
  * feels wrong. There is no symptom to notice, so an advisory line scrolls past
  * exactly when it matters. A refusal is the only form of this check the agent
@@ -68,8 +77,15 @@ import {
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 
-/** Tools whose effect on the wrong worktree is not undoable by re-reading. */
-const GUARDED_TOOLS = new Set(["Bash", "Write", "Edit", "MultiEdit"]);
+/**
+ * The one tool this guard checks before it runs.
+ *
+ * The shell wrapper starts this file only for a Bash command that may commit
+ * or push, for `EnterWorktree`, and for SessionStart (CodySwannGT/lisa#5228):
+ * a commit or push is where work in the wrong worktree becomes durable. File
+ * writes are no longer checked, so Write/Edit/MultiEdit are not guarded tools.
+ */
+const GUARDED_TOOL = "Bash";
 
 /**
  * The literal an agent echoes to rebind this session deliberately.
@@ -221,8 +237,8 @@ const SCRIPT_READ_LIMIT = 256 * 1024;
 /**
  * Programs that take their operands as DATA and never execute them.
  *
- * The same split `block-direct-issue-create.sh` makes, and for the same reason
- * it had to: a guard that opens every file a command names, then judges the
+ * The split the removed ticket-filing guard had to learn, and for the same
+ * reason: a guard that opens every file a command names, then judges the
  * COMMAND by that FILE's contents, refuses ordinary inspection. Reading a
  * script that visits another worktree is not visiting it.
  *
@@ -1238,17 +1254,10 @@ function isReadOnlyCommand(command) {
   );
 }
 
-/**
- * Whether a guarded call is a provable read. Write/Edit/MultiEdit are writes by
- * definition; only a Bash command can be cleared, and only by proof.
- */
+/** Whether a guarded call is a provable read; cleared only by proof. */
 function isReadOnlyCall(payload) {
   const command = payload.tool_input?.command;
-  return (
-    payload.tool_name === "Bash" &&
-    typeof command === "string" &&
-    isReadOnlyCommand(command)
-  );
+  return typeof command === "string" && isReadOnlyCommand(command);
 }
 
 /**
@@ -1285,9 +1294,8 @@ function warnRead(expected, observed, claimed) {
       : `  bound to:  ${expected}`,
     `  acting in: ${observed}`,
     "Another session may own that worktree and its uncommitted work. This call was",
-    "allowed only because it is provably read-only; any write there — file edits,",
-    "redirects, git commit/checkout/reset/stash, package installs, running a",
-    "script — is still refused. Use absolute paths under the tree you mean.",
+    "allowed only because it is provably read-only; a commit or push from there",
+    "is still refused. Use absolute paths under the tree you mean.",
   ].join("\n");
   process.stderr.write(`${notice}\n`);
   if (process.env.CLAUDECODE) {
@@ -2025,7 +2033,7 @@ function evaluate(payload) {
   const binding = bindingKey(payload);
   const observed = worktreeRoot(cwd);
   // The initial-root recovery acknowledgement also works outside any repo.
-  if (GUARDED_TOOLS.has(payload.tool_name)) {
+  if (payload.tool_name === GUARDED_TOOL) {
     const accepted = handleAcceptance(payload, observed);
     if (accepted !== null) return accepted;
   }
@@ -2050,7 +2058,7 @@ function evaluate(payload) {
     recordClaim(payload, observed);
     return 0;
   }
-  if (!GUARDED_TOOLS.has(payload.tool_name)) return 0;
+  if (payload.tool_name !== GUARDED_TOOL) return 0;
 
   const state = readState(binding, payload);
   if (state?.unverifiedOwner) return unownedBinding(state, observed);

@@ -82,8 +82,7 @@
  * When the denylist cannot be loaded this permits the write and says so on
  * stderr. Failing closed would block every tracker write on a machine without a
  * built `dist/`; failing open silently is worse than either, because a guard
- * that is quietly absent is indistinguishable from a guard that passes. Same
- * reasoning as `block-direct-issue-create.sh`'s interpreter probe.
+ * that is quietly absent is indistinguishable from a guard that passes.
  * @module hooks/block-host-name-leak
  */
 import { existsSync, readFileSync, realpathSync } from "node:fs";

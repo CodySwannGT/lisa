@@ -25,7 +25,6 @@ import { inheritedEnvironment } from "../support/process-environment.js";
 export const SELECTED_GUARDS = [
   "block-no-verify",
   "block-instruction-file-edits",
-  "block-direct-issue-create",
   "block-managed-file-edits",
   "block-blind-automerge",
   "worktree-binding-guard",

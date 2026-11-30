@@ -51,7 +51,7 @@ const REGISTERED_GUARD = "block-no-verify.sh";
 const NEW_HOOK = "block-nothing-at-all.sh";
 const AGY_ADAPTER = "block-no-verify.agy.sh";
 const HOST_NAME_ADAPTER = "block-host-name-leak.agy.sh";
-const ISSUE_GUARD = "block-direct-issue-create.sh";
+const AUTOMERGE_GUARD = "block-blind-automerge.sh";
 const CODEX_UNSHIPPED_HOOK = "ticket-sync-reminder.sh";
 const TRIVIAL_HOOK_BODY = "#!/usr/bin/env bash\nexit 0\n";
 
@@ -166,8 +166,8 @@ describe("hook registration audit", () => {
 
     it("fails when the source manifest drops one member of a matcher array", () => {
       const root = materializeFixture(tempRoots);
-      dropRegistration(path.join(root, SOURCE_MANIFEST), ISSUE_GUARD);
-      expect(kindsFor(auditHookRegistration(root), ISSUE_GUARD)).toContain(
+      dropRegistration(path.join(root, SOURCE_MANIFEST), AUTOMERGE_GUARD);
+      expect(kindsFor(auditHookRegistration(root), AUTOMERGE_GUARD)).toContain(
         SOURCE_REGISTRATION_MISSING
       );
     });

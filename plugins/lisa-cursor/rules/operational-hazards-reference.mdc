@@ -34,8 +34,8 @@ overwrites. And it concatenates every `.md` unconditionally: no front matter, no
 Anything written there is injected on every start, permanently, until a human deletes the file.
 
 So the injector is the right *reach* and the wrong *store*. This ledger reuses the reach — the same
-two start events, plus the tool-result event — and supplies a project-owned store whose entries
-carry a condition something evaluates.
+two start events — and supplies a project-owned store whose entries carry a condition something
+evaluates.
 
 ## Why the expiry is the mechanism, not a convenience
 
@@ -82,32 +82,30 @@ re-declared after an earlier lift is therefore not born discharged, which is the
 `--declare` and `--lift` write both. Reads are the union. Both files are append-only JSONL, so
 concurrent writers on their own branches reconstruct exactly under `merge=union`.
 
-## How a running session is reached
+## When the ledger is read
 
-`--session-start` delivers everything applying and stamps what the session was born knowing.
-`--hook` runs as a PostToolUse hook and announces only what changed since that stamp: a hazard
-declared while this session runs, and a **lift** of a hazard this session was told about. Both
-directions were measured — the provenance of #3681 is a session that was sent a lift for a hold it
-had never received.
+- **At session start and subagent start.** `--session-start` delivers everything applying. This is
+  the half a fan-out cannot serve, and it reaches subagents, which a fan-out never does.
+- **On demand.** `--list` prints what is in force now. Run it before work that could collide.
+- **At push.** The `x-operational-hazards` gate runs `--check`, which refuses a ledger with an
+  unparseable line or an `until` that can never lapse. It validates the ledger; it does not show
+  entries to the session that is pushing.
 
-A missing stamp is deliberately silent. A session whose starting knowledge is unknown would
-otherwise be told every historical hazard, which degrades the mechanism into distrusting
-everything.
-
-The common path is cheap: when neither tier's `size:mtime` has moved, `--hook` exits after two
-`stat` calls without parsing anything. It fires on every tool call in every session, so anything
-expensive multiplies.
+**Nothing announces a change to a session already running.** The hook used to run after nearly
+every tool call to do that. CodySwannGT/lisa#5226 removed it: it started two processes after almost
+every tool call in every session to catch a hazard declared or lifted mid-session, which is rare.
+So a running session learns of a new hazard, or of a lift, when it starts a subagent or runs
+`--list`. A hold a session was told about at start may therefore outlive its lift for that session;
+`--list` is how it finds out.
 
 ## Surface parity
 
-The hook pair ships into every payload that carries the base hooks, and the injector fires on
+The hook pair ships into every payload that carries the base hooks, and it fires on
 `SubagentStart` as well as `SessionStart` — which makes this better than a broadcast rather than
 merely equivalent, since a fan-out never reaches a subagent at all.
 
-Surfaces with no PostToolUse runtime get the start-event half and `--list`. That is the honest
-split: **the durable half — reaching every session that starts later — is closed everywhere the
-hook installs. The already-running half depends on a tool-result event, so where there is none, a
-running session is reached only when it runs `--list`.**
+Surfaces with no session-start hook get `--list` only. Every surface, with or without the hook,
+reaches a session already running the same way: through `--list`.
 
 ## What deliberately does not belong here
 
