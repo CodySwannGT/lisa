@@ -21,7 +21,6 @@ import {
   mkdirSync,
   mkdtempSync,
   rmSync,
-  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -168,7 +167,9 @@ function bindToA(fixture: Fixture): void {
 function pathWithoutNode(): string {
   const bin = mkdtempSync(path.join(tmpdir(), "lisa-wtbw-bin-"));
   tempDirs.push(bin);
-  symlinkSync("/bin/cat", path.join(bin, "cat"));
+  writeFileSync(path.join(bin, "cat"), '#!/bin/sh\nexec /bin/cat "$@"\n', {
+    mode: 0o755,
+  });
   return bin;
 }
 
