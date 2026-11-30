@@ -42,7 +42,7 @@ const LIBRARY = path.join(
 );
 
 const LIBRARY_NAME = "guard-dedupe.bash";
-export const SESSION = "session-live";
+const SESSION = "session-live";
 export const HARMLESS = "ls -la";
 export const BYPASS = "git commit --no-verify -m x";
 export const DISPATCHER = "dispatcher";
@@ -52,10 +52,7 @@ const COUNTER = "dispatcher-calls";
 export const HEARTBEAT = "plugin-live";
 
 /** Every guard the plugin channel registers in this world. */
-export const PLUGIN_ROSTER = [
-  BLOCK_NO_VERIFY,
-  BLOCK_INSTRUCTION_FILES,
-] as const;
+const PLUGIN_ROSTER = [BLOCK_NO_VERIFY, BLOCK_INSTRUCTION_FILES] as const;
 
 /**
  * A guard that records that it ran, then permits.
