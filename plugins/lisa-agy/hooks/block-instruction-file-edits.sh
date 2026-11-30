@@ -40,13 +40,16 @@ input="$(cat)"
 # this guard only while that heartbeat is fresh (CodySwannGT/lisa#5231).
 # Nothing is de-registered by it.
 #
-# Absent library means no heartbeat, so the dispatcher runs this guard itself.
+# Absent library, or an older one that does not define the function, means no
+# heartbeat, so the dispatcher runs this guard itself.
 lisa_guard_hook_dir="${BASH_SOURCE[0]%/*}"
 lisa_guard_dedupe_lib="$lisa_guard_hook_dir/guard-dedupe.bash"
 if [ -r "$lisa_guard_dedupe_lib" ]; then
   # shellcheck source=guard-dedupe.bash
   . "$lisa_guard_dedupe_lib"
-  lisa_guard_heartbeat block-instruction-file-edits "$input"
+  if declare -F lisa_guard_heartbeat >/dev/null; then
+    lisa_guard_heartbeat block-instruction-file-edits "$input"
+  fi
 fi
 
 command -v jq >/dev/null 2>&1 || exit 0

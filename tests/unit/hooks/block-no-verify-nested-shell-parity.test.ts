@@ -83,6 +83,9 @@ const REFUSED = [
   'env -S "git commit --no-verify"',
   `env -S 'sh -c "git commit --no-verify"'`,
   "env -S true; git commit --no-verify",
+  // The program's name is computed, so the words after the quoted `;` stay in
+  // view: bash takes `;` as $0 and runs the rest through "$@".
+  `runner=bash; env -S "$runner -c" '"$@"' ';' git commit --no-verify`,
 ] as const;
 
 /** Benign nested shells that must keep running. */

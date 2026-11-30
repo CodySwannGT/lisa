@@ -29,8 +29,11 @@ import {
 } from "../plugins/src/base/hooks/block-host-name-leak.mjs";
 import { invokedAsScript } from "./lib/invoked-as-script.mjs";
 
-/** Everything from this line down is the diff `git commit -v` shows. */
-const SCISSORS = /^# -+ >8 -+$/u;
+/**
+ * Everything from this line down is the diff `git commit -v` shows. It starts
+ * with git's comment prefix, `#` unless `core.commentChar` says otherwise.
+ */
+const SCISSORS = /^\S{1,8} -{24} >8 -{24}$/u;
 
 /**
  * The message without the diff `git commit -v` appends under the scissors line.

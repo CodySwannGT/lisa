@@ -183,26 +183,37 @@ describe("it does not treat a read as a write (#5229)", () => {
     expect(result.output).not.toContain(QUOTING_HINT);
   });
 
-  it.each([
+  it("inspects a read-only query beside an unquoted variable, and says to quote it", () => {
     // Unquoted, `$n` may split into `--input f` or a second `query=`.
-    ["an unquoted variable", `-F n=$n`],
-    // `"$@"` splits into one word per argument even inside quotes.
+    const command = `${READ_QUERY_NAMING_THE_TERM} -F n=$n`;
+    const result = runHook(command);
+    expect(result.status).toBe(EXIT_BLOCKED);
+    expect(result.output).toContain(
+      `gh api graphql: title:1 — "${FIXTURE_NAME}"`
+    );
+    expect(result.output).toContain(QUOTING_HINT);
+    expect(result.output).toContain(`-F n="$n"`);
+    expect(runAgyAdapter(command)).toMatchObject({
+      decision: "deny",
+      reason: expect.stringContaining(QUOTING_HINT),
+    });
+  });
+
+  it.each([
+    // An argument list is one word per argument, quoted or not, so quoting
+    // changes nothing and the refusal must not suggest it.
     ["a quoted argument list", `-F "n=$@"`],
+    ["an unquoted argument list", `-F n=$@`],
+    ["a quoted array", `-F "n=\${ids[@]}"`],
   ])(
-    "inspects a read-only query beside %s, and says to quote it",
+    "inspects a read-only query beside %s, without saying to quote it",
     (_label, field) => {
-      const command = `${READ_QUERY_NAMING_THE_TERM} ${field}`;
-      const result = runHook(command);
+      const result = runHook(`${READ_QUERY_NAMING_THE_TERM} ${field}`);
       expect(result.status).toBe(EXIT_BLOCKED);
       expect(result.output).toContain(
         `gh api graphql: title:1 — "${FIXTURE_NAME}"`
       );
-      expect(result.output).toContain(QUOTING_HINT);
-      expect(result.output).toContain(`-F n="$n"`);
-      expect(runAgyAdapter(command)).toMatchObject({
-        decision: "deny",
-        reason: expect.stringContaining(QUOTING_HINT),
-      });
+      expect(result.output).not.toContain(QUOTING_HINT);
     }
   );
 

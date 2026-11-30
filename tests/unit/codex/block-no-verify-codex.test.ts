@@ -256,6 +256,7 @@ describe("block-no-verify.sh (Codex variant)", () => {
     'env -S "git commit --no-verify"',
     `env -S 'sh -c "git commit --no-verify"'`,
     "env -S true; git commit --no-verify",
+    `runner=bash; env -S "$runner -c" '"$@"' ';' git commit --no-verify`,
     "env -S git commit ';' --no-verify",
   ])("still denies %s", command => {
     expect(decide(command)).toBe("deny");

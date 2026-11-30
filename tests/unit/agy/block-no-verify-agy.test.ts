@@ -361,6 +361,7 @@ describe("block-no-verify.agy.sh", () => {
     'env -S "git commit --no-verify"',
     `env -S 'sh -c "git commit --no-verify"'`,
     "env -S true; git commit --no-verify",
+    `runner=bash; env -S "$runner -c" '"$@"' ';' git commit --no-verify`,
     "env -S git commit ';' --no-verify",
   ])("still denies %s", command => {
     expect(decide(payload(command))).toBe("deny");

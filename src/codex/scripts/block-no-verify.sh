@@ -645,8 +645,10 @@ def env_split_argument_start(argv):
 
     The words stay in view when they can still matter: when the part before
     the separator names git (they are then git's own arguments, `--no-verify`
-    included), runs a shell, `find` or `xargs`, or cannot be resolved to a
-    program at all.
+    included), runs a shell, `find` or `xargs`, cannot be resolved to a
+    program at all, or holds a value the shell computes. `runner=bash; env -S
+    "$runner -c" '"$@"' ';' git commit --no-verify` commits with the hooks
+    off, and nothing here can tell what `$runner` will name.
 
     Args:
         argv: The words env will run, quoted separators unmarked.
@@ -659,6 +661,8 @@ def env_split_argument_start(argv):
             continue
         head = argv[:position]
         if any(item == "git" or item.endswith("/git") for item in head):
+            return len(argv)
+        if any(COMPUTED_VALUE.search(item) for item in head):
             return len(argv)
         program, _, opaque = command_word(head)
         if opaque or program is None or program in RUNS_ITS_ARGUMENTS:

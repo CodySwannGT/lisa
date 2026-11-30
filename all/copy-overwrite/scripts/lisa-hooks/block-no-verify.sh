@@ -117,13 +117,16 @@ input="$(cat)"
 # this guard only while that heartbeat is fresh (CodySwannGT/lisa#5231).
 # Nothing is de-registered by it.
 #
-# Absent library means no heartbeat, so the dispatcher runs this guard itself.
+# Absent library, or an older one that does not define the function, means no
+# heartbeat, so the dispatcher runs this guard itself.
 lisa_guard_hook_dir="${BASH_SOURCE[0]%/*}"
 lisa_guard_dedupe_lib="$lisa_guard_hook_dir/guard-dedupe.bash"
 if [ -r "$lisa_guard_dedupe_lib" ]; then
   # shellcheck source=guard-dedupe.bash
   . "$lisa_guard_dedupe_lib"
-  lisa_guard_heartbeat block-no-verify "$input"
+  if declare -F lisa_guard_heartbeat >/dev/null; then
+    lisa_guard_heartbeat block-no-verify "$input"
+  fi
 fi
 
 # Both interpreters must be probed BEFORE they are used, and a missing one must
@@ -771,8 +774,10 @@ def env_split_argument_start(argv):
 
     The words stay in view when they can still matter: when the part before
     the separator names git (they are then git's own arguments, `--no-verify`
-    included), runs a shell, `find` or `xargs`, or cannot be resolved to a
-    program at all.
+    included), runs a shell, `find` or `xargs`, cannot be resolved to a
+    program at all, or holds a value the shell computes. `runner=bash; env -S
+    "$runner -c" '"$@"' ';' git commit --no-verify` commits with the hooks
+    off, and nothing here can tell what `$runner` will name.
 
     Args:
         argv: The words env will run, quoted separators unmarked.
@@ -785,6 +790,8 @@ def env_split_argument_start(argv):
             continue
         head = argv[:position]
         if any(item == "git" or item.endswith("/git") for item in head):
+            return len(argv)
+        if any(COMPUTED_VALUE.search(item) for item in head):
             return len(argv)
         program, _, opaque = command_word(head)
         if opaque or program is None or program in RUNS_ITS_ARGUMENTS:

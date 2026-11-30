@@ -258,12 +258,19 @@ const NEGATION =
 const RUN_VERB = "(?:run|invoke|execute|exec|call|source|launch|start|use)";
 
 /**
+ * Words that turn a negation into a reminder: "do not forget to run" tells
+ * the reader to run the file.
+ */
+const REMINDER = "(?:forget|fail|neglect|hesitate|omit|skip)";
+
+/**
  * Text that forbids running whatever it leads up to: a negation followed
  * within a few words by a run verb ("do not run", "never directly invoke"), or
- * a bare negation right before the reference ("…, never `hooks/x.mjs`").
+ * a bare negation right before the reference ("…, never `hooks/x.mjs`"). A
+ * reminder word between the two makes it an instruction instead.
  */
 const FORBIDS = new RegExp(
-  `\\b${NEGATION}(?:\\s+(?:\\w+\\s+){0,3}?${RUN_VERB}\\b|\\s*$)`,
+  `\\b${NEGATION}(?:\\s+(?:(?!${REMINDER}\\b)\\w+\\s+){0,3}?${RUN_VERB}\\b|\\s*$)`,
   "i"
 );
 
@@ -341,9 +348,11 @@ function codeRegions(text) {
 /**
  * Whether a code region runs the file `invocation` matches.
  *
- * An inline span carries the verdict of the prose around it. A fenced line has
- * no prose around it, so the words before the reference on the same line are
- * read instead, which is where a comment forbidding the file sits.
+ * An inline span carries the verdict of the prose around it. A fenced line is
+ * a command, so only a `#` comment on it can forbid anything: the words of a
+ * comment that lead up to the reference are read, and a quoted argument of
+ * the command (`printf 'Do not run the old wrapper' && node hooks/x.mjs`) is
+ * not.
  *
  * @param {{ code: string, forbidden: boolean, fenced: boolean }} region
  * @param {RegExp} invocation Global pattern for the file's path.
@@ -353,9 +362,14 @@ function regionRuns(region, invocation) {
   if (region.forbidden) return false;
   const references = [...region.code.matchAll(invocation)];
   if (!region.fenced) return references.length > 0;
+  const comment = /(?:^|\s)#/.exec(region.code);
   return references.some(
     reference =>
-      !FORBIDS.test(currentClause(region.code.slice(0, reference.index)))
+      !comment ||
+      reference.index < comment.index ||
+      !FORBIDS.test(
+        currentClause(region.code.slice(comment.index, reference.index))
+      )
   );
 }
 

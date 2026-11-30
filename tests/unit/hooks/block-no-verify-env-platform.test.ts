@@ -222,6 +222,16 @@ describe("block-no-verify.sh env option tables", () => {
         "a shell that runs its arguments",
         `env -S 'bash -c "\\"\\$@\\""' ';' ${BYPASS}`,
       ],
+      // The shell computes the program's name, so nothing here can tell that
+      // it is a shell. This one commits with the hooks off.
+      [
+        "a program named by a variable",
+        `runner=bash; env -S "$runner -c" '"$@"' ';' git commit --no-verify`,
+      ],
+      [
+        "a program named by a command substitution",
+        `env -S "$(command -v bash) -c" '"$@"' ';' ${BYPASS}`,
+      ],
       [
         "find running a second -exec after its terminator",
         "env -S 'find . -exec true ; -exec git commit --no-verify ;'",

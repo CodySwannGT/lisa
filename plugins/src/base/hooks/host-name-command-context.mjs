@@ -102,19 +102,24 @@ function words(command) {
   let value = "",
     quote = "",
     literal = true,
-    // An expansion the shell may split into several words: one outside double
-    // quotes, or `"$@"` / `"${list[@]}"`, which split even inside them.
+    // An expansion outside double quotes, which the shell may split into
+    // several words. Quoting it makes it one word.
     loose = false,
+    // `$@` / `${list[@]}`: one word per element, quoted or not.
+    list = false,
     started = false;
   const flush = () => {
-    if (started) result.push({ value, literal, loose });
+    if (started) result.push({ value, literal, loose, list });
     value = "";
     literal = true;
     loose = false;
+    list = false;
     started = false;
   };
   for (let i = 0; i < command.length; i += 1) {
     const char = command[i];
+    if (quote !== "'" && char === "@" && /[$[{]/u.test(command[i - 1]))
+      list = true;
     if (char === "\\" && quote !== "'") {
       const next = command[++i];
       if (next === undefined) literal = false;
@@ -128,8 +133,6 @@ function words(command) {
       else {
         value += char;
         if (quote === '"' && /[$`]/u.test(char)) literal = false;
-        if (quote === '"' && char === "@" && /[$[{]/u.test(command[i - 1]))
-          loose = true;
       }
       started = true;
     } else if (char === '"' || char === "'") {
@@ -174,12 +177,13 @@ function words(command) {
  * words — `--input f`, a second `query=` — exactly like any other unresolved
  * word (`$EXTRA`, `-f $FIELD`), so the call stays a write and its visible
  * fields are still inspected. It is refused only if they name a host project.
- * `"$@"` and `"${list[@]}"` split inside quotes and count as unquoted.
+ * `"$@"` and `"${list[@]}"` split even inside quotes, so they never keep a call
+ * a read, and no amount of quoting would.
  * @param {object[]} input Every argument word of the call.
  * @param {object[]} positional Positional words; the endpoint is the second.
  * @param {Map<string, object>} flags Parsed option values.
  * @param {Array<[string, object]>} fieldOccurrences Every field, in order.
- * @param {boolean} ifQuoted Answer as though every keyed value were quoted.
+ * @param {boolean} ifQuoted Answer as though every unquoted value were quoted.
  * @returns {boolean} True only for a visible, mutation-free query.
  */
 function graphqlRead(input, positional, flags, fieldOccurrences, ifQuoted) {
@@ -189,7 +193,10 @@ function graphqlRead(input, positional, flags, fieldOccurrences, ifQuoted) {
   const fields = fieldOccurrences.map(([, item]) => item);
   const keyedExpansions = fields.filter(
     item =>
-      !item.literal && (ifQuoted || !item.loose) && KEYED_FIELD.test(item.value)
+      !item.literal &&
+      !item.list &&
+      (ifQuoted || !item.loose) &&
+      KEYED_FIELD.test(item.value)
   );
   if (input.filter(word => !word.literal).length !== keyedExpansions.length)
     return false;

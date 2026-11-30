@@ -92,6 +92,14 @@ describe("check-commit-message-host-names (#5238)", () => {
     ).toEqual({ status: 0, output: "" });
   });
 
+  it("finds the scissors line under another core.commentChar", () => {
+    expect(
+      check(
+        `fix: match nested paths\n\n${TRAILERS}\n${SCISSORS.replace("#", ";")}\n-removed a mention of ${FIXTURE_NAME}\n`
+      )
+    ).toEqual({ status: 0, output: "" });
+  });
+
   it("keeps every line above the scissors line, comments included", () => {
     expect(keptText(`a\n# b\nc\n${SCISSORS}\nd\n`)).toBe("a\n# b\nc");
   });

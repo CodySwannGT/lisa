@@ -201,6 +201,18 @@ describe("a skill that forbids running a hook script", () => {
       "If the tree is not clean, run `node hooks/skill-named.mjs` and `bash hooks/skill-named.sh`.\n",
     ],
     [
+      "a reminder not to forget it",
+      "Do not forget to run `node hooks/skill-named.mjs` and `bash hooks/skill-named.sh`.\n",
+    ],
+    [
+      "a reminder never to skip it",
+      "Never skip running `node hooks/skill-named.mjs` and `bash hooks/skill-named.sh`.\n",
+    ],
+    [
+      "a fenced command that prints a prohibition about something else first",
+      "```bash\nprintf '%s\\n' 'Do not run the old wrapper' && node hooks/skill-named.mjs && bash hooks/skill-named.sh\n```\n",
+    ],
+    [
       "a prohibition in the previous sentence",
       "Do not skip this step. Run `node hooks/skill-named.mjs` and `bash hooks/skill-named.sh`.\n",
     ],

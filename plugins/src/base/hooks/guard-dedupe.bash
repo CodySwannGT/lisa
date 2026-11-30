@@ -16,7 +16,8 @@
 # were not loaded. What IS observable is EXECUTION, and this file records it: a
 # guard that anything but the dispatcher started writes a heartbeat into the
 # session's private state directory, and the dispatcher skips that one guard
-# only while its heartbeat is from this call or the previous one.
+# only while the tally its heartbeat recorded is no more than two behind the
+# dispatcher's own. That admits a guard that last ran up to two calls ago.
 #
 # The state directory is checked before anything is written to it: this user
 # owns it and its session child, nobody else can write to either, and no
@@ -24,7 +25,8 @@
 # that is not used, so the guard writes no heartbeat and the dispatcher runs
 # the guard itself.
 #
-# Cost on every guard's path: shell builtins, one `pwd -P` and one `stat`.
+# Cost on a plugin guard's path: shell builtins, one `pwd -P` and one `stat`.
+# A guard the dispatcher started pays for none of it.
 #
 # The file name and the `lisa-guard-memo-` directory name are historical. This
 # file used to carry a memo that let a second, byte-identical copy of a guard
@@ -168,11 +170,15 @@ lisa_guard_state_session() {
 # Record that this guard ran for this tool, unless the dispatcher started it.
 #
 # The heartbeat holds how many calls the dispatcher's tally held when this
-# guard looked, so one that stops being rewritten goes stale within two calls,
-# and the directory this guard ran from, so the dispatcher can refuse evidence
-# from its own trees. It speaks for THIS guard only. A guard the dispatcher
-# started carries its marker and writes nothing, so the fallback cannot vouch
-# for itself.
+# guard looked, and the directory this guard ran from, so the dispatcher can
+# refuse evidence from its own trees. The dispatcher accepts a recorded tally
+# from two behind its own through its own, so a heartbeat that stops being
+# rewritten is refused by the third call after it. It speaks for THIS guard
+# only.
+#
+# A guard the dispatcher started carries its marker and returns at once: it
+# writes nothing, so the fallback cannot vouch for itself, and it pays for no
+# directory check. The dispatcher makes the session directory itself.
 #
 # Always returns 0, so a caller running under `set -e` is unaffected by it.
 #
@@ -181,6 +187,7 @@ lisa_guard_state_session() {
 lisa_guard_heartbeat() {
   local guard_name="${1:-}"
   local payload="${2:-}"
+  [ -z "${LISA_GUARD_DISPATCHED:-}" ] || return 0
   [ -n "$guard_name" ] || return 0
   [ -n "$payload" ] || return 0
 
@@ -199,8 +206,6 @@ lisa_guard_heartbeat() {
 
   lisa_guard_state_session "$session_id" || return 0
   local session_dir="$lisa_guard_state_dir"
-
-  [ -z "${LISA_GUARD_DISPATCHED:-}" ] || return 0
 
   local live_tool=""
   local live_tool_pattern="\"tool_name\"[[:space:]]*:[[:space:]]*\"([^\"]+)\""

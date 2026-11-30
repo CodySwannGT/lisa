@@ -265,6 +265,7 @@ describe("OpenCode block-no-verify plugin", () => {
     `env -S "git commit ${LONG_FLAG}"`,
     `env -S 'sh -c "git commit ${LONG_FLAG}"'`,
     `env -S true; git commit ${LONG_FLAG}`,
+    `runner=bash; env -S "$runner -c" '"$@"' ';' git commit ${LONG_FLAG}`,
   ])("still blocks %s", command => {
     expect(invoke(command)).toContain("deny:");
   });
