@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [8.10.17](https://github.com/CodySwannGT/lisa/compare/v8.10.16...v8.10.17) (2026-11-30)
+
 ### [8.10.16](https://github.com/CodySwannGT/lisa/compare/v8.10.15...v8.10.16) (2026-11-29)
 
 ### [8.10.15](https://github.com/CodySwannGT/lisa/compare/v8.10.14...v8.10.15) (2026-11-29)
