@@ -357,7 +357,7 @@
     "all/copy-overwrite/scripts/lisa-destructive-guard.mjs":
       "034705bbaadc6dc1ed1c64f9672fdc489b74f786d46b8363b2e4e4998c0f4f36",
     "all/copy-overwrite/scripts/lisa-enforcement-fallback.sh":
-      "78b1616e81a5c1680d49d302de855865a89931ad006dc2a5186d1dd2b0428430",
+      "981bdc1a3e2c5c5ce1b29d1a0c47feac55e417a2ded37485d0f1fe12823db15b",
     "all/copy-overwrite/scripts/lisa-enforcement-freshness.mjs":
       "c74b0b4f3d49b9d711ee3137fdb28a6a09077c3786ff5d3b0b9bce44a187c4e3",
     "all/copy-overwrite/scripts/lisa-environment-prepare.mjs":
@@ -379,7 +379,7 @@
     "all/copy-overwrite/scripts/lisa-hooks/block-managed-file-edits.sh":
       "16f392085fb100820af042a590802b5ed111feeccd1236c551d1034562ba129a",
     "all/copy-overwrite/scripts/lisa-hooks/block-no-verify.sh":
-      "17e0e6165beb0a00908aba240b1f85b0dab34004e9170d81c6a3ae99e18696ed",
+      "c81bb067b2be1e0fa5a952dd4414b87101aa9b0751acef67d01c0437fe2c3294",
     "all/copy-overwrite/scripts/lisa-hooks/discharge-work-item-gates.sh":
       "17e67b20a3200c283a6192493ff03391df8c7d80363d97295c3f2421f050e88b",
     "all/copy-overwrite/scripts/lisa-hooks/guard-dedupe.bash":
@@ -1115,7 +1115,7 @@
     "plugins/src/base/hooks/block-host-name-leak.agy.sh":
       "a244f0401a345a39b3a1ba956c2abf016dccd0e0de9e4289eaa39bd06cc41dda",
     "plugins/src/base/hooks/block-host-name-leak.mjs":
-      "786b3a9606b80219ee8e29ba38b49ca6491a203344b9ad24776cfd9a0d5affc8",
+      "ddcb0128bfeb5d4ab53e6819501a41fd1a24fc8731aaf761d902b7c6ab10d464",
     "plugins/src/base/hooks/block-host-name-leak.sh":
       "fed460765bcbeeba70f82be2d9dc802f3ac6cd34b5a56b7bb93a9c0b8295f0a7",
     "plugins/src/base/hooks/block-instruction-file-edits.agy.sh":
@@ -1127,9 +1127,9 @@
     "plugins/src/base/hooks/block-managed-file-edits.sh":
       "eb1beed80bb075fcaed60e987755942b84b1c51b3c37cef18898cfdcd3d66ca8",
     "plugins/src/base/hooks/block-no-verify.agy.sh":
-      "41a5b8404c112736b20722e70b0a50f17f708e97e86081ac98b20a62b03fe9cd",
+      "0c7e09195903c22d45e0ef74ecaa33ff9fe86481fbbd27e14a7812f3a7322ac6",
     "plugins/src/base/hooks/block-no-verify.sh":
-      "357ac6fc64c004e475005c947e5b9f7bc2c954b20329b230b1ca9c4dbba9bd0c",
+      "70d81af0534e9849894dffa4bce37b59cb9ed78edba6fefdd5ac8b58160cacec",
     "plugins/src/base/hooks/cleanup-stale-worktrees.sh":
       "1dc1aa62e5873acba5471195710e2a5594091b94dc36287875ace14e0e2cd2d3",
     "plugins/src/base/hooks/debug-hook.sh":
@@ -3003,7 +3003,7 @@
     "scripts/lisa-enforcement-census.mjs":
       "41490f30f30cbb5ff05454a52caa1d3286db225667847eee22b7b994809e64d4",
     "scripts/lisa-enforcement-fallback.sh":
-      "a602f462a585ba1958b99d888bb3eec563340418de1cc032137a2d3c483110b4",
+      "c28969e4a2fa1318902b09e8ffc182dde13d126b07af629063592ecb96dd9fe5",
     "scripts/lisa-enforcement-freshness.mjs":
       "3b78c389cb01a3b419f7457f366e82e5026e2258f90f566dea6b5b9e3ac1e032",
     "scripts/lisa-estimate.mjs":

@@ -2361,7 +2361,7 @@ def verdict(text, depth=0, followed=None, context=None, follow_scripts=True,
 # 10 alone, so a traceback can no longer read as a bypass.
 try:
     refused = verdict(strip_heredocs(command))
-except Exception as error:  # noqa: BLE001 - any analysis failure allows
+except Exception as error:  # any analysis failure allows
     print(
         "block-no-verify: could not analyse this command "
         f"({type(error).__name__}); allowing it. The pre-commit and pre-push "

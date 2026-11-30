@@ -6,16 +6,12 @@
  * (CodySwannGT/lisa#5231).
  * @module tests/unit/hooks/enforcement-fallback-plugin-live-evidence
  */
-import {
-  chmodSync,
-  copyFileSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { chmodSync, copyFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
+
+import { createSymlink } from "../../support/borrowed-node-modules.mjs";
 
 import {
   BLOCKED,
@@ -69,7 +65,7 @@ const spoilers: ReadonlyArray<
       const real = path.join(world.root, "planted-heartbeat");
       copyFileSync(heartbeat(world), real);
       rmSync(heartbeat(world));
-      symlinkSync(real, heartbeat(world));
+      createSymlink(real, heartbeat(world));
     },
   ],
   ["the call counter is missing", world => rmSync(counter(world))],
