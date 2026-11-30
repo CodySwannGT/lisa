@@ -277,23 +277,6 @@ describe("hook registration audit", () => {
       ).toEqual(["support-module-orphan"]);
     });
 
-    it("accepts a support module no sibling invokes once a shipped skill runs it", () => {
-      const root = materializeFixture(tempRoots);
-      const skillDir = path.join(root, "plugins/src/base/skills/runs-it");
-      fs.writeFileSync(
-        path.join(root, SOURCE_HOOKS, "a-skill-runs-this.mjs"),
-        "export const used = true;\n"
-      );
-      fs.mkdirSync(skillDir, { recursive: true });
-      fs.writeFileSync(
-        path.join(skillDir, "SKILL.md"),
-        "Run `node hooks/a-skill-runs-this.mjs`.\n"
-      );
-      expect(
-        kindsFor(auditHookRegistration(root), "a-skill-runs-this.mjs")
-      ).toEqual([]);
-    });
-
     it("fails when an Antigravity adapter leaks into another agent's manifest", () => {
       const root = materializeFixture(tempRoots);
       addPreToolUseRegistration(path.join(root, CLAUDE_MANIFEST), AGY_ADAPTER);

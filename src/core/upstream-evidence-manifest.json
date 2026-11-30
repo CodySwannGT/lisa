@@ -2859,7 +2859,7 @@
     "scripts/lib/history-scanner-suites.mjs":
       "1a900566362e10553b9fb350576022c3ec5e1fcdbe30f841c9ec67cf11435efe",
     "scripts/lib/hook-registration-audit.mjs":
-      "2f652c062a693505f0143f08ef226d110b4ff352ee4799fd42d4a472a3c2242a",
+      "3dc20c0e698de1005de07eb4dd4dc7791d4614ffdbf20eb1a36426341f53500f",
     "scripts/lib/host-name-expanded-command-cases.mjs":
       "de84b26b002560de209c81290373522c636a53a4e657a138441e76fe6752a57d",
     "scripts/lib/host-name-field-occurrence-cases.mjs":
@@ -14027,6 +14027,7 @@
     "tests/unit/plugins/container-view-pattern-parity.test.ts": true,
     "tests/unit/plugins/description-length-budget.test.ts": true,
     "tests/unit/plugins/hook-registration-agreement.test.ts": true,
+    "tests/unit/plugins/hook-registration-skill-invocation.test.ts": true,
     "tests/unit/plugins/hook-registration.test.ts": true,
     "tests/unit/plugins/retired-masked-exit-status-hook.test.ts": true,
     "tests/unit/plugins/support/hook-registration-fixture.ts": true,

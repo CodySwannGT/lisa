@@ -251,7 +251,41 @@ export function readDispatcherGuards(repoRoot) {
 }
 
 /**
+ * The parts of a markdown document written as code: the lines inside fenced
+ * blocks, and the inline spans between backticks everywhere else.
+ *
+ * @param {string} text Markdown source.
+ * @returns {string[]}
+ */
+function codeRegions(text) {
+  const regions = [];
+  let fenced = false;
+  for (const line of text.split("\n")) {
+    if (/^\s*(?:```|~~~)/.test(line)) {
+      fenced = !fenced;
+      continue;
+    }
+    if (fenced) {
+      regions.push(line);
+      continue;
+    }
+    for (const span of line.matchAll(/`([^`]+)`/g)) regions.push(span[1]);
+  }
+  return regions;
+}
+
+/**
  * Hook basenames a shipped skill or command instructs an agent to run.
+ *
+ * Invocation, not mention — the same standard `siblingsInvoking` holds a
+ * sibling to. A skill that says "do not run nobody-calls-this.mjs" names the
+ * file and runs nothing, and counting it would let any sentence exempt a dead
+ * script. Two properties separate the two: the reference sits in code (a
+ * fenced block or an inline span), and the basename is preceded by a path
+ * separator, which is what a command writes when it runs a file
+ * (`node hooks/x.mjs`, `bash "$dir/x.sh"`) and not what prose writes when it
+ * cites one. A path quoted as code without being run still counts; nothing
+ * short of reading the sentence tells those apart.
  *
  * @param {string} stackRoot Absolute path to a `plugins/src/<stack>` directory.
  * @param {string[]} hookNames Basenames to look for.
@@ -266,9 +300,12 @@ function readDocumentedInvocations(stackRoot, hookNames) {
   ];
   const invoked = new Set();
   for (const doc of docs) {
-    const text = fs.readFileSync(doc, "utf8");
+    const code = codeRegions(fs.readFileSync(doc, "utf8"));
     for (const name of hookNames) {
-      if (text.includes(name)) invoked.add(name);
+      const invocation = new RegExp(
+        `/${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w.-])`
+      );
+      if (code.some(region => invocation.test(region))) invoked.add(name);
     }
   }
   return invoked;
