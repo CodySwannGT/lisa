@@ -156,6 +156,21 @@ describe("OpenCode installed host-name guard callback (#4540)", () => {
     }
   );
 
+  it("allows a read-only loop and refuses a write beside a read (#5229)", () => {
+    // A GraphQL lookup is sent as a POST with fields, which used to be read as
+    // a tracker write whose plain `-F n=$n` variable was an unreadable file.
+    expect(
+      invoke(
+        `for n in 1 2; do gh issue view $n --repo CodySwannGT/lisa --json title; gh api graphql -f query='query($n:Int!){repository(owner:"CodySwannGT",name:"lisa"){issue(number:$n){title}}}' -F n=$n; done`
+      ).verdict
+    ).toBe("allow");
+    const result = invoke(
+      `for n in 1 2; do gh issue view $n --repo CodySwannGT/lisa; gh issue comment $n --repo CodySwannGT/lisa --body ${NAME}; done`
+    );
+    expect(result.verdict).toBe("deny");
+    expect(result.reason).toContain("gh issue comment: --body:1");
+  });
+
   it("allows harmless quoted launcher prose", () => {
     expect(
       invoke(
