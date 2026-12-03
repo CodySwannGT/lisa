@@ -1,0 +1,73 @@
+# Regression test with origin/main's workflow YAML written over the branch copy (falsification)
+# head_sha=04f8394d640d3a3f53b9a37ac3915eba3023534e (workflow file temporarily replaced by origin/main=d41411184e96a7c0b8035935230fc434126f12d5 copy) captured_at=2026-12-03T17:24:28Z
+# Steps: cp <origin-main copy> .github/workflows/nightly-e2e-tracking.yml; run the vitest command; git show HEAD:.github/workflows/nightly-e2e-tracking.yml > .github/workflows/nightly-e2e-tracking.yml; git status --short -> (empty)
+# Exit status: 1
+
+
+ RUN  v5.1.0 /Users/cody/workspace/lisa/.claude/worktrees/5240
+
+ ❯ |lisa| tests/integration/nightly-e2e-tracking-findings-script.test.ts (3 tests | 3 failed) 52ms
+   ❯ nightly-e2e-tracking findings script (#5240) (3)
+     × lists repository workflows and finds exactly one per suite label 9ms
+     × collects suites listed on different pages 2ms
+     × no workflow maps a paginate page through response.data.<key> 40ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |lisa| tests/integration/nightly-e2e-tracking-findings-script.test.ts > nightly-e2e-tracking findings script (#5240) > lists repository workflows and finds exactly one per suite label
+TypeError: Cannot read properties of undefined (reading 'name')
+ ❯ ../../../../../../../private/var/folders/7f/hb4kw66s7nbc126rz71s0td80000gn/T/lisa-5240/lisa-5240-k6vrWQ/script.cjs:29:49
+ ❯ module.exports ../../../../../../../private/var/folders/7f/hb4kw66s7nbc126rz71s0td80000gn/T/lisa-5240/lisa-5240-k6vrWQ/script.cjs:29:29
+ ❯ run tests/integration/nightly-e2e-tracking-findings-script.test.ts:150:18
+    148|   };
+    149|   const policy = readFileSync(path.join(REPO_ROOT, SHIPPED_POLICY), "u…
+    150|   const result = await load(committedScript())({
+       |                  ^
+    151|     github,
+    152|     context: {
+ ❯ tests/integration/nightly-e2e-tracking-findings-script.test.ts:184:34
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |lisa| tests/integration/nightly-e2e-tracking-findings-script.test.ts > nightly-e2e-tracking findings script (#5240) > collects suites listed on different pages
+TypeError: Cannot read properties of undefined (reading 'name')
+ ❯ ../../../../../../../private/var/folders/7f/hb4kw66s7nbc126rz71s0td80000gn/T/lisa-5240/lisa-5240-POFlxg/script.cjs:29:49
+ ❯ module.exports ../../../../../../../private/var/folders/7f/hb4kw66s7nbc126rz71s0td80000gn/T/lisa-5240/lisa-5240-POFlxg/script.cjs:29:29
+ ❯ run tests/integration/nightly-e2e-tracking-findings-script.test.ts:150:18
+    148|   };
+    149|   const policy = readFileSync(path.join(REPO_ROOT, SHIPPED_POLICY), "u…
+    150|   const result = await load(committedScript())({
+       |                  ^
+    151|     github,
+    152|     context: {
+ ❯ tests/integration/nightly-e2e-tracking-findings-script.test.ts:207:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |lisa| tests/integration/nightly-e2e-tracking-findings-script.test.ts > nightly-e2e-tracking findings script (#5240) > no workflow maps a paginate page through response.data.<key>
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   ".github/workflows/nightly-e2e-tracking.yml",
++ ]
+
+ ❯ tests/integration/nightly-e2e-tracking-findings-script.test.ts:228:23
+    226|
+    227|     expect(files).toContain(WORKFLOW);
+    228|     expect(offenders).toEqual([]);
+       |                       ^
+    229|   });
+    230| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  12:22:35
+   Duration  181ms (tests 73%, worker 18%, import 7%, transform 2%)
+

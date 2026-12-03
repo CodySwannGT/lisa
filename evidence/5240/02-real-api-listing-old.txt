@@ -1,0 +1,19 @@
+# Real GitHub API: the same listing expression as it stood on origin/main (bite control)
+# origin/main=d41411184e96a7c0b8035935230fc434126f12d5 captured_at=2026-12-03T17:24:28Z
+# Source: git show origin/main:.github/workflows/nightly-e2e-tracking.yml
+# Command: node probe-listing.mjs <octokit-dir> <worktree> <origin-main copy of the workflow> old@origin/main-d41411184e
+
+[old@origin/main-d41411184e] committed listing expression extracted from old-nightly-e2e-tracking.yml:
+const workflows = await github.paginate(
+  github.rest.actions.listRepoWorkflows,
+  { ...context.repo, per_page: 100 },
+  response => response.data.workflows
+);
+
+[old@origin/main-d41411184e] API total_count=51
+[old@origin/main-d41411184e] paginate HTTP requests=11 (per_page=5)
+[old@origin/main-d41411184e] Array.isArray=true length=11 undefinedElements=11 elementsWithStringName=0
+[old@origin/main-d41411184e] first 3 names=[null,null,null]
+[old@origin/main-d41411184e] filter THREW: TypeError: Cannot read properties of undefined (reading 'name')
+[old@origin/main-d41411184e] RESULT FAIL
+[old@origin/main-d41411184e] probe exit status=1

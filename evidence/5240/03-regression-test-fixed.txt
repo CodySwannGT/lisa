@@ -1,0 +1,14 @@
+# Regression test on the fix branch
+# head_sha=04f8394d640d3a3f53b9a37ac3915eba3023534e captured_at=2026-12-03T17:24:28Z
+# Command: TMPDIR="$(getconf DARWIN_USER_TEMP_DIR)lisa-5240" mise exec node@24.21.0 bun@1.4.4 -- bunx vitest run tests/integration/nightly-e2e-tracking-findings-script.test.ts
+# Exit status: 0
+
+
+ RUN  v5.1.0 /Users/cody/workspace/lisa/.claude/worktrees/5240
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  12:22:23
+   Duration  173ms (tests 73%, worker 18%, import 7%, transform 2%)
+

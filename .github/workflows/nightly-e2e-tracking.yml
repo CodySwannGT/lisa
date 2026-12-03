@@ -151,8 +151,7 @@ jobs:
             }
             const workflows = await github.paginate(
               github.rest.actions.listRepoWorkflows,
-              { ...context.repo, per_page: 100 },
-              response => response.data.workflows
+              { ...context.repo, per_page: 100 }
             );
             const findings = [];
             for (const label of names) {
