@@ -1,0 +1,34 @@
+# Independent sweep for the paginate-map defect class
+# head_sha=04f8394d640d3a3f53b9a37ac3915eba3023534e captured_at=2026-12-03T17:24:28Z
+
+## A. Every 'paginate' in tracked .yml/.yaml (git grep -n -I -E 'paginate' -- '*.yml' '*.yaml')
+.github/workflows/maestro-native-e2e.yml:2032:              const jobs = await github.paginate('GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}/jobs', {
+.github/workflows/maestro-native-e2e.yml:3893:              const jobs = await github.paginate('GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}/jobs', {
+.github/workflows/nightly-e2e-tracking.yml:152:            const workflows = await github.paginate(
+.github/workflows/review-evidence.yml:118:# `gh api --paginate` emits one array PER PAGE; page explicitly.
+expo/create-only/.github/workflows/nightly-e2e-bypass-reaper.yml:152:          if gh api --paginate "repos/$REPO/issues/$PR/comments" \
+
+Classification:
+- .github/workflows/nightly-e2e-tracking.yml:152  github.paginate(listRepoWorkflows, {...}) - FIXED, no map
+- .github/workflows/maestro-native-e2e.yml:2032 and :3893  github.paginate('GET .../attempts/{attempt_number}/jobs', {...}) - no map; result .filter(job => ...) on normalized array: correct
+- .github/workflows/review-evidence.yml:118  comment about 'gh api --paginate' - not octokit
+- expo/create-only/.github/workflows/nightly-e2e-bypass-reaper.yml:152  'gh api --paginate ... --jq' - not octokit
+
+## B. octokit paginate in tracked JS/TS (git grep -E '\.paginate\(|paginate\.iterator|octokit.*paginate' -- js/mjs/cjs/ts/tsx/mts/cts, excluding the new test)
+hits: 0
+bite control (same detector, test file included): tests/integration/nightly-e2e-tracking-findings-script.test.ts:4
+
+## C. Map-shape detector: git grep -P '\w+\s*=>\s*\w+\.data\.\w+\s*\)?;?\s*$' over yml/yaml/js/mjs/cjs/ts
+origin/main (d41411184e96a7c0b8035935230fc434126f12d5): .github/workflows/nightly-e2e-tracking.yml:155:              response => response.data.workflows
+HEAD (04f8394d640d3a3f53b9a37ac3915eba3023534e): (no matches)
+
+## D. Destructured map shape: git grep -P '\(\s*\{\s*data\s*\}\s*\)\s*=>\s*data\.\w' at HEAD
+hits: 0
+
+## E. Real API: maestro-native-e2e.yml call shape (route string, no map, per_page lowered to 2)
+run_id=47121239490 total_count=1
+Array.isArray=true length=1 undefinedElements=0 withStatus=1
+filter(job => job.status ...) no throw
+probe exit status=0
+
+Blind spots: line-based detectors miss a map whose body spans several lines or sits on the paginate( line; untracked files and code built at runtime are not scanned; E observed a single-job run, so it shows normalization but not multi-page concatenation for that endpoint.

@@ -1,0 +1,57 @@
+// Usage: node probe-listing.mjs <octoDir> <worktree> <yamlFile> <label>
+// Token comes from env PROBE_TOKEN; never printed.
+import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import path from "node:path";
+
+const [octoDir, worktree, yamlFile, label] = process.argv.slice(2);
+const req = createRequire(path.join(worktree, "package.json"));
+const yaml = req("js-yaml");
+const octoReq = createRequire(path.join(octoDir, "package.json"));
+const imp = spec => import(pathToFileURL(octoReq.resolve(spec)).href);
+const { Octokit } = await imp("@octokit/core");
+const { paginateRest } = await imp("@octokit/plugin-paginate-rest");
+const { restEndpointMethods } = await imp("@octokit/plugin-rest-endpoint-methods");
+
+const doc = yaml.load(readFileSync(yamlFile, "utf8"));
+const script = Object.values(doc.jobs).flatMap(j => j.steps ?? [])
+  .find(s => s.name === "Read the two latest decisive suite runs").with.script;
+const start = script.indexOf("const workflows = await github.paginate(");
+const end = script.indexOf(");", start) + 2;
+const snippet = script.slice(start, end);
+console.log(`[${label}] committed listing expression extracted from ${path.basename(yamlFile)}:\n${snippet}\n`);
+
+const MyOctokit = Octokit.plugin(paginateRest, restEndpointMethods);
+const github = new MyOctokit({ auth: process.env.PROBE_TOKEN, userAgent: "verification-probe" });
+const PER_PAGE = 5;
+const context = { repo: { owner: "CodySwannGT", repo: "lisa" } };
+// Same expression, per_page lowered so pagination spans several pages.
+const runnable = snippet.replace("per_page: 100", `per_page: ${PER_PAGE}`);
+if (runnable === snippet) throw new Error("per_page substitution failed");
+const fn = new Function("github", "context", `return (async () => { ${runnable}\n return workflows; })();`);
+
+let requests = 0;
+github.hook.after("request", () => { requests++; });
+const first = await github.request("GET /repos/{owner}/{repo}/actions/workflows", { ...context.repo, per_page: 1 });
+requests = 0;
+const total = first.data.total_count;
+const workflows = await fn(github, context);
+const undef = workflows.filter(w => w === undefined || w === null).length;
+const namedStrings = workflows.filter(w => w && typeof w.name === "string").length;
+console.log(`[${label}] API total_count=${total}`);
+console.log(`[${label}] paginate HTTP requests=${requests} (per_page=${PER_PAGE})`);
+console.log(`[${label}] Array.isArray=${Array.isArray(workflows)} length=${workflows.length} undefinedElements=${undef} elementsWithStringName=${namedStrings}`);
+console.log(`[${label}] first 3 names=${JSON.stringify(workflows.slice(0, 3).map(w => w?.name))}`);
+const probeName = workflows.find(w => w?.name)?.name ?? "anything";
+try {
+  const m = workflows.filter(item => item.name === probeName);
+  console.log(`[${label}] filter(item => item.name === ${JSON.stringify(probeName)}) -> ${m.length} match(es), no throw`);
+  const s = workflows.filter(item => item.name === "🎭 Playwright Web E2E");
+  console.log(`[${label}] filter for suite label "🎭 Playwright Web E2E" -> ${s.length} match(es), no throw`);
+} catch (e) {
+  console.log(`[${label}] filter THREW: ${e.constructor.name}: ${e.message}`);
+}
+const ok = Array.isArray(workflows) && undef === 0 && namedStrings === workflows.length && workflows.length === total && requests > 1;
+console.log(`[${label}] RESULT ${ok ? "PASS" : "FAIL"}`);
+process.exitCode = ok ? 0 : 1;

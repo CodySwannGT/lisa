@@ -1,0 +1,20 @@
+# Real GitHub API: committed listing expression on the fix branch
+# head_sha=04f8394d640d3a3f53b9a37ac3915eba3023534e captured_at=2026-12-03T17:24:28Z
+# Octokit: @octokit/core 6.x + plugin-paginate-rest 11.x + plugin-rest-endpoint-methods 13.x, authenticated (token from gh auth token, not recorded)
+# Target: GET /repos/CodySwannGT/lisa/actions/workflows, per_page lowered 100 -> 5 so paginate walks several pages
+# Command: node probe-listing.mjs <octokit-dir> <worktree> .github/workflows/nightly-e2e-tracking.yml fix@04f8394d64   (script: 00-probe-listing.mjs)
+
+[fix@04f8394d64] committed listing expression extracted from nightly-e2e-tracking.yml:
+const workflows = await github.paginate(
+  github.rest.actions.listRepoWorkflows,
+  { ...context.repo, per_page: 100 }
+);
+
+[fix@04f8394d64] API total_count=51
+[fix@04f8394d64] paginate HTTP requests=11 (per_page=5)
+[fix@04f8394d64] Array.isArray=true length=51 undefinedElements=0 elementsWithStringName=51
+[fix@04f8394d64] first 3 names=["EAS Build","🔍 CI Quality Checks","🌙 Continuous Gates"]
+[fix@04f8394d64] filter(item => item.name === "EAS Build") -> 1 match(es), no throw
+[fix@04f8394d64] filter for suite label "🎭 Playwright Web E2E" -> 1 match(es), no throw
+[fix@04f8394d64] RESULT PASS
+[fix@04f8394d64] probe exit status=0
