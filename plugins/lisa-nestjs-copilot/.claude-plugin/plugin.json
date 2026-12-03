@@ -1,6 +1,6 @@
 {
   "name": "lisa-nestjs",
-  "version": "8.10.21",
+  "version": "8.10.22",
   "description": "NestJS-specific skills (GraphQL, TypeORM) and hooks (hand-written migration warning)",
   "author": {
     "name": "Cody Swann"

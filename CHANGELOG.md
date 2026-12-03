@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [8.10.22](https://github.com/CodySwannGT/lisa/compare/v8.10.21...v8.10.22) (2026-12-03)
+
+
+### Bug Fixes
+
+* **nightly-e2e:** list repository workflows without a broken paginate map ([b0d8a34](https://github.com/CodySwannGT/lisa/commit/b0d8a34d487ec23336385a59a1eb69b206bee0fe)), closes [CodySwannGT/lisa#5240](https://github.com/CodySwannGT/lisa/issues/5240) [CodySwannGT/lisa#5240](https://github.com/CodySwannGT/lisa/issues/5240)
+
 ### [8.10.21](https://github.com/CodySwannGT/lisa/compare/v8.10.20...v8.10.21) (2026-12-03)
 
 
