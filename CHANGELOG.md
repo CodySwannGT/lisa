@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [8.10.21](https://github.com/CodySwannGT/lisa/compare/v8.10.20...v8.10.21) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** refresh cross-spawn to 7.1.2 for GHSA-ghv9-86vm-4v8m ([d4a9ab1](https://github.com/CodySwannGT/lisa/commit/d4a9ab1c5d82eebe56fc079e3a5b45c89a7f1ef6)), closes [CodySwannGT/lisa#5241](https://github.com/CodySwannGT/lisa/issues/5241) [CodySwannGT/lisa#5241](https://github.com/CodySwannGT/lisa/issues/5241)
+
 ### [8.10.20](https://github.com/CodySwannGT/lisa/compare/v8.10.19...v8.10.20) (2026-11-30)
 
 
