@@ -12651,6 +12651,7 @@
     "tests/integration/nightly-e2e-report-workflow.test.ts": true,
     "tests/integration/nightly-e2e-retained-tag-fetch.test.ts": true,
     "tests/integration/nightly-e2e-review-wiring.test.ts": true,
+    "tests/integration/nightly-e2e-tracking-findings-script.test.ts": true,
     "tests/integration/nightly-e2e-tracking-legacy.test.ts": true,
     "tests/integration/nightly-e2e-tracking-provider-contract.test.ts": true,
     "tests/integration/nightly-e2e-tracking-shipped-authority.test.ts": true,
