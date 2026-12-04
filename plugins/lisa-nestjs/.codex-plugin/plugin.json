@@ -1,6 +1,6 @@
 {
   "name": "lisa-nestjs",
-  "version": "8.10.22",
+  "version": "8.10.23",
   "description": "NestJS-specific skills and a hand-written migration warning hook.",
   "author": {
     "name": "Cody Swann"

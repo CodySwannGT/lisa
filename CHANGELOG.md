@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [8.10.23](https://github.com/CodySwannGT/lisa/compare/v8.10.22...v8.10.23) (2026-12-04)
+
+
+### Bug Fixes
+
+* **session-manager:** skip logs read and ledger write for finished items in classify ([4028abf](https://github.com/CodySwannGT/lisa/commit/4028abfb3d542367e06487ead6e6206add6b4127)), closes [CodySwannGT/lisa#5246](https://github.com/CodySwannGT/lisa/issues/5246) [CodySwannGT/lisa#5246](https://github.com/CodySwannGT/lisa/issues/5246)
+
 ### [8.10.22](https://github.com/CodySwannGT/lisa/compare/v8.10.21...v8.10.22) (2026-12-03)
 
 

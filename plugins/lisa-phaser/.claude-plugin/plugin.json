@@ -1,6 +1,6 @@
 {
   "name": "lisa-phaser",
-  "version": "8.10.22",
+  "version": "8.10.23",
   "description": "Phaser 4 game-development rules for TypeScript projects",
   "author": {
     "name": "Cody Swann"
