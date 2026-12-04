@@ -518,8 +518,26 @@ async function rememberClassifiedGap(ctx, entry, failure) {
 }
 
 /**
+ * Whether a ledger item is finished (DONE or FAILED) with no pending
+ * question. `classifyWorker` returns `finished` for it without looking at its
+ * logs, so `classify` neither reads them nor records progress for it.
+ * `claude agents --all` keeps listing sessions that ended long ago; reading
+ * logs for those made each cycle's cost grow with the ledger's whole history
+ * instead of its live workers (lisa#5246: 35 minutes at 300 items).
+ * @param {{status?: string, pendingQuestion?: object | null}} entry - Ledger item
+ * @returns {boolean} True when the item needs no logs read
+ */
+function isSettled(entry) {
+  return (
+    (entry.status === "DONE" || entry.status === "FAILED") &&
+    !entry.pendingQuestion
+  );
+}
+
+/**
  * `classify [<ref>]`: classify one ledger item, or every one, for this cycle,
- * and record each logs hash as progress.
+ * and record each logs hash as progress. Finished items without a pending
+ * question are skipped for both (see `isSettled`).
  * @param {object} ctx - CLI context
  * @returns {Promise<{ json: object[] }>} One row per item
  */
@@ -539,7 +557,8 @@ export async function classify(ctx) {
       ? agents.filter(agent => agent.name === entry.worker)
       : [];
     const agent = named.find(row => row.active) ?? named[0] ?? null;
-    const hash = agent ? logsHash(ctx, entry.worker) : null;
+    const hash =
+      agent && !isSettled(entry) ? logsHash(ctx, entry.worker) : null;
     const setupGap = transcriptFailure(ctx, config, entry);
     const classification = classifyWorker({
       agent,

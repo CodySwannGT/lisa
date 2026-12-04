@@ -1825,7 +1825,7 @@
     "plugins/src/base/skills/lisa-session-manager/scripts/cli-usage.mjs":
       "c64be7ba9cec34375787833d663e02751fcec56c7ed0d81846efde3f9c5b7c14",
     "plugins/src/base/skills/lisa-session-manager/scripts/cli-workers.mjs":
-      "c1f0329e5f3aeb58a91a5caceb54161cadcf9e5c12ad30d44a66026b0533b29f",
+      "284f137ae172e5218509e650ae7863304b4eaba26a931433226b9a76921fd796",
     "plugins/src/base/skills/lisa-session-manager/scripts/clipboard.mjs":
       "6becdcf8797bfdcfa31553c90d125be4b7f643ab305a3abc19aae73d29263e29",
     "plugins/src/base/skills/lisa-session-manager/scripts/config.mjs":
@@ -14684,6 +14684,7 @@
     "tests/unit/session-manager/cli-answer-record-replaced.test.ts": true,
     "tests/unit/session-manager/cli-answer-record.test.ts": true,
     "tests/unit/session-manager/cli-blocked-plan-human-gate-policy.test.ts": true,
+    "tests/unit/session-manager/cli-classify-finished.test.ts": true,
     "tests/unit/session-manager/cli-classify.test.ts": true,
     "tests/unit/session-manager/cli-cycle-human-needed.test.ts": true,
     "tests/unit/session-manager/cli-cycle.test.ts": true,
